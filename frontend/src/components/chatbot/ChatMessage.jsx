@@ -1,6 +1,7 @@
 import React from 'react';
-import { Bot, User, BookOpen } from 'lucide-react';
+import { User, BookOpen } from 'lucide-react';
 import { TicketDraftCard } from './TicketDraftCard';
+import { ChatbotIcon } from './ChatbotIcon';
 
 export const ChatMessage = ({ message, onConfirmTicket }) => {
   const isUser = message.role === 'user';
@@ -17,10 +18,10 @@ export const ChatMessage = ({ message, onConfirmTicket }) => {
   };
 
   return (
-    <div className={`flex gap-2.5 my-3 ${isUser ? 'justify-end' : 'justify-start'}`}>
+    <div className={`flex gap-2 sm:gap-2.5 my-3 ${isUser ? 'justify-end' : 'justify-start'}`}>
       {!isUser && (
-        <div className="w-6 h-6 rounded-none bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5">
-          <Bot className="w-3.5 h-3.5" />
+        <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white border border-neutral-200 p-0.5 shadow-xs flex items-center justify-center shrink-0 mt-0.5">
+          <ChatbotIcon className="w-full h-full" alt="AI Assistant" />
         </div>
       )}
 

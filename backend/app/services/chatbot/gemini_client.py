@@ -13,6 +13,7 @@ from app.services.chatbot.gemini_key_manager import (
     GeminiUnavailableError,
     gemini_key_manager,
 )
+from app.services.chatbot.providers.gemini_provider import GeminiTextProvider
 
 logger = logging.getLogger(__name__)
 

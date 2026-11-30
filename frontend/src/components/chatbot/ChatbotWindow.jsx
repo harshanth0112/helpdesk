@@ -6,7 +6,8 @@ import { ChatInput } from './ChatInput';
 import { SuggestedQuestions } from './SuggestedQuestions';
 import { TypingIndicator } from './TypingIndicator';
 import { chatbotService } from '../../services/chatbotService';
-import { Bot, AlertTriangle, RefreshCw } from 'lucide-react';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { ChatbotIcon } from './ChatbotIcon';
 
 export const ChatbotWindow = ({ onClose }) => {
   const [conversations, setConversations] = useState([]);
@@ -179,11 +180,11 @@ export const ChatbotWindow = ({ onClose }) => {
           {/* Welcome Screen & Suggested questions when no messages */}
           {messages.length === 0 && !loading && (
             <div className="overflow-y-auto flex-1">
-              <div className="p-5 text-center space-y-2 bg-gradient-to-b from-blue-50/50 to-white border-b border-neutral-200">
-                <div className="w-10 h-10 mx-auto rounded-none bg-blue-600 text-white flex items-center justify-center shadow-md">
-                  <Bot className="w-6 h-6" />
+              <div className="p-4 sm:p-5 text-center space-y-2 bg-gradient-to-b from-cyan-50/40 to-white border-b border-neutral-200">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-2xl bg-white border border-neutral-200 p-2 flex items-center justify-center shadow-md">
+                  <ChatbotIcon className="w-full h-full" alt="IT Helpdesk Logo" />
                 </div>
-                <h4 className="font-bold text-sm text-neutral-900">IT Helpdesk Assistant</h4>
+                <h4 className="font-bold text-sm sm:text-base text-neutral-900">IT Helpdesk Assistant</h4>
                 <p className="text-xs text-neutral-600 max-w-sm mx-auto leading-relaxed">
                   Hello! I'm your IT Helpdesk Assistant. I can help troubleshoot technical problems,
                   explain your support tickets, and create a support request when needed. What can I help you with today?

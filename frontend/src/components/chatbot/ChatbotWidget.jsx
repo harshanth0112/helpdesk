@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
-import { MessageSquare, Bot, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { ChatbotWindow } from './ChatbotWindow';
+import { ChatbotIcon } from './ChatbotIcon';
 
 export const ChatbotWidget = () => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="fixed bottom-6 right-6 z-50">
+    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50">
       {/* Expanded Chatbot Window */}
       {isOpen && (
-        <div className="mb-3 transition-all duration-300 ease-in-out transform origin-bottom-right">
+        <div className="mb-2 sm:mb-3 transition-all duration-300 ease-in-out transform origin-bottom-right">
           <ChatbotWindow onClose={() => setIsOpen(false)} />
         </div>
       )}
@@ -17,16 +18,16 @@ export const ChatbotWidget = () => {
       {/* Floating Action Button Launcher */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center justify-center w-13 h-13 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-xl hover:shadow-2xl transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+        className="flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white hover:bg-neutral-50 text-neutral-800 border border-neutral-200/90 shadow-lg hover:shadow-2xl transition-all duration-200 transform hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500 group overflow-hidden"
         aria-label={isOpen ? 'Close IT Helpdesk Chat' : 'Open IT Helpdesk Chat'}
         title="Chat with IT Helpdesk Assistant"
       >
         {isOpen ? (
-          <X className="w-6 h-6" />
+          <X className="w-5 h-5 sm:w-6 sm:h-6 text-neutral-700 group-hover:text-neutral-900 transition-colors" />
         ) : (
-          <div className="relative">
-            <Bot className="w-6 h-6" />
-            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-400 border-2 border-blue-600 rounded-full"></span>
+          <div className="relative flex items-center justify-center w-full h-full p-2 sm:p-2.5">
+            <ChatbotIcon className="w-full h-full" alt="Open IT Helpdesk Chat" />
+            <span className="absolute top-1 right-1 sm:top-1.5 sm:right-1.5 w-2.5 h-2.5 sm:w-3 sm:h-3 bg-emerald-500 border-2 border-white rounded-full shadow-xs animate-pulse"></span>
           </div>
         )}
       </button>

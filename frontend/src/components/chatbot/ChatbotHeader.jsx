@@ -1,5 +1,6 @@
 import React from 'react';
-import { Bot, Sparkles, X, RotateCcw, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { Sparkles, X, RotateCcw, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { ChatbotIcon } from './ChatbotIcon';
 
 export const ChatbotHeader = ({
   onClose,
@@ -8,30 +9,30 @@ export const ChatbotHeader = ({
   sidebarOpen,
 }) => {
   return (
-    <div className="flex items-center justify-between px-4 py-3 bg-neutral-900 text-white border-b border-neutral-800">
-      <div className="flex items-center gap-2.5">
+    <div className="flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 bg-neutral-900 text-white border-b border-neutral-800">
+      <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
         <button
           onClick={toggleSidebar}
-          className="p-1.5 text-neutral-400 hover:text-white hover:bg-neutral-800 rounded transition-colors"
+          className="p-1 sm:p-1.5 text-neutral-400 hover:text-white hover:bg-neutral-800 rounded transition-colors shrink-0"
           title={sidebarOpen ? "Hide chat history" : "Show chat history"}
           aria-label="Toggle chat history"
         >
           {sidebarOpen ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4" />}
         </button>
 
-        <div className="w-7 h-7 rounded-none bg-blue-600 flex items-center justify-center text-white shrink-0">
-          <Bot className="w-4 h-4" />
+        <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-white/10 p-1 flex items-center justify-center shrink-0 border border-white/10 shadow-xs">
+          <ChatbotIcon className="w-full h-full" alt="IT Helpdesk Logo" />
         </div>
 
-        <div>
-          <div className="flex items-center gap-1.5">
-            <h3 className="font-semibold text-xs tracking-wide">IT Helpdesk Assistant</h3>
-            <span className="flex items-center gap-0.5 px-1.5 py-0.2 bg-blue-900/60 text-blue-300 border border-blue-700/50 text-[9px] font-mono rounded">
-              <Sparkles className="w-2.5 h-2.5" />
-              Gemini
+        <div className="min-w-0 truncate">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <h3 className="font-semibold text-xs sm:text-sm tracking-wide truncate">IT Helpdesk Assistant</h3>
+            <span className="flex items-center gap-0.5 px-1.5 py-0.2 bg-cyan-950/80 text-cyan-300 border border-cyan-700/60 text-[9px] font-mono rounded shrink-0">
+              <Sparkles className="w-2.5 h-2.5 text-cyan-400" />
+              AI Support
             </span>
           </div>
-          <p className="text-[10px] text-neutral-400">Smart IT Troubleshooting & Support</p>
+          <p className="text-[10px] text-neutral-400 truncate">Smart IT Troubleshooting & Support</p>
         </div>
       </div>
 

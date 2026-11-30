@@ -51,6 +51,19 @@ class Settings(BaseSettings):
     GEMINI_FAILOVER_ENABLED: bool = True
     GEMINI_MAX_REQUESTS_PER_MINUTE: int = 120
     GEMINI_MAX_BACKOFF_SECONDS: float = 5.0
+
+    # Groq fallback
+    GROQ_API_KEY: str = ""
+    GROQ_MODEL: str = "llama-3.3-70b-versatile"
+    GROQ_FALLBACK_ENABLED: bool = True
+    GROQ_TIMEOUT_SECONDS: int = 20
+
+    # General AI provider settings
+    AI_PROVIDER_PRIORITY: str = "gemini,groq"
+    AI_MAX_RETRIES: int = 2
+    AI_FAILOVER_ENABLED: bool = True
+    AI_MAX_BACKOFF_SECONDS: float = 5.0
+
     CHATBOT_ENABLED: bool = True
     CHATBOT_MAX_MESSAGE_LENGTH: int = 2000
     CHATBOT_MAX_HISTORY_MESSAGES: int = 10

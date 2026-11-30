@@ -27,6 +27,7 @@ from app.config import settings
 from app.services.chatbot.gemini_client import GeminiProvider
 from app.services.chatbot.knowledge_service import KnowledgeService
 from app.services.chatbot.prompt_manager import PromptManager
+from app.services.chatbot.providers.provider_manager import ProviderManager
 from app.services.chatbot.tool_registry import ToolRegistry
 from app.services.chatbot.output_validator import OutputValidator
 from app.services.chatbot.conversation_service import ConversationService
@@ -36,11 +37,16 @@ logger = logging.getLogger(__name__)
 
 
 class ChatbotService:
-    def __init__(self, db: Session, current_user: User):
+    def __init__(
+        self,
+        db: Session,
+        current_user: User,
+        provider_manager: Optional[ProviderManager] = None,
+    ):
         self.db = db
         self.current_user = current_user
         self.conv_service = ConversationService(db, current_user)
-        self.gemini_provider = GeminiProvider()
+        self.provider_manager = provider_manager or ProviderManager()
         self.knowledge_service = KnowledgeService.get_instance()
         self.tool_registry = ToolRegistry(db, current_user)
 
@@ -89,8 +95,8 @@ class ChatbotService:
         raw_msgs = conv.messages[-history_limit:]
         history_payload = [{"role": m.role, "content": m.content} for m in raw_msgs]
 
-        # ── 9. Call Gemini with tool registry ───────────────────────────────
-        response = self.gemini_provider.generate_chat_response(
+        # ── 9. Call AI provider with tool registry (with failover) ───────────
+        response = self.provider_manager.generate_chat_response(
             system_instruction=full_system,
             messages=history_payload,
             tools_declaration=self.tool_registry.TOOLS_DECLARATION,
@@ -110,11 +116,12 @@ class ChatbotService:
                 if t_name == "prepare_ticket_draft" and tool_result.get("status") == "draft_prepared":
                     draft_info = tool_result.get("ticket_draft")
 
-                followup = self.gemini_provider.generate_with_tool_result(
+                followup = self.provider_manager.generate_with_tool_result(
                     system_instruction=full_system,
                     messages=history_payload,
                     tool_name=t_name,
                     tool_result=tool_result,
+                    tool_args=t_args,
                 )
                 if followup:
                     assistant_text = followup
