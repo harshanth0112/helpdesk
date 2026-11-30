@@ -47,7 +47,7 @@ class GeminiTextProvider(TextGenerationProvider):
         else:
             self.key_manager = gemini_key_manager
 
-        self.model = model or getattr(settings_obj, "GEMINI_MODEL", "gemini-2.5-flash")
+        self.model = model or getattr(settings_obj, "GEMINI_MODEL", "gemini-3.5-flash-lite")
         self.timeout = getattr(settings_obj, "GEMINI_TIMEOUT_SECONDS", 20)
         self.max_tokens = getattr(settings_obj, "CHATBOT_MAX_OUTPUT_TOKENS", 1024)
 

@@ -43,7 +43,7 @@ class Settings(BaseSettings):
     GEMINI_API_KEY_1: str = ""
     GEMINI_API_KEY_2: str = ""
     GEMINI_API_KEY_3: str = ""
-    GEMINI_MODEL: str = "gemini-2.5-flash"
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
     GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-2"
     GEMINI_EMBEDDING_DIMENSIONS: int = 768
     GEMINI_TIMEOUT_SECONDS: int = 20
@@ -54,7 +54,7 @@ class Settings(BaseSettings):
 
     # Groq fallback
     GROQ_API_KEY: str = ""
-    GROQ_MODEL: str = "llama-3.3-70b-versatile"
+    GROQ_MODEL: str = "openai/gpt-oss-120b"
     GROQ_FALLBACK_ENABLED: bool = True
     GROQ_TIMEOUT_SECONDS: int = 20
 
