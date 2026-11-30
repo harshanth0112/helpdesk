@@ -25,6 +25,7 @@ from app.routes.api import router as api_router
 from app.routes.auth import router as auth_router
 from app.routes.tickets import router as tickets_router
 from app.routes.admin import router as admin_router
+from app.routes.chatbot import router as chatbot_router
 
 # ---------------------------------------------------------------------------
 # Rate limiter (shared state — imported in routes/auth.py too)
@@ -92,6 +93,7 @@ app.include_router(api_router)
 app.include_router(auth_router)
 app.include_router(tickets_router)
 app.include_router(admin_router)
+app.include_router(chatbot_router)
 
 
 # ---------------------------------------------------------------------------

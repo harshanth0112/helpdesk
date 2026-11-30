@@ -38,6 +38,36 @@ class Settings(BaseSettings):
     EMAIL_SENDER_NAME: str = "Smart IT Helpdesk"
     EMAIL_TIMEOUT_SECONDS: int = 10
 
+    # Gemini & Chatbot Configuration
+    GEMINI_API_KEY: str = ""
+    GEMINI_API_KEY_1: str = ""
+    GEMINI_API_KEY_2: str = ""
+    GEMINI_API_KEY_3: str = ""
+    GEMINI_MODEL: str = "gemini-2.5-flash"
+    GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-2"
+    GEMINI_EMBEDDING_DIMENSIONS: int = 768
+    GEMINI_TIMEOUT_SECONDS: int = 20
+    GEMINI_MAX_RETRIES_PER_KEY: int = 2
+    GEMINI_FAILOVER_ENABLED: bool = True
+    GEMINI_MAX_REQUESTS_PER_MINUTE: int = 120
+    GEMINI_MAX_BACKOFF_SECONDS: float = 5.0
+    CHATBOT_ENABLED: bool = True
+    CHATBOT_MAX_MESSAGE_LENGTH: int = 2000
+    CHATBOT_MAX_HISTORY_MESSAGES: int = 10
+    CHATBOT_MAX_OUTPUT_TOKENS: int = 1024
+    CHATBOT_RETENTION_DAYS: int = 7
+    CHATBOT_RATE_LIMIT_USER: str = "20/minute"
+
+    # Hybrid RAG Configuration
+    CHATBOT_BM25_TOP_K: int = 10          # Candidates from BM25 for RRF
+    CHATBOT_VECTOR_TOP_K: int = 10         # Candidates from vector search for RRF
+    CHATBOT_FINAL_TOP_K: int = 3           # Final chunks passed to Gemini after RRF
+    CHATBOT_VECTOR_SIMILARITY_THRESHOLD: float = 0.5   # Cosine similarity threshold (0-1)
+    CHATBOT_RRF_K: int = 60               # RRF parameter k: score = 1/(k + rank)
+    CHATBOT_CHUNK_SIZE: int = 500         # Max tokens/chars per chunk
+    CHATBOT_CHUNK_OVERLAP: int = 50       # Overlap between consecutive chunks
+    CHATBOT_KNOWLEDGE_BASE_ENABLED: bool = True
+
     @field_validator("DEBUG", mode="before")
     def parse_debug(cls, v):
         if isinstance(v, str):

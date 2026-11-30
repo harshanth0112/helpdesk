@@ -18,5 +18,10 @@ email-validator>=2.0.0
 httpx>=0.25.0
 python-multipart>=0.0.9
 
+# AI Chatbot — Phase 15 / 16
+google-genai>=1.0.0
+pdfplumber>=0.11.0
+pgvector>=0.3.0
+
 # Testing
 pytest>=7.0.0,<9.0.0

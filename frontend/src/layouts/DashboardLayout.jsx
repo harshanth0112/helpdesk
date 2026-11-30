@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { RoleBadge } from '../components/Badges';
+import { ChatbotWidget } from '../components/chatbot/ChatbotWidget';
 
 export const DashboardLayout = ({ children }) => {
   const { user, logout } = useAuth();
@@ -183,6 +184,9 @@ export const DashboardLayout = ({ children }) => {
       <main className="flex-1 p-6 md:p-10 max-w-7xl mx-auto w-full overflow-x-hidden min-w-0">
         {children}
       </main>
+
+      {/* Floating IT Helpdesk Chatbot Widget */}
+      <ChatbotWidget />
     </div>
   );
 };
