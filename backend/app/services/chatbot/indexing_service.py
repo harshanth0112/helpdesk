@@ -4,8 +4,9 @@ indexing_service.py — Builds and maintains the persistent pgvector knowledge i
 Responsibilities:
   1. Load PDF via DocumentLoader.
   2. Chunk it via TextChunker.
-  3. Compute SHA-256 hash of the PDF file.
-  4. If hash matches what is already in DB → skip (idempotent).
+  3. Compute SHA-256 hash of the PDF and an index fingerprint including
+     the selected embedding model and dimensionality.
+  4. If the index fingerprint matches what is already in DB → skip (idempotent).
   5. If hash differs → delete old chunks for this document, generate new embeddings,
      insert new knowledge_chunks rows in a single atomic transaction.
   6. Build in-memory BM25Index over the final chunk set (synced with DB).
@@ -29,6 +30,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select, delete
 
 from app.db.session import SessionLocal
+from app.config import settings
 from app.models.knowledge_chunk import KnowledgeChunk
 from app.services.chatbot.document_loader import DocumentLoader
 from app.services.chatbot.text_chunker import TextChunker
@@ -41,6 +43,12 @@ KNOWLEDGE_BASE_PATH = str(
     Path(__file__).parent.parent.parent / "knowledge_base" / "Smart_IT_Helpdesk_Knowledge_Base.pdf"
 )
 DOCUMENT_NAME = "Smart_IT_Helpdesk_Knowledge_Base.pdf"
+
+
+def _index_fingerprint(source_hash: str, embedding_model: str, dimensions: int) -> str:
+    """Identify one source document indexed with one model and vector size."""
+    identity = f"{source_hash}\0{embedding_model.strip()}\0{int(dimensions)}"
+    return hashlib.sha256(identity.encode("utf-8")).hexdigest()
 
 
 def _hash_file(path: str) -> str:
@@ -94,7 +102,13 @@ def index_knowledge_base(force: bool = False) -> Dict[str, Any]:
             raise FileNotFoundError(f"Knowledge base PDF not found: {pdf_path}")
 
         t0 = time.monotonic()
-        current_hash = _hash_file(pdf_path)
+        source_hash = _hash_file(pdf_path)
+        # Force a full replace when the embedding model or vector size changes.
+        current_hash = _index_fingerprint(
+            source_hash,
+            settings.GEMINI_EMBEDDING_MODEL,
+            settings.GEMINI_EMBEDDING_DIMENSIONS,
+        )
         stored_hash  = _existing_hash(db)
 
         if stored_hash == current_hash and not force:

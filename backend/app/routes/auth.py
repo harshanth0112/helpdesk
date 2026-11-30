@@ -22,8 +22,6 @@ Security notes:
   - Bearer token auth only Ã¢â‚¬â€ no cookie handling in this phase.
 """
 
-import os
-import uuid
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from slowapi import Limiter
 from slowapi.util import get_remote_address
@@ -58,20 +56,8 @@ from app.services.email_service import dispatch_email
 router = APIRouter(prefix="/api/v1/auth", tags=["Authentication"])
 
 
-def _rate_limit_key(request: Request) -> str:
-    """
-    Key function for SlowAPI.
-    In TESTING mode (TESTING=true env var) each request gets a unique key,
-    so rate limit counters never accumulate across tests.
-    In production, use the real client IP.
-    """
-    if os.getenv("TESTING", "").lower() == "true":
-        return str(uuid.uuid4())
-    return get_remote_address(request)
-
-
-# SlowAPI limiter Ã¢â‚¬â€ key function extracts client IP (or test UUID)
-limiter = Limiter(key_func=_rate_limit_key)
+# SlowAPI limiter — route decorators enforce the production per-IP limits.
+limiter = Limiter(key_func=get_remote_address)
 
 
 # ---------------------------------------------------------------------------
@@ -276,13 +262,9 @@ def forgot_password(
     response: dict = {
         "message": "If that email address is registered, a reset link has been sent."
     }
-    _is_non_prod = (
-        settings.DEBUG
-        or os.getenv("TESTING", "").lower() == "true"
-        or bool(os.getenv("PYTEST_CURRENT_TEST"))
-    )
+    _is_non_prod = settings.DEBUG and not settings.is_production
     if raw_token and _is_non_prod:
-        # TESTING/DEV ONLY - omitted in production (DEBUG=False, TESTING unset)
+        # Debug-only convenience; production never returns reset tokens.
         response["reset_token"] = raw_token
     return response
 

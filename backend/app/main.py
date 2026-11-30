@@ -15,22 +15,16 @@ Registered routers:
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
-from slowapi.util import get_remote_address
 
 from app.config import settings
 from app.routes.api import router as api_router
-from app.routes.auth import router as auth_router
+from app.routes.auth import limiter, router as auth_router
 from app.routes.tickets import router as tickets_router
 from app.routes.admin import router as admin_router
 from app.routes.chatbot import router as chatbot_router
-
-# ---------------------------------------------------------------------------
-# Rate limiter (shared state — imported in routes/auth.py too)
-# ---------------------------------------------------------------------------
-limiter = Limiter(key_func=get_remote_address)
 
 # ---------------------------------------------------------------------------
 # Application

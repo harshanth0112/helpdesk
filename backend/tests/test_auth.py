@@ -93,19 +93,11 @@ def db_session():
 
 @pytest.fixture()
 def client(db_session: Session):
-    """TestClient with get_db overridden to use the per-test SQLite session.
+    """TestClient using the per-test SQLite session override.
 
-    Rate limiting is disabled in tests by replacing the app-level limiter
-    with a fresh MemoryStorage instance before each test, ensuring no
-    cross-test carry-over of request counts.
+    The shared pytest fixture resets the auth route limiter's actual storage;
+    production rate limits remain enabled during requests.
     """
-    from limits.storage import MemoryStorage
-    from slowapi import Limiter
-    from slowapi.util import get_remote_address
-
-    # Reset rate limit counters by installing a fresh in-memory storage
-    app.state.limiter = Limiter(key_func=get_remote_address, storage_uri="memory://")
-
     def override_get_db():
         try:
             yield db_session
@@ -201,6 +193,11 @@ class TestRegistration:
 # ===========================================================================
 
 class TestLogin:
+    def test_auth_limiter_is_the_app_middleware_limiter(self):
+        from app.routes.auth import limiter as auth_limiter
+
+        assert app.state.limiter is auth_limiter
+
     def test_login_valid(self, client):
         _register_user(client)
         r = client.post("/api/v1/auth/login", json={"email": "alice@example.com", "password": "Secure123"})
@@ -210,6 +207,14 @@ class TestLogin:
         assert "refresh_token" in body
         assert body["token_type"] == "bearer"
         assert body["expires_in"] > 0
+
+    def test_login_rate_limit_stays_active_when_testing_env_is_set(self, client, monkeypatch):
+        monkeypatch.setenv("TESTING", "true")
+        payload = {"email": "missing@example.com", "password": "Wrong123"}
+
+        responses = [client.post("/api/v1/auth/login", json=payload) for _ in range(6)]
+
+        assert [response.status_code for response in responses] == [401, 401, 401, 401, 401, 429]
 
     def test_login_invalid_password(self, client):
         _register_user(client)
@@ -354,6 +359,22 @@ class TestPasswordReset:
         assert "message" in body
         # Phase 4 testing convenience — raw token returned
         assert "reset_token" in body
+
+    def test_forgot_password_token_is_not_returned_in_production_even_with_test_flags(self, client, monkeypatch):
+        from app.config import settings as app_settings
+
+        monkeypatch.setattr(app_settings, "ENVIRONMENT", "production")
+        monkeypatch.setattr(app_settings, "DEBUG", True)
+        monkeypatch.setenv("TESTING", "true")
+        _register_user(client, email="production-reset@example.com")
+
+        response = client.post(
+            "/api/v1/auth/forgot-password",
+            json={"email": "production-reset@example.com"},
+        )
+
+        assert response.status_code == 200
+        assert "reset_token" not in response.json()
 
     def test_forgot_password_unknown_email(self, client):
         """Anti-enumeration: same 200 response even for unknown emails."""

@@ -25,6 +25,10 @@ class GeminiUnavailableError(RuntimeError):
     """Gemini is temporarily unavailable or has no usable configured key."""
 
 
+class GeminiProjectQuotaError(GeminiUnavailableError):
+    """A project-level quota is exhausted; other keys share that quota."""
+
+
 class GeminiConfigurationError(GeminiUnavailableError):
     """Gemini credentials or server configuration need operator attention."""
 
@@ -240,6 +244,9 @@ class GeminiKeyManager:
                     if info.authentication:
                         with self._lock:
                             self._unavailable.add(key.identifier)
+                        if key_index + 1 < len(ordered):
+                            # Credential failures can be isolated to one key.
+                            break
                         self._log_final(operation, key.identifier, info.category, retries_total, failovers, started, False)
                         raise GeminiConfigurationError(
                             "Gemini credentials are invalid or lack permission. Contact an administrator."
@@ -251,7 +258,7 @@ class GeminiKeyManager:
                         ) from None
                     if info.project_scoped_quota:
                         self._log_final(operation, key.identifier, "project_quota", retries_total, failovers, started, False)
-                        raise GeminiUnavailableError(
+                        raise GeminiProjectQuotaError(
                             "Gemini project quota is temporarily exhausted. Please try again later."
                         ) from None
 

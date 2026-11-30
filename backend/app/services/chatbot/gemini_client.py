@@ -9,6 +9,7 @@ from app.services.chatbot.gemini_key_manager import (
     GeminiConfigurationError,
     GeminiKeyManager,
     GeminiRequestError,
+    GeminiRateLimitError,
     GeminiUnavailableError,
     gemini_key_manager,
 )
@@ -142,6 +143,8 @@ class GeminiProvider:
                 "tool_calls": tool_calls
             }
 
+        except GeminiRateLimitError:
+            raise
         except Exception as e:
             logger.warning("Gemini chat generation returned a sanitized failure.")
             return {
@@ -214,6 +217,8 @@ class GeminiProvider:
                 ),
             )
             return response.text.strip() if response.text else ""
+        except GeminiRateLimitError:
+            raise
         except Exception as e:
             logger.warning("Gemini tool follow-up returned a sanitized failure.")
             return "I retrieved the requested information from the system, but encountered an issue formatting the response. Please check the details above or try again."

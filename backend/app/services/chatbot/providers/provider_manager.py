@@ -1,0 +1,197 @@
+from __future__ import annotations
+
+import logging
+import time
+from typing import Any, Dict, List, Optional, Tuple
+
+from app.config import settings
+from app.services.chatbot.gemini_key_manager import (
+    GeminiConfigurationError,
+    GeminiProjectQuotaError,
+    GeminiRateLimitError,
+    GeminiRequestError,
+    GeminiUnavailableError,
+)
+from app.services.chatbot.providers.base_provider import (
+    REQUEST_REJECTED_MESSAGE,
+    TEMPORARY_UNAVAILABLE_MESSAGE,
+    TextGenerationProvider,
+)
+
+logger = logging.getLogger(__name__)
+
+
+class ProviderManager:
+    """Route text generation through the configured provider order.
+
+    Gemini key retry/failover remains inside GeminiKeyManager. This layer only
+    switches providers after Gemini is exhausted and keeps one provider for the
+    tool-result follow-up when possible.
+    """
+
+    def __init__(
+        self,
+        gemini_provider: Optional[TextGenerationProvider] = None,
+        groq_provider: Optional[TextGenerationProvider] = None,
+        settings_obj: Any = settings,
+    ) -> None:
+        if gemini_provider is None:
+            from app.services.chatbot.providers.gemini_provider import GeminiTextProvider
+
+            gemini_provider = GeminiTextProvider()
+        if groq_provider is None:
+            from app.services.chatbot.providers.groq_provider import GroqTextProvider
+
+            groq_provider = GroqTextProvider(settings_obj=settings_obj)
+        self._providers = {"gemini": gemini_provider, "groq": groq_provider}
+        self._settings = settings_obj
+        self._active_provider: Optional[str] = None
+
+    def generate_chat_response(
+        self,
+        system_instruction: str,
+        messages: List[Dict[str, str]],
+        tools_declaration: Optional[List[Dict[str, Any]]] = None,
+    ) -> Dict[str, Any]:
+        result = self._run(
+            "generate_chat_response",
+            {
+                "system_instruction": system_instruction,
+                "messages": messages,
+                "tools_declaration": tools_declaration,
+            },
+            expected="mapping",
+        )
+        if isinstance(result, dict):
+            return self._validate_generation_response(result, tools_declaration or [])
+        return {"text": TEMPORARY_UNAVAILABLE_MESSAGE, "tool_calls": []}
+
+    def generate_with_tool_result(
+        self,
+        system_instruction: str,
+        messages: List[Dict[str, str]],
+        tool_name: str,
+        tool_result: Dict[str, Any],
+        tool_args: Optional[Dict[str, Any]] = None,
+    ) -> str:
+        result = self._run(
+            "generate_with_tool_result",
+            {
+                "system_instruction": system_instruction,
+                "messages": messages,
+                "tool_name": tool_name,
+                "tool_result": tool_result,
+                "tool_args": tool_args or {},
+            },
+            expected="text",
+            prefer_active=True,
+        )
+        return result if isinstance(result, str) else TEMPORARY_UNAVAILABLE_MESSAGE
+
+    def _provider_order(self, *, prefer_active: bool = False) -> List[Tuple[str, TextGenerationProvider]]:
+        configured = {
+            name: provider
+            for name, provider in self._providers.items()
+            if provider.is_configured()
+            and (name != "groq" or bool(getattr(self._settings, "GROQ_FALLBACK_ENABLED", True)))
+        }
+        raw_priority = str(getattr(self._settings, "AI_PROVIDER_PRIORITY", "gemini,groq"))
+        priority = [item.strip().lower() for item in raw_priority.split(",") if item.strip()]
+        names = [name for name in priority if name in configured]
+        names.extend(name for name in ("gemini", "groq") if name in configured and name not in names)
+        if prefer_active and self._active_provider in names:
+            names.remove(self._active_provider)
+            names.insert(0, self._active_provider)
+        return [(name, configured[name]) for name in names]
+
+    def _run(
+        self,
+        method_name: str,
+        arguments: Dict[str, Any],
+        *,
+        expected: str,
+        prefer_active: bool = False,
+    ) -> Any:
+        providers = self._provider_order(prefer_active=prefer_active)
+        if not providers:
+            logger.warning("[AI] No text provider is configured")
+            return self._fallback(expected)
+
+        failover_enabled = bool(getattr(self._settings, "AI_FAILOVER_ENABLED", True))
+        started = time.monotonic()
+        last_provider: Optional[str] = None
+
+        for index, (name, provider) in enumerate(providers):
+            if index > 0 and not failover_enabled:
+                break
+            if last_provider and last_provider != name:
+                logger.warning(
+                    "[AI] Provider switching: %s -> %s failure_category=%s",
+                    last_provider,
+                    name,
+                    "temporary_failure",
+                )
+            try:
+                method = getattr(provider, method_name)
+                result = method(**arguments, raise_on_failure=True)
+                if not self._valid_result(result, expected):
+                    logger.error("[AI] Provider response validation failed provider=%s", name)
+                    return self._fallback(expected)
+                self._active_provider = name
+                logger.info(
+                    "[AI] Provider generation successful provider=%s latency_ms=%.1f",
+                    name,
+                    (time.monotonic() - started) * 1000,
+                )
+                return result
+            except GeminiRateLimitError:
+                # Application budgets are shared policy, not a reason to spend at another provider.
+                raise
+            except GeminiRequestError:
+                logger.warning("[AI] Provider rejected request provider=%s category=invalid_request", name)
+                return self._fallback(expected, rejected=True)
+            except (GeminiProjectQuotaError, GeminiConfigurationError, GeminiUnavailableError) as error:
+                last_provider = name
+                category = "project_quota" if isinstance(error, GeminiProjectQuotaError) else "temporary_or_configuration"
+                logger.warning("[AI] Provider exhausted provider=%s failure_category=%s", name, category)
+            except Exception:
+                last_provider = name
+                logger.warning("[AI] Provider failed provider=%s failure_category=provider_error", name)
+
+        logger.error("[AI] All configured text providers failed")
+        return self._fallback(expected)
+
+    @staticmethod
+    def _valid_result(result: Any, expected: str) -> bool:
+        if expected == "text":
+            return isinstance(result, str)
+        if not isinstance(result, dict) or not isinstance(result.get("text"), str):
+            return False
+        return isinstance(result.get("tool_calls", []), list)
+
+    @staticmethod
+    def _validate_generation_response(
+        result: Dict[str, Any],
+        tools_declaration: List[Dict[str, Any]],
+    ) -> Dict[str, Any]:
+        allowed_names = {
+            item.get("name")
+            for item in tools_declaration
+            if isinstance(item, dict) and isinstance(item.get("name"), str)
+        }
+        validated_calls: List[Dict[str, Any]] = []
+        for call in result.get("tool_calls", []):
+            if not isinstance(call, dict):
+                continue
+            name = call.get("name")
+            args = call.get("args", {})
+            if name not in allowed_names or not isinstance(args, dict):
+                logger.warning("[AI] Dropped invalid tool request provider_response=invalid_tool_call")
+                continue
+            validated_calls.append({"name": name, "args": args})
+        return {"text": result["text"], "tool_calls": validated_calls}
+
+    @staticmethod
+    def _fallback(expected: str, rejected: bool = False) -> Any:
+        message = REQUEST_REJECTED_MESSAGE if rejected else TEMPORARY_UNAVAILABLE_MESSAGE
+        return message if expected == "text" else {"text": message, "tool_calls": []}
