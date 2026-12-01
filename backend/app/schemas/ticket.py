@@ -3,9 +3,9 @@ app/schemas/ticket.py - Comprehensive schemas for Ticket CRUD, pagination, filte
 """
 
 from datetime import datetime
-from typing import Optional, List, Any
-from pydantic import BaseModel, Field, field_validator
+from typing import Any
 
+from pydantic import BaseModel, Field, field_validator
 
 # ---------------------------------------------------------------------------
 # Comment Schemas
@@ -36,7 +36,7 @@ class TicketCreate(BaseModel):
     description: str = Field(..., min_length=5)
     category_id: int
     priority: str = Field(default="medium")
-    tagged_user_ids: Optional[List[int]] = Field(default=None)
+    tagged_user_ids: list[int] | None = Field(default=None)
 
     @field_validator("priority")
     @classmethod
@@ -51,12 +51,12 @@ class TicketPutUpdate(BaseModel):
     """Full ticket update schema for PUT /api/v1/tickets/{id}"""
     title: str = Field(..., min_length=3, max_length=255)
     description: str = Field(..., min_length=5)
-    category_id: Optional[int] = None
+    category_id: int | None = None
 
 
 class TicketStatusUpdate(BaseModel):
     status: str
-    resolution_notes: Optional[str] = None
+    resolution_notes: str | None = None
 
     @field_validator("status")
     @classmethod
@@ -80,7 +80,7 @@ class TicketPriorityUpdate(BaseModel):
 
 
 class TicketAssignUpdate(BaseModel):
-    assigned_to: Optional[int] = None  # None means unassign
+    assigned_to: int | None = None  # None means unassign
 
 
 # ---------------------------------------------------------------------------
@@ -96,10 +96,10 @@ class TicketResponse(BaseModel):
     priority: str
     category_id: int
     requester_id: int
-    assigned_to: Optional[int] = None
-    resolved_at: Optional[datetime] = None
-    closed_at: Optional[datetime] = None
-    resolution_notes: Optional[str] = None
+    assigned_to: int | None = None
+    resolved_at: datetime | None = None
+    closed_at: datetime | None = None
+    resolution_notes: str | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -109,17 +109,17 @@ class TicketResponse(BaseModel):
 class TicketHistoryResponse(BaseModel):
     id: int
     ticket_id: int
-    actor_id: Optional[int]
+    actor_id: int | None
     action: str
-    old_values: Optional[Any] = None
-    new_values: Optional[Any] = None
+    old_values: Any | None = None
+    new_values: Any | None = None
     created_at: datetime
 
     model_config = {"from_attributes": True}
 
 
 class PaginatedTicketResponse(BaseModel):
-    items: List[TicketResponse]
+    items: list[TicketResponse]
     total: int
     page: int
     page_size: int
@@ -155,7 +155,7 @@ class UserApproveRequest(BaseModel):
 
 
 class UserRejectRequest(BaseModel):
-    rejection_reason: Optional[str] = Field(None, max_length=500)
+    rejection_reason: str | None = Field(None, max_length=500)
 
 
 class UserStatusUpdate(BaseModel):
@@ -176,20 +176,20 @@ class UserStatusUpdate(BaseModel):
 
 class CategoryCreate(BaseModel):
     name: str = Field(..., min_length=2, max_length=100)
-    description: Optional[str] = None
+    description: str | None = None
     is_active: bool = True
 
 
 class CategoryUpdate(BaseModel):
-    name: Optional[str] = Field(None, min_length=2, max_length=100)
-    description: Optional[str] = None
-    is_active: Optional[bool] = None
+    name: str | None = Field(None, min_length=2, max_length=100)
+    description: str | None = None
+    is_active: bool | None = None
 
 
 class CategoryResponse(BaseModel):
     id: int
     name: str
-    description: Optional[str] = None
+    description: str | None = None
     is_active: bool
     created_at: datetime
     updated_at: datetime
@@ -202,7 +202,7 @@ class CategoryResponse(BaseModel):
 # ---------------------------------------------------------------------------
 
 class SoftDeleteRequest(BaseModel):
-    deletion_reason: Optional[str] = Field(None, max_length=500)
+    deletion_reason: str | None = Field(None, max_length=500)
 
 
 class AttachmentResponse(BaseModel):
@@ -226,15 +226,15 @@ class RecycleBinItemResponse(BaseModel):
     status: str
     deletion_status: str
     deleted_at: datetime
-    deleted_by: Optional[int] = None
-    deleted_by_name: Optional[str] = None
-    deleted_by_email: Optional[str] = None
-    deletion_reason: Optional[str] = None
+    deleted_by: int | None = None
+    deleted_by_name: str | None = None
+    deleted_by_email: str | None = None
+    deletion_reason: str | None = None
 
 
 class PaginatedRecycleBinResponse(BaseModel):
     entity: str
-    items: List[RecycleBinItemResponse]
+    items: list[RecycleBinItemResponse]
     total: int
     page: int
     page_size: int

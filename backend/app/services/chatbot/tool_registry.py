@@ -1,14 +1,13 @@
-import json
 import logging
-from typing import Dict, Any, List, Optional
-from pydantic import BaseModel, Field
-from sqlalchemy.orm import Session
-from sqlalchemy import select
+from typing import Any, ClassVar
 
-from app.models.ticket import Ticket
 from app.models.category import Category
+from app.models.ticket import Ticket
 from app.models.user import User
 from app.services.chatbot.knowledge_service import KnowledgeService
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
 
@@ -19,13 +18,13 @@ class SearchKnowledgeBaseArgs(BaseModel):
 
 
 class GetMyTicketsArgs(BaseModel):
-    status: Optional[str] = Field(None, max_length=20, description="Filter tickets by status: open, in_progress, resolved, closed")
-    limit: Optional[int] = Field(5, ge=1, le=10, description="Max number of recent tickets to return")
+    status: str | None = Field(None, max_length=20, description="Filter tickets by status: open, in_progress, resolved, closed")
+    limit: int | None = Field(5, ge=1, le=10, description="Max number of recent tickets to return")
 
 
 class GetMyTicketDetailsArgs(BaseModel):
-    ticket_id: Optional[int] = Field(None, description="Numeric ID of the ticket")
-    ticket_number: Optional[str] = Field(None, max_length=50, description="Ticket number, e.g. TIK-...")
+    ticket_id: int | None = Field(None, description="Numeric ID of the ticket")
+    ticket_number: str | None = Field(None, max_length=50, description="Ticket number, e.g. TIK-...")
 
 
 class PrepareTicketDraftArgs(BaseModel):
@@ -33,7 +32,7 @@ class PrepareTicketDraftArgs(BaseModel):
     description: str = Field(..., min_length=10, max_length=2000, description="Detailed explanation of what happened")
     category: str = Field(..., description="Category name (e.g. Hardware, Software, Network, Access)")
     priority: str = Field("medium", description="Priority level: low, medium, high, critical")
-    troubleshooting_attempted: Optional[str] = Field(None, max_length=1000, description="Summary of troubleshooting steps already tried")
+    troubleshooting_attempted: str | None = Field(None, max_length=1000, description="Summary of troubleshooting steps already tried")
 
 
 class ToolRegistry:
@@ -43,7 +42,7 @@ class ToolRegistry:
     and all operations are scoped strictly to the authenticated user.
     """
 
-    TOOLS_DECLARATION = [
+    TOOLS_DECLARATION: ClassVar[list[dict[str, Any]]] = [
         {
             "name": "search_knowledge_base",
             "description": "Search the official IT Helpdesk Knowledge Base PDF for troubleshooting steps, policy guides, and common solutions.",
@@ -129,7 +128,7 @@ class ToolRegistry:
         self.current_user = current_user
         self.knowledge_service = KnowledgeService.get_instance()
 
-    def execute_tool(self, tool_name: str, args: Dict[str, Any]) -> Dict[str, Any]:
+    def execute_tool(self, tool_name: str, args: dict[str, Any]) -> dict[str, Any]:
         """
         Validates arguments with Pydantic and executes the approved function.
         Never executes arbitrary code or unapproved tools.
@@ -155,7 +154,7 @@ class ToolRegistry:
         else:
             return {"error": f"Tool '{tool_name}' is not authorized or permitted."}
 
-    def _search_knowledge_base(self, query: str) -> Dict[str, Any]:
+    def _search_knowledge_base(self, query: str) -> dict[str, Any]:
         """
         Run hybrid BM25 + pgvector retrieval with RRF fusion.
         Falls back to BM25-only if vector search is unavailable.
@@ -187,7 +186,7 @@ class ToolRegistry:
             ]
         }
 
-    def _get_my_tickets(self, status: Optional[str] = None, limit: Optional[int] = 5) -> Dict[str, Any]:
+    def _get_my_tickets(self, status: str | None = None, limit: int | None = 5) -> dict[str, Any]:
         query = select(Ticket).where(
             Ticket.requester_id == self.current_user.id,
             Ticket.deleted_at.is_(None)
@@ -214,7 +213,7 @@ class ToolRegistry:
             ]
         }
 
-    def _get_my_ticket_details(self, ticket_id: Optional[int] = None, ticket_number: Optional[str] = None) -> Dict[str, Any]:
+    def _get_my_ticket_details(self, ticket_id: int | None = None, ticket_number: str | None = None) -> dict[str, Any]:
         query = select(Ticket).where(
             Ticket.requester_id == self.current_user.id,
             Ticket.deleted_at.is_(None)
@@ -244,7 +243,7 @@ class ToolRegistry:
             "resolution_notes": ticket.resolution_notes
         }
 
-    def _prepare_ticket_draft(self, draft: PrepareTicketDraftArgs) -> Dict[str, Any]:
+    def _prepare_ticket_draft(self, draft: PrepareTicketDraftArgs) -> dict[str, Any]:
         # Validate category against existing database categories
         cat = self.db.execute(
             select(Category).where(

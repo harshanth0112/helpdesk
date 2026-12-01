@@ -10,23 +10,24 @@ Features:
 - Date range filtering.
 """
 
-from datetime import datetime, timezone
-from typing import Optional, Dict, Any, List
-from sqlalchemy.orm import Session
-from sqlalchemy import func, desc
+from datetime import datetime
+from typing import Any
 
-from app.models.ticket import Ticket
+from sqlalchemy import func
+from sqlalchemy.orm import Session
+
 from app.models.category import Category
+from app.models.ticket import Ticket
 from app.models.user import User
 
 
 def get_system_analytics(
     db: Session,
-    start_date: Optional[datetime] = None,
-    end_date: Optional[datetime] = None,
-    user_id: Optional[int] = None,
+    start_date: datetime | None = None,
+    end_date: datetime | None = None,
+    user_id: int | None = None,
     role: str = "admin",
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """
     Role-specific and date-bounded analytics aggregation directly in PostgreSQL.
     """

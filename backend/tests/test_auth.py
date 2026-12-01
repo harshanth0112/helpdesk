@@ -27,24 +27,19 @@ Test coverage:
   20. test_reset_password_invalid_token
 """
 
-import pytest
-from datetime import datetime, timedelta, timezone
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, Integer
-from sqlalchemy.orm import sessionmaker, Session
-from sqlalchemy import event
+from datetime import timedelta
 
-from app.main import app
-from app.db.base import Base
-from app.db.session import get_db
-from app.models import User
+import pytest
 from app.core.security import (
     generate_jwt_access_token,
-    get_password_hash,
-    hash_token,
-    generate_secure_token,
 )
-from app.models.refresh_token import RefreshToken
+from app.db.base import Base
+from app.db.session import get_db
+from app.main import app
+from app.models import User
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import Session, sessionmaker
 
 # ---------------------------------------------------------------------------
 # SQLite in-memory engine — shared across all tests in this module
@@ -351,7 +346,14 @@ class TestMeEndpoint:
 # ===========================================================================
 
 class TestPasswordReset:
-    def test_forgot_password_registered_email(self, client):
+    @pytest.fixture
+    def debug_reset_response(self, monkeypatch):
+        from app.config import settings
+
+        monkeypatch.setattr(settings, "ENVIRONMENT", "development")
+        monkeypatch.setattr(settings, "DEBUG", True)
+
+    def test_forgot_password_registered_email(self, client, debug_reset_response):
         _register_user(client, email="reset@example.com")
         r = client.post("/api/v1/auth/forgot-password", json={"email": "reset@example.com"})
         assert r.status_code == 200
@@ -385,7 +387,16 @@ class TestPasswordReset:
         # No reset_token for unregistered email
         assert "reset_token" not in body
 
-    def test_reset_password_success(self, client):
+    def test_forgot_password_is_rate_limited_without_revealing_account_existence(self, client):
+        responses = [
+            client.post("/api/v1/auth/forgot-password", json={"email": "nobody@example.com"})
+            for _ in range(4)
+        ]
+
+        assert [response.status_code for response in responses] == [200, 200, 200, 429]
+        assert responses[0].json() == responses[2].json()
+
+    def test_reset_password_success(self, client, debug_reset_response):
         _register_user(client, email="resetme@example.com")
         # Get reset token
         resp = client.post("/api/v1/auth/forgot-password", json={"email": "resetme@example.com"})

@@ -2,10 +2,9 @@
 app/core/permissions.py - Centralized RBAC and Resource Ownership checks.
 """
 
-from typing import List, Optional
-from app.models.user import User
-from app.models.ticket import Ticket
 from app.core.exceptions import PermissionDeniedError, ResourceNotFoundError
+from app.models.ticket import Ticket
+from app.models.user import User
 
 
 def check_ticket_access(user: User, ticket: Ticket) -> None:
@@ -19,7 +18,6 @@ def check_ticket_access(user: User, ticket: Ticket) -> None:
         raise PermissionDeniedError("Account is inactive, pending approval, or suspended.")
     if not ticket:
         raise ResourceNotFoundError("Ticket not found.")
-    return
 
 
 def check_ticket_comment_permission(user: User, ticket: Ticket, is_internal: bool = False) -> None:
@@ -30,8 +28,16 @@ def check_ticket_comment_permission(user: User, ticket: Ticket, is_internal: boo
     - Admin: can comment on any ticket and post internal notes.
     """
     check_ticket_access(user, ticket)
-    if is_internal and user.role == "employee":
-        raise PermissionDeniedError("Employees cannot create internal notes.")
+    if user.role == "employee":
+        if ticket.requester_id != user.id:
+            raise PermissionDeniedError("Employees can only comment on their own tickets.")
+        if is_internal:
+            raise PermissionDeniedError("Employees cannot create internal notes.")
+    elif user.role == "technician":
+        if ticket.assigned_to != user.id:
+            raise PermissionDeniedError("Technicians can only comment on tickets assigned to them.")
+    elif user.role != "admin":
+        raise PermissionDeniedError("Your role cannot comment on tickets.")
 
 
 def verify_role_assignment(current_user: User, target_role: str) -> None:

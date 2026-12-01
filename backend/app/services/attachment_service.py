@@ -2,7 +2,7 @@
 app/services/attachment_service.py - Secure File Upload & Download Service.
 
 Security Rules:
-- Enforce strict file extension allowlist: .png, .jpg, .jpeg, .pdf, .txt, .docx, .xlsx
+- Enforce strict file extension allowlist for supported image, document, and log files.
 - Enforce MIME type verification
 - Enforce file size limit (max 10MB per file)
 - Sanitize original filename (remove directory traversal characters like ../, ..\\)
@@ -11,19 +11,20 @@ Security Rules:
 - Prevent executable extensions (.exe, .sh, .bat, .js, .py, .php, etc.)
 """
 
+import io
 import os
 import uuid
-import mimetypes
+import zipfile
 from pathlib import Path
-from typing import Tuple, List
-from fastapi import UploadFile, HTTPException, status
+
+from fastapi import HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 
-from app.models.attachment import Attachment
-from app.models.user import User
-from app.models.ticket import Ticket
-from app.core.exceptions import PermissionDeniedError, ResourceNotFoundError
+from app.core.exceptions import ResourceNotFoundError
 from app.core.permissions import check_ticket_access
+from app.models.attachment import Attachment
+from app.models.ticket import Ticket
+from app.models.user import User
 from app.services.ticket_service import log_audit
 
 UPLOAD_DIR = Path("uploads/tickets").resolve()
@@ -31,7 +32,7 @@ UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024  # 10 MB
 
-ALLOWED_EXTENSIONS = {".png", ".jpg", ".jpeg", ".pdf", ".txt", ".docx", ".xlsx"}
+ALLOWED_EXTENSIONS = {".png", ".jpg", ".jpeg", ".pdf", ".txt", ".log", ".docx", ".xlsx"}
 
 ALLOWED_MIME_TYPES = {
     "image/png",
@@ -42,12 +43,62 @@ ALLOWED_MIME_TYPES = {
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 }
 
+MIME_TYPE_BY_EXTENSION = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".pdf": "application/pdf",
+    ".txt": "text/plain",
+    ".log": "text/plain",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+}
+
 
 def sanitize_filename(filename: str) -> str:
     """Strip path traversal components."""
     clean = os.path.basename(filename)
     clean = clean.replace("..", "").replace("/", "").replace("\\", "").strip()
     return clean or "unnamed_attachment"
+
+
+def _validate_file_content(ext: str, content: bytes) -> str:
+    """Check a file's bytes against its permitted extension and return canonical MIME."""
+    mime_type = MIME_TYPE_BY_EXTENSION.get(ext)
+    valid = False
+
+    if ext == ".png":
+        valid = (
+            content.startswith(b"\x89PNG\r\n\x1a\n")
+            and len(content) >= 24
+            and content[12:16] == b"IHDR"
+        )
+    elif ext in {".jpg", ".jpeg"}:
+        valid = content.startswith(b"\xff\xd8\xff")
+    elif ext == ".pdf":
+        valid = content.startswith(b"%PDF-")
+    elif ext in {".txt", ".log"}:
+        try:
+            content.decode("utf-8")
+            valid = b"\x00" not in content
+        except UnicodeDecodeError:
+            valid = False
+    elif ext in {".docx", ".xlsx"}:
+        required_member = "word/document.xml" if ext == ".docx" else "xl/workbook.xml"
+        try:
+            with zipfile.ZipFile(io.BytesIO(content)) as archive:
+                names = set(archive.namelist())
+                valid = "[Content_Types].xml" in names and required_member in names
+        except (OSError, zipfile.BadZipFile):
+            valid = False
+
+    if not valid or mime_type not in ALLOWED_MIME_TYPES:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="File content does not match an allowed file type.",
+        )
+
+    return mime_type
 
 
 async def save_attachment(
@@ -72,9 +123,18 @@ async def save_attachment(
             detail=f"File extension '{ext}' is not permitted. Allowed: {', '.join(sorted(ALLOWED_EXTENSIONS))}",
         )
 
-    # 2. Read contents & verify file size
-    content = await file.read()
-    file_size = len(content)
+    # Read in bounded chunks so oversized uploads are rejected before the full
+    # request is copied into application memory.
+    chunks = []
+    file_size = 0
+    while chunk := await file.read(64 * 1024):
+        file_size += len(chunk)
+        if file_size > MAX_FILE_SIZE_BYTES:
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail="File size exceeds the 10MB limit.",
+            )
+        chunks.append(chunk)
 
     if file_size == 0:
         raise HTTPException(
@@ -82,21 +142,10 @@ async def save_attachment(
             detail="Cannot upload an empty file.",
         )
 
-    if file_size > MAX_FILE_SIZE_BYTES:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"File size exceeds maximum limit of {MAX_FILE_SIZE_BYTES // (1024 * 1024)}MB.",
-        )
+    content = b"".join(chunks)
 
-    # 3. MIME type verification
-    detected_mime, _ = mimetypes.guess_type(original_name)
-    mime_type = file.content_type or detected_mime or "application/octet-stream"
-
-    if mime_type not in ALLOWED_MIME_TYPES and ext not in {".txt", ".docx", ".xlsx"}:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"MIME type '{mime_type}' is not allowed.",
-        )
+    # Do not trust the MIME type supplied by the multipart client.
+    mime_type = _validate_file_content(ext, content)
 
     # 4. Generate random server-side filename to prevent file execution or overwrite
     random_filename = f"{uuid.uuid4().hex}{ext}"
@@ -133,7 +182,7 @@ def get_attachment_for_download(
     db: Session,
     attachment_id: int,
     user: User,
-) -> Tuple[Attachment, Path]:
+) -> tuple[Attachment, Path]:
     attachment = db.get(Attachment, attachment_id)
     if not attachment or attachment.deleted_at is not None:
         raise ResourceNotFoundError("Attachment not found.")
@@ -147,7 +196,7 @@ def get_attachment_for_download(
     file_path = Path(attachment.file_path).resolve()
 
     # Path traversal safety check: ensure path is strictly within UPLOAD_DIR
-    if not str(file_path).startswith(str(UPLOAD_DIR)) or not file_path.exists():
+    if not file_path.is_relative_to(UPLOAD_DIR) or not file_path.exists():
         raise ResourceNotFoundError("File not found on server storage.")
 
     return attachment, file_path

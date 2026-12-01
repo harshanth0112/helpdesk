@@ -1,7 +1,6 @@
-import os
-import re
 import logging
-from typing import List, Dict, Any, Optional
+import os
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -13,10 +12,10 @@ DEFAULT_PDF_PATH = os.path.join(
 
 
 class DocumentLoader:
-    def __init__(self, pdf_path: Optional[str] = None):
+    def __init__(self, pdf_path: str | None = None):
         self.pdf_path = pdf_path or DEFAULT_PDF_PATH
 
-    def load_pdf(self) -> List[Dict[str, Any]]:
+    def load_pdf(self) -> list[dict[str, Any]]:
         """
         Extract text page by page from the PDF knowledge base.
         Returns a list of dicts: [{"page_number": int, "text": str}]

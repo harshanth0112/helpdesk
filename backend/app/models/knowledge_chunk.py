@@ -6,12 +6,13 @@ Each row is keyed by (document_hash, chunk_index) so safe re-indexing can
 delete-and-replace the entire document without touching other rows.
 """
 from datetime import datetime
-from typing import Optional, List
-from sqlalchemy import String, Text, Integer, DateTime, func, Index, UniqueConstraint
-from sqlalchemy.orm import Mapped, mapped_column
+
 from pgvector.sqlalchemy import Vector
-from app.db.base import Base
+from sqlalchemy import DateTime, Index, Integer, String, Text, UniqueConstraint, func
+from sqlalchemy.orm import Mapped, mapped_column
+
 from app.config import settings
+from app.db.base import Base
 
 EMBEDDING_DIM = settings.GEMINI_EMBEDDING_DIMENSIONS   # 768 for text-embedding-004
 
@@ -26,8 +27,8 @@ class KnowledgeChunk(Base):
     section_title: Mapped[str] = mapped_column(String(512), nullable=False, default="")
     section_name: Mapped[str] = mapped_column(String(512), nullable=False, default="")
     content: Mapped[str] = mapped_column(Text, nullable=False)
-    pages: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)   # JSON-encoded list e.g. "[2,3]"
-    embedding: Mapped[Optional[List[float]]] = mapped_column(
+    pages: Mapped[str | None] = mapped_column(String(64), nullable=True)   # JSON-encoded list e.g. "[2,3]"
+    embedding: Mapped[list[float] | None] = mapped_column(
         Vector(EMBEDDING_DIM),
         nullable=True
     )

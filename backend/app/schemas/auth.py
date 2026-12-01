@@ -9,9 +9,8 @@ Design decisions:
 
 import re
 from datetime import datetime
-from typing import Optional
-from pydantic import BaseModel, EmailStr, field_validator, model_validator
 
+from pydantic import BaseModel, EmailStr, field_validator, model_validator
 
 # ---------------------------------------------------------------------------
 # Shared helpers
@@ -39,8 +38,8 @@ class RegisterRequest(BaseModel):
     password: str
     first_name: str
     last_name: str
-    phone: Optional[str] = None
-    department: Optional[str] = None
+    phone: str | None = None
+    department: str | None = None
 
     @field_validator("password")
     @classmethod
@@ -135,13 +134,13 @@ class UserMeResponse(BaseModel):
     first_name: str
     last_name: str
     role: str
-    department: Optional[str] = None
-    phone: Optional[str] = None
+    department: str | None = None
+    phone: str | None = None
     is_active: bool
     approval_status: str = "approved"
-    approved_by: Optional[int] = None
-    approved_at: Optional[datetime] = None
-    rejection_reason: Optional[str] = None
+    approved_by: int | None = None
+    approved_at: datetime | None = None
+    rejection_reason: str | None = None
     created_at: datetime
 
     model_config = {"from_attributes": True}

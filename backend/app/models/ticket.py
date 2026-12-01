@@ -1,8 +1,25 @@
 from datetime import datetime
-from typing import List, Optional
-from sqlalchemy import String, Text, Integer, DateTime, ForeignKey, CheckConstraint, Index
+from typing import TYPE_CHECKING, Optional
+
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.db.base import Base, TimestampMixin
+
+if TYPE_CHECKING:
+    from app.models.attachment import Attachment
+    from app.models.audit_log import AuditLog
+    from app.models.category import Category
+    from app.models.comment import Comment
+    from app.models.user import User
 
 
 class Ticket(Base, TimestampMixin):
@@ -27,23 +44,23 @@ class Ticket(Base, TimestampMixin):
         nullable=False,
         index=True
     )
-    assigned_to: Mapped[Optional[int]] = mapped_column(
+    assigned_to: Mapped[int | None] = mapped_column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL", onupdate="CASCADE"),
         nullable=True,
         index=True
     )
 
-    resolved_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
-    closed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
-    resolution_notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    resolution_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # Soft delete metadata — added Phase 15
-    deleted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
-    deleted_by: Mapped[Optional[int]] = mapped_column(
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
+    deleted_by: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
-    deletion_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    deletion_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # Relationships
     category: Mapped["Category"] = relationship(
@@ -60,18 +77,18 @@ class Ticket(Base, TimestampMixin):
         back_populates="assigned_tickets",
         foreign_keys=[assigned_to]
     )
-    comments: Mapped[List["Comment"]] = relationship(
+    comments: Mapped[list["Comment"]] = relationship(
         "Comment",
         back_populates="ticket",
         cascade="all, delete-orphan",
         order_by="Comment.created_at.asc()"
     )
-    attachments: Mapped[List["Attachment"]] = relationship(
+    attachments: Mapped[list["Attachment"]] = relationship(
         "Attachment",
         back_populates="ticket",
         cascade="all, delete-orphan"
     )
-    audit_logs: Mapped[List["AuditLog"]] = relationship(
+    audit_logs: Mapped[list["AuditLog"]] = relationship(
         "AuditLog",
         back_populates="ticket",
         cascade="all, delete-orphan",

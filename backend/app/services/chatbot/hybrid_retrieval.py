@@ -19,12 +19,12 @@ Security:
 """
 import logging
 import time
-from typing import List, Dict, Any, Optional, Tuple
+from typing import Any
 
-from sqlalchemy.orm import Session
 from app.config import settings
 from app.services.chatbot.bm25_service import BM25Index
 from app.services.chatbot.vector_service import embed_query, vector_search
+from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
 
@@ -38,12 +38,12 @@ def hybrid_retrieve(
     query: str,
     bm25_index: BM25Index,
     db: Session,
-    bm25_top_k: Optional[int] = None,
-    vector_top_k: Optional[int] = None,
-    final_top_k: Optional[int] = None,
-    similarity_threshold: Optional[float] = None,
-    rrf_k: Optional[int] = None,
-) -> Dict[str, Any]:
+    bm25_top_k: int | None = None,
+    vector_top_k: int | None = None,
+    final_top_k: int | None = None,
+    similarity_threshold: float | None = None,
+    rrf_k: int | None = None,
+) -> dict[str, Any]:
     """
     Run BM25 + pgvector retrieval, fuse with RRF, and return the best chunks.
 
@@ -67,7 +67,7 @@ def hybrid_retrieve(
 
     # ── 1. BM25 ──────────────────────────────────────────────────────────────
     bm25_ok = False
-    bm25_results: List[Dict[str, Any]] = []
+    bm25_results: list[dict[str, Any]] = []
     try:
         bm25_results = bm25_index.search(query, top_k=_bm25_k)
         bm25_ok = True
@@ -77,7 +77,7 @@ def hybrid_retrieve(
 
     # ── 2. Vector ─────────────────────────────────────────────────────────────
     vector_ok = False
-    vector_results: List[Dict[str, Any]] = []
+    vector_results: list[dict[str, Any]] = []
     try:
         q_emb = embed_query(query)
         if q_emb:
@@ -116,8 +116,8 @@ def hybrid_retrieve(
 
     # ── 4. RRF Fusion ─────────────────────────────────────────────────────────
     # Accumulate scores by chunk_index (the universal chunk ID shared by both systems)
-    rrf_scores: Dict[int, float] = {}
-    chunk_meta: Dict[int, Dict[str, Any]] = {}
+    rrf_scores: dict[int, float] = {}
+    chunk_meta: dict[int, dict[str, Any]] = {}
 
     if bm25_ok:
         for item in bm25_results:

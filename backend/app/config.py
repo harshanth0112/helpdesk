@@ -1,6 +1,8 @@
-from typing import List, Union
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEV_DB_PASSWORD = "helpdesk_secure_pass_phase2"
+DEV_JWT_SECRET_KEY = "change-this-to-a-long-random-secret-min-32-chars-dev-only"
 
 
 class Settings(BaseSettings):
@@ -9,19 +11,19 @@ class Settings(BaseSettings):
     DEBUG: bool = True
     HOST: str = "127.0.0.1"
     PORT: int = 8000
-    ALLOWED_ORIGINS: Union[List[str], str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    ALLOWED_ORIGINS: list[str] | str = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
     # Database Settings (used only when DATABASE_URL is not set)
     DB_HOST: str = "127.0.0.1"
     DB_PORT: int = 5432
     DB_NAME: str = "smart_helpdesk"
     DB_USER: str = "helpdesk_app"
-    DB_PASSWORD: str = "helpdesk_secure_pass_phase2"
+    DB_PASSWORD: str = DEV_DB_PASSWORD
     DB_SSLMODE: str = "prefer"
-    DATABASE_URL: Union[str, None] = None
+    DATABASE_URL: str | None = None
 
     # JWT Authentication
-    JWT_SECRET_KEY: str = "change-this-to-a-long-random-secret-min-32-chars-dev-only"
+    JWT_SECRET_KEY: str = DEV_JWT_SECRET_KEY
     JWT_ALGORITHM: str = "HS256"
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
     JWT_REFRESH_TOKEN_EXPIRE_DAYS: int = 7
@@ -96,6 +98,21 @@ class Settings(BaseSettings):
         if isinstance(v, str):
             return [origin.strip() for origin in v.split(",") if origin.strip()]
         return v
+
+    @model_validator(mode="after")
+    def validate_production_secrets(self):
+        if not self.is_production:
+            return self
+
+        if self.JWT_SECRET_KEY == DEV_JWT_SECRET_KEY or len(self.JWT_SECRET_KEY) < 32:
+            raise ValueError("Production requires a non-default JWT_SECRET_KEY of at least 32 characters.")
+
+        if not self.DATABASE_URL and (
+            not self.DB_PASSWORD or self.DB_PASSWORD == DEV_DB_PASSWORD
+        ):
+            raise ValueError("Production requires DATABASE_URL or a non-default DB_PASSWORD.")
+
+        return self
 
     @property
     def sync_database_url(self) -> str:

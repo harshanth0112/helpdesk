@@ -1,5 +1,5 @@
 import re
-from typing import List, Dict, Any
+from typing import Any
 
 
 class TextChunker:
@@ -14,7 +14,7 @@ class TextChunker:
         re.MULTILINE
     )
 
-    def chunk_pages(self, pages: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    def chunk_pages(self, pages: list[dict[str, Any]]) -> list[dict[str, Any]]:
         full_text_blocks = []
         for p in pages:
             full_text_blocks.append((p["page_number"], p["text"]))

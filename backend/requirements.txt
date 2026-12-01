@@ -1,6 +1,5 @@
 fastapi>=0.100.0,<1.0.0
 uvicorn[standard]>=0.22.0,<1.0.0
-pydantic>=2.0.0,<3.0.0
 pydantic[email]>=2.0.0,<3.0.0
 pydantic-settings>=2.0.0,<3.0.0
 python-dotenv>=1.0.0,<2.0.0
@@ -9,19 +8,18 @@ alembic>=1.13.0,<2.0.0
 psycopg[binary]>=3.1.0,<4.0.0
 
 # Authentication — Phase 4
-argon2-cffi>=23.1.0
 passlib[argon2]>=1.7.4
-python-jose[cryptography]>=3.3.0
+PyJWT[crypto]>=2.15.1,<3.0.0
 slowapi>=0.1.9
 limits>=3.6.0
-email-validator>=2.0.0
 httpx>=0.25.0
 python-multipart>=0.0.9
 
 # AI Chatbot — Phase 15 / 16
 google-genai>=1.0.0
+groq>=0.11.0,<1.0.0
 pdfplumber>=0.11.0
 pgvector>=0.3.0
 
 # Testing
-pytest>=7.0.0,<9.0.0
+pytest>=9.0.3,<10.0.0

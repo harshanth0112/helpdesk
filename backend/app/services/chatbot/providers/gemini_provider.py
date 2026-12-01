@@ -1,9 +1,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, List, Optional
-from google import genai
-from google.genai import types
+from typing import Any
 
 from app.config import settings
 from app.services.chatbot.gemini_key_manager import (
@@ -13,10 +11,11 @@ from app.services.chatbot.gemini_key_manager import (
     gemini_key_manager,
 )
 from app.services.chatbot.providers.base_provider import (
-    REQUEST_REJECTED_MESSAGE,
     TEMPORARY_UNAVAILABLE_MESSAGE,
     TextGenerationProvider,
 )
+from google import genai
+from google.genai import types
 
 logger = logging.getLogger(__name__)
 
@@ -31,9 +30,9 @@ class GeminiTextProvider(TextGenerationProvider):
 
     def __init__(
         self,
-        api_key: Optional[str] = None,
-        model: Optional[str] = None,
-        key_manager: Optional[GeminiKeyManager] = None,
+        api_key: str | None = None,
+        model: str | None = None,
+        key_manager: GeminiKeyManager | None = None,
         settings_obj: Any = settings,
     ) -> None:
         self._settings = settings_obj
@@ -66,19 +65,21 @@ class GeminiTextProvider(TextGenerationProvider):
     def generate_chat_response(
         self,
         system_instruction: str,
-        messages: List[Dict[str, str]],
-        tools_declaration: Optional[List[Dict[str, Any]]] = None,
+        messages: list[dict[str, str]],
+        tools_declaration: list[dict[str, Any]] | None = None,
         *,
         raise_on_failure: bool = True,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         if not self.is_configured():
             if raise_on_failure:
-                from app.services.chatbot.gemini_key_manager import GeminiConfigurationError
+                from app.services.chatbot.gemini_key_manager import (
+                    GeminiConfigurationError,
+                )
 
                 raise GeminiConfigurationError("Gemini is not configured with a usable API key.")
             return {"text": TEMPORARY_UNAVAILABLE_MESSAGE, "tool_calls": []}
 
-        contents: List[types.Content] = []
+        contents: list[types.Content] = []
         for msg in messages:
             role = "user" if msg.get("role") == "user" else "model"
             contents.append(
@@ -124,6 +125,7 @@ class GeminiTextProvider(TextGenerationProvider):
 
             response_text = ""
             tool_calls = []
+            model_content = None
 
             if response.candidates and len(response.candidates) > 0:
                 first_cand = response.candidates[0]
@@ -142,11 +144,18 @@ class GeminiTextProvider(TextGenerationProvider):
                                     ),
                                 }
                             )
+                    # Preserve the raw candidate content (includes thought_signature)
+                    # so the follow-up request can replay it verbatim.
+                    if tool_calls:
+                        model_content = first_cand.content
 
-            return {
+            result: dict[str, Any] = {
                 "text": response_text.strip(),
                 "tool_calls": tool_calls,
             }
+            if model_content is not None:
+                result["_model_content"] = model_content
+            return result
 
         except GeminiRateLimitError:
             raise
@@ -159,21 +168,24 @@ class GeminiTextProvider(TextGenerationProvider):
     def generate_with_tool_result(
         self,
         system_instruction: str,
-        messages: List[Dict[str, str]],
+        messages: list[dict[str, str]],
         tool_name: str,
-        tool_result: Dict[str, Any],
-        tool_args: Optional[Dict[str, Any]] = None,
+        tool_result: dict[str, Any],
+        tool_args: dict[str, Any] | None = None,
         *,
+        model_content: Any | None = None,
         raise_on_failure: bool = True,
     ) -> str:
         if not self.is_configured():
             if raise_on_failure:
-                from app.services.chatbot.gemini_key_manager import GeminiConfigurationError
+                from app.services.chatbot.gemini_key_manager import (
+                    GeminiConfigurationError,
+                )
 
                 raise GeminiConfigurationError("Gemini is not configured with a usable API key.")
             return TEMPORARY_UNAVAILABLE_MESSAGE
 
-        contents: List[types.Content] = []
+        contents: list[types.Content] = []
         for msg in messages:
             role = "user" if msg.get("role") == "user" else "model"
             contents.append(
@@ -183,17 +195,23 @@ class GeminiTextProvider(TextGenerationProvider):
                 )
             )
 
-        contents.append(
-            types.Content(
-                role="model",
-                parts=[
-                    types.Part.from_function_call(
-                        name=tool_name,
-                        args=tool_args or {},
-                    )
-                ],
+        # Use the original candidate content (with thought_signature) when
+        # available.  Newer Gemini models reject synthetic function-call parts
+        # that lack the thought_signature the model emitted.
+        if model_content is not None:
+            contents.append(model_content)
+        else:
+            contents.append(
+                types.Content(
+                    role="model",
+                    parts=[
+                        types.Part.from_function_call(
+                            name=tool_name,
+                            args=tool_args or {},
+                        )
+                    ],
+                )
             )
-        )
 
         contents.append(
             types.Content(

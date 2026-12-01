@@ -1,8 +1,22 @@
 from datetime import datetime
-from typing import Optional
-from sqlalchemy import Text, Boolean, Integer, DateTime, ForeignKey, CheckConstraint, Index
+from typing import TYPE_CHECKING
+
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    Text,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.db.base import Base, TimestampMixin
+
+if TYPE_CHECKING:
+    from app.models.ticket import Ticket
+    from app.models.user import User
 
 
 class Comment(Base, TimestampMixin):
@@ -25,11 +39,11 @@ class Comment(Base, TimestampMixin):
     is_internal: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
     # Soft delete metadata — added Phase 15
-    deleted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
-    deleted_by: Mapped[Optional[int]] = mapped_column(
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
+    deleted_by: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
-    deletion_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    deletion_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # Relationships
     ticket: Mapped["Ticket"] = relationship("Ticket", back_populates="comments")

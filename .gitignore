@@ -51,3 +51,8 @@ uploads/
 # ----- Playwright / MCP Artifacts ------------------------------
 .playwright-mcp/
 
+
+# Local Python environment backups
+backend/.venv-broken-*/
+backend/*-current.json
+backend/*-current.txt

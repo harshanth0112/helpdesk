@@ -17,12 +17,12 @@ from app.services.chatbot.providers.provider_manager import ProviderManager
 __all__ = [
     "REQUEST_REJECTED_MESSAGE",
     "TEMPORARY_UNAVAILABLE_MESSAGE",
-    "TextGenerationProvider",
     "GeminiTextProvider",
     "GroqConfigurationError",
     "GroqRequestError",
     "GroqTextProvider",
     "GroqUnavailableError",
     "ProviderManager",
+    "TextGenerationProvider",
 ]
 

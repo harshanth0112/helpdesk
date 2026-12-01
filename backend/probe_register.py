@@ -1,6 +1,7 @@
-﻿import uuid, traceback
-from fastapi.testclient import TestClient
+﻿import uuid
+
 from app.main import app
+from fastapi.testclient import TestClient
 
 c = TestClient(app, raise_server_exceptions=True)
 payload = {

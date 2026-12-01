@@ -1,8 +1,24 @@
 from datetime import datetime
-from typing import Optional
-from sqlalchemy import String, Integer, BigInteger, DateTime, Text, ForeignKey, CheckConstraint, Index, func
+from typing import TYPE_CHECKING
+
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.db.base import Base
+
+if TYPE_CHECKING:
+    from app.models.ticket import Ticket
+    from app.models.user import User
 
 
 class Attachment(Base):
@@ -32,11 +48,11 @@ class Attachment(Base):
     )
 
     # Soft delete metadata — added Phase 15
-    deleted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
-    deleted_by: Mapped[Optional[int]] = mapped_column(
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
+    deleted_by: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
-    deletion_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    deletion_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # Relationships
     ticket: Mapped["Ticket"] = relationship("Ticket", back_populates="attachments")

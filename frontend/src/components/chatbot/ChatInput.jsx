@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from 'react';
-import { Send, CornerDownLeft } from 'lucide-react';
+import { Send } from 'lucide-react';
 
 export const ChatInput = ({ input, setInput, onSend, disabled }) => {
   const textareaRef = useRef(null);

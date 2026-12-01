@@ -16,20 +16,18 @@ Additional checks:
 - Comment visibility (internal vs public).
 """
 
-import pytest
 from datetime import timedelta
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event
-from sqlalchemy.orm import sessionmaker, Session
 
-from app.main import app
+import pytest
+from app.core.security import generate_jwt_access_token, get_password_hash
 from app.db.base import Base
 from app.db.session import get_db
-from app.models.user import User
+from app.main import app
 from app.models.category import Category
-from app.models.ticket import Ticket
-from app.models.comment import Comment
-from app.core.security import generate_jwt_access_token, get_password_hash
+from app.models.user import User
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import Session, sessionmaker
 
 SQLITE_URL = "sqlite:///:memory:"
 
@@ -349,6 +347,14 @@ def test_global_ticket_visibility_for_all_roles(client, db_session):
     )
     assert r_emp2_edit.status_code == 403
 
+    # Global visibility does not grant permission to comment on another user's ticket.
+    r_emp2_comment = client.post(
+        f"/api/v1/tickets/{ticket_id}/comments",
+        json={"comment_text": "Unauthorized comment", "is_internal": False},
+        headers={"Authorization": f"Bearer {emp2_token}"},
+    )
+    assert r_emp2_comment.status_code == 403
+
     # 2. Tech2 (different technician) can view the ticket
     r_tech2_get = client.get(f"/api/v1/tickets/{ticket_id}", headers={"Authorization": f"Bearer {tech2_token}"})
     assert r_tech2_get.status_code == 200
@@ -360,6 +366,13 @@ def test_global_ticket_visibility_for_all_roles(client, db_session):
         headers={"Authorization": f"Bearer {tech2_token}"},
     )
     assert r_tech2_status.status_code == 403
+
+    r_tech2_comment = client.post(
+        f"/api/v1/tickets/{ticket_id}/comments",
+        json={"comment_text": "Unassigned internal note", "is_internal": True},
+        headers={"Authorization": f"Bearer {tech2_token}"},
+    )
+    assert r_tech2_comment.status_code == 403
 
     # Tech1 (assigned technician) CAN update status
     r_tech1_status = client.patch(
@@ -394,3 +407,10 @@ def test_global_ticket_visibility_for_all_roles(client, db_session):
     )
     assert r_emp1_close.status_code == 200
     assert r_emp1_close.json()["status"] == "closed"
+
+    r_emp1_comment = client.post(
+        f"/api/v1/tickets/{ticket_id}/comments",
+        json={"comment_text": "Owner follow-up", "is_internal": False},
+        headers={"Authorization": f"Bearer {emp1_token}"},
+    )
+    assert r_emp1_comment.status_code == 201

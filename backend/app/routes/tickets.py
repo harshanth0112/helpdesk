@@ -2,38 +2,50 @@
 app/routes/tickets.py - Comprehensive Secure Ticket CRUD and Workflow APIs.
 """
 
-from typing import List, Optional
-from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request, status, UploadFile, File
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    File,
+    Query,
+    Request,
+    UploadFile,
+    status,
+)
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
+from app.core.dependencies import get_current_user, require_role
+from app.core.exceptions import PermissionDeniedError, ResourceNotFoundError
+from app.core.permissions import check_ticket_comment_permission
 from app.db.session import get_db
-from app.models.user import User
-from app.models.ticket import Ticket
-from app.models.comment import Comment
 from app.models.attachment import Attachment
 from app.models.category import Category
-from app.core.dependencies import get_current_user, require_role
-from app.core.exceptions import ResourceNotFoundError, PermissionDeniedError
-from app.core.permissions import check_ticket_comment_permission, check_ticket_access
-from app.services import ticket_service, attachment_service, notification_service
-from app.services.email_service import dispatch_email
-from app.services import soft_delete_service
+from app.models.comment import Comment
+from app.models.ticket import Ticket
+from app.models.user import User
 from app.schemas.ticket import (
-    TicketCreate,
-    TicketResponse,
-    TicketPutUpdate,
-    TicketStatusUpdate,
-    TicketPriorityUpdate,
-    TicketAssignUpdate,
-    PaginatedTicketResponse,
-    TicketHistoryResponse,
-    CommentCreate,
-    CommentResponse,
     AttachmentResponse,
     CategoryResponse,
+    CommentCreate,
+    CommentResponse,
+    PaginatedTicketResponse,
     SoftDeleteRequest,
+    TicketAssignUpdate,
+    TicketCreate,
+    TicketHistoryResponse,
+    TicketPriorityUpdate,
+    TicketPutUpdate,
+    TicketResponse,
+    TicketStatusUpdate,
 )
+from app.services import (
+    attachment_service,
+    notification_service,
+    soft_delete_service,
+    ticket_service,
+)
+from app.services.email_service import dispatch_email
 
 router = APIRouter(prefix="/api/v1/tickets", tags=["Tickets"])
 
@@ -100,12 +112,12 @@ def create_ticket(
 def list_tickets(
     page: int = Query(1, ge=1, description="Page number"),
     page_size: int = Query(10, ge=1, le=100, description="Items per page"),
-    search: Optional[str] = Query(None, description="Search in title or description"),
-    status: Optional[str] = Query(None, description="Filter by status"),
-    priority: Optional[str] = Query(None, description="Filter by priority"),
-    category_id: Optional[int] = Query(None, description="Filter by category ID"),
-    assigned_to: Optional[int] = Query(None, description="Filter by assigned technician"),
-    requester_id: Optional[int] = Query(None, description="Filter by requester ID"),
+    search: str | None = Query(None, description="Search in title or description"),
+    status: str | None = Query(None, description="Filter by status"),
+    priority: str | None = Query(None, description="Filter by priority"),
+    category_id: int | None = Query(None, description="Filter by category ID"),
+    assigned_to: int | None = Query(None, description="Filter by assigned technician"),
+    requester_id: int | None = Query(None, description="Filter by requester ID"),
     sort_by: str = Query("created_at", description="Field to sort by (created_at, updated_at, priority, status, title)"),
     sort_order: str = Query("desc", description="Sort order: asc or desc"),
     current_user: User = Depends(get_current_user),
@@ -138,7 +150,7 @@ def list_tickets(
     )
 
 
-@router.get("/categories", response_model=List[CategoryResponse])
+@router.get("/categories", response_model=list[CategoryResponse])
 def list_active_categories(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -248,7 +260,7 @@ def patch_ticket_general(
 @router.delete("/{ticket_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_ticket(
     ticket_id: int,
-    payload: Optional[SoftDeleteRequest] = None,
+    payload: SoftDeleteRequest | None = None,
     request: Request = None,
     current_admin: User = Depends(require_role("admin")),
     db: Session = Depends(get_db),
@@ -265,7 +277,6 @@ def delete_ticket(
         ip_address=ip_addr,
         user_agent=user_agent,
     )
-    return None
 
 
 @router.patch("/{ticket_id}/status", response_model=TicketResponse)
@@ -334,7 +345,7 @@ def patch_assign(
     return ticket
 
 
-@router.get("/{ticket_id}/history", response_model=List[TicketHistoryResponse])
+@router.get("/{ticket_id}/history", response_model=list[TicketHistoryResponse])
 def get_ticket_history(
     ticket_id: int,
     current_user: User = Depends(get_current_user),
@@ -371,7 +382,7 @@ def add_comment(
     return comment
 
 
-@router.get("/{ticket_id}/comments", response_model=List[CommentResponse])
+@router.get("/{ticket_id}/comments", response_model=list[CommentResponse])
 def get_comments(
     ticket_id: int,
     current_user: User = Depends(get_current_user),
@@ -394,7 +405,7 @@ def get_comments(
 def delete_comment(
     ticket_id: int,
     comment_id: int,
-    payload: Optional[SoftDeleteRequest] = None,
+    payload: SoftDeleteRequest | None = None,
     request: Request = None,
     current_admin: User = Depends(require_role("admin")),
     db: Session = Depends(get_db),
@@ -412,7 +423,6 @@ def delete_comment(
         ip_address=ip_addr,
         user_agent=user_agent,
     )
-    return None
 
 # ---------------------------------------------------------------------------
 # Attachments endpoints (Module 3)
@@ -437,7 +447,7 @@ async def upload_attachment(
     }
 
 
-@router.get("/{ticket_id}/attachments", response_model=List[AttachmentResponse])
+@router.get("/{ticket_id}/attachments", response_model=list[AttachmentResponse])
 def list_attachments(
     ticket_id: int,
     current_user: User = Depends(get_current_user),
@@ -457,7 +467,7 @@ def list_attachments(
 def delete_attachment(
     ticket_id: int,
     attachment_id: int,
-    payload: Optional[SoftDeleteRequest] = None,
+    payload: SoftDeleteRequest | None = None,
     request: Request = None,
     current_admin: User = Depends(require_role("admin")),
     db: Session = Depends(get_db),
@@ -475,7 +485,6 @@ def delete_attachment(
         ip_address=ip_addr,
         user_agent=user_agent,
     )
-    return None
 
 
 @router.get("/attachments/{attachment_id}/download")

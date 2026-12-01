@@ -10,9 +10,9 @@ import threading
 import time
 from collections import defaultdict, deque
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
-from typing import Any, Callable, Deque, Dict, List, Optional, Tuple, TypeVar
+from typing import Any, Callable, TypeVar
 
 from app.config import settings
 
@@ -57,7 +57,7 @@ class _ErrorInfo:
     retryable: bool = False
     authentication: bool = False
     project_scoped_quota: bool = False
-    retry_after: Optional[float] = None
+    retry_after: float | None = None
 
 
 class GeminiKeyManager:
@@ -66,7 +66,7 @@ class GeminiKeyManager:
     def __init__(
         self,
         settings_obj: Any = settings,
-        keys: Optional[List[Tuple[str, str]]] = None,
+        keys: list[tuple[str, str]] | None = None,
         sleep_fn: Callable[[float], None] = time.sleep,
         jitter_fn: Callable[[float, float], float] = random.uniform,
         monotonic_fn: Callable[[], float] = time.monotonic,
@@ -76,19 +76,19 @@ class GeminiKeyManager:
         self._jitter = jitter_fn
         self._monotonic = monotonic_fn
         self._lock = threading.RLock()
-        self._keys: List[ConfiguredGeminiKey] = []
+        self._keys: list[ConfiguredGeminiKey] = []
         self._unavailable: set[str] = set()
-        self._clients: Dict[str, Any] = {}
+        self._clients: dict[str, Any] = {}
         self._current_index = 0
-        self._metrics: Dict[str, Dict[str, Any]] = {}
-        self._api_requests: Deque[float] = deque()
-        self._user_requests: Dict[str, Deque[float]] = defaultdict(deque)
+        self._metrics: dict[str, dict[str, Any]] = {}
+        self._api_requests: deque[float] = deque()
+        self._user_requests: dict[str, deque[float]] = defaultdict(deque)
         self.reload(keys)
 
-    def reload(self, keys: Optional[List[Tuple[str, str]]] = None) -> None:
+    def reload(self, keys: list[tuple[str, str]] | None = None) -> None:
         """Reload keys from the application settings, keeping first duplicates."""
         configured = keys if keys is not None else self._configured_values()
-        unique: List[ConfiguredGeminiKey] = []
+        unique: list[ConfiguredGeminiKey] = []
         seen: set[str] = set()
         for identifier, value in configured:
             cleaned = value.strip()
@@ -114,7 +114,7 @@ class GeminiKeyManager:
                 for key in unique
             }
 
-    def _configured_values(self) -> List[Tuple[str, str]]:
+    def _configured_values(self) -> list[tuple[str, str]]:
         values = [
             (f"KEY_{index}", getattr(self._settings, f"GEMINI_API_KEY_{index}", ""))
             for index in range(1, 4)
@@ -129,12 +129,12 @@ class GeminiKeyManager:
             return len(self._keys)
 
     @property
-    def key_identifiers(self) -> Tuple[str, ...]:
+    def key_identifiers(self) -> tuple[str, ...]:
         with self._lock:
             return tuple(key.identifier for key in self._keys)
 
     @property
-    def current_key_identifier(self) -> Optional[str]:
+    def current_key_identifier(self) -> str | None:
         with self._lock:
             available = [
                 key for key in self._keys if key.identifier not in self._unavailable
@@ -147,7 +147,7 @@ class GeminiKeyManager:
                     return key.identifier
             return None
 
-    def metrics_snapshot(self) -> Dict[str, Dict[str, Any]]:
+    def metrics_snapshot(self) -> dict[str, dict[str, Any]]:
         """Return aggregate metrics containing identifiers and counts only."""
         with self._lock:
             return {key: values.copy() for key, values in self._metrics.items()}
@@ -307,12 +307,12 @@ class GeminiKeyManager:
             self._api_requests.append(now)
 
     @staticmethod
-    def _prune(bucket: Deque[float], now: float, window: float) -> None:
+    def _prune(bucket: deque[float], now: float, window: float) -> None:
         while bucket and now - bucket[0] >= window:
             bucket.popleft()
 
     @staticmethod
-    def _parse_rate(value: str) -> Tuple[int, float]:
+    def _parse_rate(value: str) -> tuple[int, float]:
         match = re.fullmatch(r"\s*(\d+)\s*/\s*(second|minute|hour|day)s?\s*", str(value), re.I)
         if not match or int(match.group(1)) < 1:
             raise ValueError("Rate limits must use a positive amount and second/minute/hour/day window.")
@@ -324,7 +324,7 @@ class GeminiKeyManager:
         }[match.group(2).lower()]
         return int(match.group(1)), duration
 
-    def _retry_delay(self, retry_index: int, retry_after: Optional[float]) -> Optional[float]:
+    def _retry_delay(self, retry_index: int, retry_after: float | None) -> float | None:
         maximum = max(0.0, float(self._settings.GEMINI_MAX_BACKOFF_SECONDS))
         base = min(maximum, 0.5 * (2 ** retry_index))
         jitter = self._jitter(0.0, base)
@@ -365,7 +365,7 @@ class GeminiKeyManager:
         return _ErrorInfo("provider_error")
 
     @staticmethod
-    def _status_code(error: Exception) -> Optional[int]:
+    def _status_code(error: Exception) -> int | None:
         values = [getattr(error, "status_code", None), getattr(error, "code", None)]
         response = getattr(error, "response", None)
         if response is not None:
@@ -380,7 +380,7 @@ class GeminiKeyManager:
         return None
 
     @staticmethod
-    def _retry_after(error: Exception) -> Optional[float]:
+    def _retry_after(error: Exception) -> float | None:
         response = getattr(error, "response", None)
         headers = getattr(response, "headers", None)
         if not headers:
@@ -396,8 +396,8 @@ class GeminiKeyManager:
             try:
                 retry_at = parsedate_to_datetime(str(value))
                 if retry_at.tzinfo is None:
-                    retry_at = retry_at.replace(tzinfo=timezone.utc)
-                return max(0.0, (retry_at - datetime.now(timezone.utc)).total_seconds())
+                    retry_at = retry_at.replace(tzinfo=UTC)
+                return max(0.0, (retry_at - datetime.now(UTC)).total_seconds())
             except (TypeError, ValueError, OverflowError):
                 return None
 

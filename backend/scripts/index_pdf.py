@@ -3,7 +3,9 @@ index_pdf.py — Standalone script to index the Knowledge Base PDF into PostgreS
 Run this after setting GEMINI_API_KEY in .env to get vector embeddings.
 Without the API key, chunks are stored without embeddings (BM25-only mode).
 """
-import sys, os
+import os
+import sys
+
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
 
 from app.services.chatbot.indexing_service import index_knowledge_base

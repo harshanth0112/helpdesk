@@ -1,10 +1,25 @@
 from datetime import datetime
-from typing import Optional, Any
-from sqlalchemy import String, Text, Integer, BigInteger, DateTime, ForeignKey, Index, func
+from typing import TYPE_CHECKING, Any, Optional
+
+from sqlalchemy import (
+    BigInteger,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    func,
+)
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.types import JSON
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.types import JSON
+
 from app.db.base import Base
+
+if TYPE_CHECKING:
+    from app.models.ticket import Ticket
+    from app.models.user import User
 
 
 class AuditLog(Base):
@@ -16,13 +31,13 @@ class AuditLog(Base):
         primary_key=True,
         autoincrement=True
     )
-    ticket_id: Mapped[Optional[int]] = mapped_column(
+    ticket_id: Mapped[int | None] = mapped_column(
         Integer,
         ForeignKey("tickets.id", ondelete="CASCADE", onupdate="CASCADE"),
         nullable=True,
         index=True
     )
-    actor_id: Mapped[Optional[int]] = mapped_column(
+    actor_id: Mapped[int | None] = mapped_column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL", onupdate="CASCADE"),
         nullable=True,
@@ -30,15 +45,15 @@ class AuditLog(Base):
     )
     action: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
     entity_type: Mapped[str] = mapped_column(String(50), nullable=False, default="ticket", index=True)
-    entity_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True, index=True)
-    correlation_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, index=True)
+    entity_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    correlation_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     
     # Use JSONB with generic JSON fallback for dialect independence
-    old_values: Mapped[Optional[Any]] = mapped_column(JSON().with_variant(JSONB, "postgresql"), nullable=True)
-    new_values: Mapped[Optional[Any]] = mapped_column(JSON().with_variant(JSONB, "postgresql"), nullable=True)
+    old_values: Mapped[Any | None] = mapped_column(JSON().with_variant(JSONB, "postgresql"), nullable=True)
+    new_values: Mapped[Any | None] = mapped_column(JSON().with_variant(JSONB, "postgresql"), nullable=True)
 
-    ip_address: Mapped[Optional[str]] = mapped_column(String(45), nullable=True)
-    user_agent: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    ip_address: Mapped[str | None] = mapped_column(String(45), nullable=True)
+    user_agent: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),

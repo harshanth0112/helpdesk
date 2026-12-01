@@ -1,9 +1,13 @@
-from fastapi import APIRouter, Depends
+import logging
+
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+
 from app.db.session import get_db
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
 @router.get("/health", tags=["Health"])
@@ -31,12 +35,12 @@ def database_health_check(db: Session = Depends(get_db)):
             "database": "PostgreSQL",
             "ping": result
         }
-    except Exception as e:
-        return {
-            "status": "disconnected",
-            "database": "PostgreSQL",
-            "error": str(e)
-        }
+    except Exception as exc:
+        logger.error("Database health check failed (%s)", type(exc).__name__)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={"status": "disconnected", "database": "PostgreSQL"},
+        ) from None
 
 
 @router.get("/api/v1", tags=["API Root"])

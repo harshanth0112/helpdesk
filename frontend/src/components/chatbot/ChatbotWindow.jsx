@@ -6,7 +6,7 @@ import { ChatInput } from './ChatInput';
 import { SuggestedQuestions } from './SuggestedQuestions';
 import { TypingIndicator } from './TypingIndicator';
 import { chatbotService } from '../../services/chatbotService';
-import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { ChatbotIcon } from './ChatbotIcon';
 
 export const ChatbotWindow = ({ onClose }) => {
@@ -44,7 +44,7 @@ export const ChatbotWindow = ({ onClose }) => {
       } else {
         handleNewChat();
       }
-    } catch (err) {
+    } catch {
       setError('Could not load conversations. Please try again.');
     } finally {
       setLoading(false);
@@ -61,7 +61,7 @@ export const ChatbotWindow = ({ onClose }) => {
       if (window.innerWidth < 640) {
         setSidebarOpen(false);
       }
-    } catch (err) {
+    } catch {
       setError('Failed to load conversation history.');
     }
   };
@@ -76,7 +76,7 @@ export const ChatbotWindow = ({ onClose }) => {
       if (window.innerWidth < 640) {
         setSidebarOpen(false);
       }
-    } catch (err) {
+    } catch {
       setError('Failed to create a new conversation.');
     }
   };
@@ -93,7 +93,7 @@ export const ChatbotWindow = ({ onClose }) => {
           handleNewChat();
         }
       }
-    } catch (err) {
+    } catch {
       setError('Failed to delete conversation.');
     }
   };
@@ -109,7 +109,7 @@ export const ChatbotWindow = ({ onClose }) => {
         setConversations((prev) => [newConv, ...prev]);
         targetConvId = newConv.id;
         setActiveConversationId(targetConvId);
-      } catch (err) {
+      } catch {
         setError('Failed to initiate conversation.');
         return;
       }
@@ -147,9 +147,7 @@ export const ChatbotWindow = ({ onClose }) => {
     }
   };
 
-  const handleConfirmTicket = async (draftData) => {
-    return await chatbotService.confirmTicket(draftData);
-  };
+  const handleConfirmTicket = (draftData) => chatbotService.confirmTicket(draftData);
 
   return (
     <div className="flex flex-col h-[560px] max-h-[85vh] w-[95vw] sm:w-[480px] bg-neutral-100 rounded-lg shadow-2xl border border-neutral-300 overflow-hidden text-neutral-900 font-sans z-50">

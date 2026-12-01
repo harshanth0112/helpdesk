@@ -1,18 +1,19 @@
+from datetime import UTC, datetime, timedelta
+
 import pytest
-from datetime import datetime, timezone, timedelta
-from sqlalchemy import create_engine, select, func
-from sqlalchemy.orm import sessionmaker, Session
 from app.db.base import Base
 from app.models import (
-    User,
-    Category,
-    Ticket,
-    Comment,
     Attachment,
     AuditLog,
+    Category,
+    Comment,
+    PasswordResetToken,
     RefreshToken,
-    PasswordResetToken
+    Ticket,
+    User,
 )
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import Session, sessionmaker
 
 
 @pytest.fixture(scope="module")
@@ -125,7 +126,7 @@ def test_comments_attachments_audit_cascade(db_session: Session):
     )
 
     # Add tokens
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     refresh = RefreshToken(
         user=emp,
         token_hash="sample_refresh_token_hash_abc123",

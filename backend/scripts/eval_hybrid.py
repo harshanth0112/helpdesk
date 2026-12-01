@@ -5,11 +5,13 @@ Tests the full hybrid retrieval pipeline (BM25 + vector via RRF).
 When GEMINI_API_KEY is not set, vector search degrades gracefully to BM25-only
 and reports retrieval_mode="bm25_only" explicitly (never silently claims hybrid).
 """
-import sys, os, time
+import os
+import sys
+
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
 
-from app.services.chatbot.knowledge_service import KnowledgeService
 from app.db.session import SessionLocal
+from app.services.chatbot.knowledge_service import KnowledgeService
 
 QUERIES = [
     ("A: Internet/Wi-Fi",   "My laptop cannot access the company internet"),

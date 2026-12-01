@@ -17,7 +17,7 @@ export const AuthProvider = ({ children }) => {
     try {
       const res = await api.get('/auth/me');
       setUser(res.data);
-    } catch (err) {
+    } catch {
       sessionStorage.removeItem('access_token');
       sessionStorage.removeItem('refresh_token');
       setUser(null);
@@ -46,7 +46,7 @@ export const AuthProvider = ({ children }) => {
       if (refreshToken) {
         await api.post('/auth/logout', { refresh_token: refreshToken });
       }
-    } catch (err) {
+    } catch {
       // Proceed with local logout regardless
     } finally {
       sessionStorage.removeItem('access_token');

@@ -1,8 +1,11 @@
 import logging
 from typing import Generator
+
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, Session
+from sqlalchemy.orm import Session, sessionmaker
+
 from app.config import settings
+
 
 def configure_database_logging() -> None:
     """

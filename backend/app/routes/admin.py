@@ -2,41 +2,46 @@
 app/routes/admin.py - Admin-only endpoints for user management, audit logs, and analytics.
 """
 
-from datetime import datetime, timezone
-from typing import List, Dict, Any, Optional
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, status
-from sqlalchemy.orm import Session
-from sqlalchemy import func
+from datetime import UTC, datetime
 
-from app.db.session import get_db
-from app.models.user import User
-from app.models.ticket import Ticket
-from app.models.audit_log import AuditLog
-from app.models.refresh_token import RefreshToken
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Query,
+    Request,
+    status,
+)
+from sqlalchemy.orm import Session
+
 from app.core.dependencies import require_role
-from app.core.exceptions import PermissionDeniedError, ResourceNotFoundError
+from app.core.exceptions import ResourceNotFoundError
+from app.db.session import get_db
+from app.models.category import Category
+from app.models.refresh_token import RefreshToken
+from app.models.ticket import Ticket
+from app.models.user import User
 from app.schemas.auth import UserMeResponse
 from app.schemas.ticket import (
-    UserRoleUpdate,
-    UserApproveRequest,
-    UserRejectRequest,
-    UserStatusUpdate,
     CategoryCreate,
-    CategoryUpdate,
     CategoryResponse,
-    SoftDeleteRequest,
+    CategoryUpdate,
     PaginatedRecycleBinResponse,
     RestoreResponse,
+    SoftDeleteRequest,
+    UserApproveRequest,
+    UserRejectRequest,
+    UserRoleUpdate,
+    UserStatusUpdate,
 )
-from app.models.category import Category
-from app.services import audit_service
-from app.services import analytics_service
+from app.services import analytics_service, audit_service
 from app.services.email_service import dispatch_email
 from app.services.soft_delete_service import (
-    soft_delete_user,
-    soft_delete_category,
     list_recycle_bin,
     restore_entity,
+    soft_delete_category,
+    soft_delete_user,
 )
 
 router = APIRouter(prefix="/api/v1/admin", tags=["Administration"])
@@ -48,7 +53,7 @@ def _revoke_user_refresh_tokens(db: Session, user_id: int) -> None:
         RefreshToken.user_id == user_id,
         RefreshToken.is_revoked.is_(False),
     ).update(
-        {"is_revoked": True, "revoked_at": datetime.now(timezone.utc)},
+        {"is_revoked": True, "revoked_at": datetime.now(UTC)},
         synchronize_session=False,
     )
 
@@ -66,7 +71,7 @@ def _count_active_admins(db: Session) -> int:
     )
 
 
-@router.get("/users/pending", response_model=List[UserMeResponse], dependencies=[Depends(require_role("admin"))])
+@router.get("/users/pending", response_model=list[UserMeResponse], dependencies=[Depends(require_role("admin"))])
 def list_pending_users(db: Session = Depends(get_db)):
     """Admin-only: list all users awaiting approval."""
     return (
@@ -77,9 +82,9 @@ def list_pending_users(db: Session = Depends(get_db)):
     )
 
 
-@router.get("/users", response_model=List[UserMeResponse], dependencies=[Depends(require_role("admin"))])
+@router.get("/users", response_model=list[UserMeResponse], dependencies=[Depends(require_role("admin"))])
 def list_users(
-    approval_status: Optional[str] = Query(None, description="Optional filter by approval_status"),
+    approval_status: str | None = Query(None, description="Optional filter by approval_status"),
     db: Session = Depends(get_db),
 ):
     """Admin-only: list all users with optional approval_status filter."""
@@ -119,7 +124,7 @@ def approve_user(
     user.approval_status = "approved"
     user.is_active = True
     user.approved_by = current_admin.id
-    user.approved_at = datetime.now(timezone.utc)
+    user.approved_at = datetime.now(UTC)
     user.rejection_reason = None
     db.commit()
     db.refresh(user)
@@ -180,7 +185,7 @@ def reject_user(
     user.approval_status = "rejected"
     user.is_active = False
     user.approved_by = current_admin.id
-    user.approved_at = datetime.now(timezone.utc)
+    user.approved_at = datetime.now(UTC)
     user.rejection_reason = payload.rejection_reason.strip() if payload.rejection_reason else None
     _revoke_user_refresh_tokens(db, user.id)
     db.commit()
@@ -312,10 +317,10 @@ def update_user_status(
 def get_audit_logs(
     page: int = Query(1, ge=1, description="Page number"),
     page_size: int = Query(20, ge=1, le=100, description="Items per page"),
-    action: Optional[str] = Query(None, description="Filter by action name"),
-    entity_type: Optional[str] = Query(None, description="Filter by entity type"),
-    start_date: Optional[datetime] = Query(None, description="Start timestamp ISO-8601"),
-    end_date: Optional[datetime] = Query(None, description="End timestamp ISO-8601"),
+    action: str | None = Query(None, description="Filter by action name"),
+    entity_type: str | None = Query(None, description="Filter by entity type"),
+    start_date: datetime | None = Query(None, description="Start timestamp ISO-8601"),
+    end_date: datetime | None = Query(None, description="End timestamp ISO-8601"),
     db: Session = Depends(get_db),
 ):
     """
@@ -384,8 +389,8 @@ def get_technicians_workload(db: Session = Depends(get_db)):
 
 @router.get("/analytics", dependencies=[Depends(require_role("admin"))])
 def get_analytics(
-    start_date: Optional[datetime] = Query(None, description="Start date filter"),
-    end_date: Optional[datetime] = Query(None, description="End date filter"),
+    start_date: datetime | None = Query(None, description="Start date filter"),
+    end_date: datetime | None = Query(None, description="End date filter"),
     current_admin: User = Depends(require_role("admin")),
     db: Session = Depends(get_db),
 ):
@@ -405,7 +410,7 @@ def get_analytics(
 # Category Management Endpoints (Admin-only)
 # ---------------------------------------------------------------------------
 
-@router.get("/categories", response_model=List[CategoryResponse], dependencies=[Depends(require_role("admin"))])
+@router.get("/categories", response_model=list[CategoryResponse], dependencies=[Depends(require_role("admin"))])
 def list_categories(db: Session = Depends(get_db)):
     """Admin-only: list all support categories."""
     return db.query(Category).filter(Category.deleted_at.is_(None)).order_by(Category.id.asc()).all()
@@ -462,7 +467,7 @@ def update_category(category_id: int, payload: CategoryUpdate, db: Session = Dep
 @router.delete("/users/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_user(
     user_id: int,
-    payload: Optional[SoftDeleteRequest] = None,
+    payload: SoftDeleteRequest | None = None,
     request: Request = None,
     current_admin: User = Depends(require_role("admin")),
     db: Session = Depends(get_db),
@@ -479,13 +484,12 @@ def delete_user(
         ip_address=ip_addr,
         user_agent=user_agent,
     )
-    return None
 
 
 @router.delete("/categories/{category_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_category(
     category_id: int,
-    payload: Optional[SoftDeleteRequest] = None,
+    payload: SoftDeleteRequest | None = None,
     request: Request = None,
     current_admin: User = Depends(require_role("admin")),
     db: Session = Depends(get_db),
@@ -502,7 +506,6 @@ def delete_category(
         ip_address=ip_addr,
         user_agent=user_agent,
     )
-    return None
 
 
 @router.get("/recycle-bin/{entity}", response_model=PaginatedRecycleBinResponse, dependencies=[Depends(require_role("admin"))])
@@ -510,8 +513,8 @@ def get_recycle_bin(
     entity: str,
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
-    search: Optional[str] = Query(None),
-    status_filter: Optional[str] = Query(None),
+    search: str | None = Query(None),
+    status_filter: str | None = Query(None),
     sort_by: str = Query("deleted_at"),
     sort_order: str = Query("desc"),
     db: Session = Depends(get_db),

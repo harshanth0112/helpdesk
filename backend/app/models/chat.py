@@ -1,7 +1,8 @@
 from datetime import datetime
-from typing import List, Optional
-from sqlalchemy import String, Text, Integer, DateTime, ForeignKey, Index
+
+from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.db.base import Base, TimestampMixin
 
 
@@ -29,7 +30,7 @@ class ChatConversation(Base, TimestampMixin):
 
     # Relationships
     user = relationship("User", backref="chat_conversations")
-    messages: Mapped[List["ChatMessage"]] = relationship(
+    messages: Mapped[list["ChatMessage"]] = relationship(
         "ChatMessage",
         back_populates="conversation",
         cascade="all, delete-orphan",
@@ -54,7 +55,7 @@ class ChatMessage(Base, TimestampMixin):
     )
     role: Mapped[str] = mapped_column(String(20), nullable=False)  # 'user', 'assistant', 'system'
     content: Mapped[str] = mapped_column(Text, nullable=False)
-    tool_calls: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # JSON-encoded metadata if any
+    tool_calls: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON-encoded metadata if any
 
     conversation: Mapped["ChatConversation"] = relationship(
         "ChatConversation",

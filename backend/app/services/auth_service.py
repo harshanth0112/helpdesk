@@ -23,8 +23,7 @@ Design decisions:
   - Generic error messages are used throughout to prevent user enumeration.
 """
 
-import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.orm import Session
 
@@ -39,7 +38,7 @@ from app.core.security import (
 from app.models.password_reset_token import PasswordResetToken
 from app.models.refresh_token import RefreshToken
 from app.models.user import User
-from app.schemas.auth import RegisterRequest, ResetPasswordRequest
+from app.schemas.auth import RegisterRequest
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -113,11 +112,11 @@ def authenticate_user(db: Session, email: str, password: str) -> User:
         raise ValueError(_GENERIC_MSG)
 
     # Check lockout
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     if user.locked_until:
         locked_until_aware = user.locked_until
         if locked_until_aware.tzinfo is None:
-            locked_until_aware = locked_until_aware.replace(tzinfo=timezone.utc)
+            locked_until_aware = locked_until_aware.replace(tzinfo=UTC)
         if locked_until_aware > now:
             raise ValueError(
                 f"Account is temporarily locked. Try again after "
@@ -189,7 +188,7 @@ def create_token_pair(
 
     raw_refresh = generate_secure_token()
     hashed_refresh = hash_token(raw_refresh)
-    refresh_expires_at = datetime.now(timezone.utc) + timedelta(
+    refresh_expires_at = datetime.now(UTC) + timedelta(
         days=settings.JWT_REFRESH_TOKEN_EXPIRE_DAYS
     )
 
@@ -247,17 +246,17 @@ def rotate_refresh_token(
             RefreshToken.user_id == db_token.user_id,
             RefreshToken.is_revoked.is_(False),
         ).update(
-            {"is_revoked": True, "revoked_at": datetime.now(timezone.utc)},
+            {"is_revoked": True, "revoked_at": datetime.now(UTC)},
             synchronize_session=False,
         )
         db.commit()
         raise ValueError(_GENERIC_MSG)
 
     # Check expiry
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     expires_at_aware = db_token.expires_at
     if expires_at_aware.tzinfo is None:
-        expires_at_aware = expires_at_aware.replace(tzinfo=timezone.utc)
+        expires_at_aware = expires_at_aware.replace(tzinfo=UTC)
     if expires_at_aware < now:
         raise ValueError(_GENERIC_MSG)
 
@@ -296,7 +295,7 @@ def revoke_refresh_token(db: Session, raw_token: str) -> None:
     )
     if db_token and not db_token.is_revoked:
         db_token.is_revoked = True
-        db_token.revoked_at = datetime.now(timezone.utc)
+        db_token.revoked_at = datetime.now(UTC)
         db.commit()
 
 
@@ -321,7 +320,7 @@ def initiate_password_reset(db: Session, email: str) -> str | None:
 
     raw_token = generate_secure_token()
     hashed = hash_token(raw_token)
-    expires_at = datetime.now(timezone.utc) + timedelta(
+    expires_at = datetime.now(UTC) + timedelta(
         minutes=settings.PASSWORD_RESET_TOKEN_EXPIRE_MINUTES
     )
 
@@ -356,10 +355,10 @@ def complete_password_reset(db: Session, raw_token: str, new_password: str) -> N
     if db_token.is_used:
         raise ValueError(_GENERIC_MSG)
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     expires_at_aware = db_token.expires_at
     if expires_at_aware.tzinfo is None:
-        expires_at_aware = expires_at_aware.replace(tzinfo=timezone.utc)
+        expires_at_aware = expires_at_aware.replace(tzinfo=UTC)
     if expires_at_aware < now:
         raise ValueError(_GENERIC_MSG)
 

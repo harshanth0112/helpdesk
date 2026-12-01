@@ -18,19 +18,13 @@ Validates all 15 required scenarios:
 15. BM25-only fallback remains operational.
 """
 from types import SimpleNamespace
-from unittest.mock import MagicMock, patch
-import pytest
-from google.genai import errors
+from unittest.mock import MagicMock
 
+import pytest
 from app.models.user import User
 from app.services.chatbot import vector_service
 from app.services.chatbot.gemini_key_manager import (
-    ConfiguredGeminiKey,
-    GeminiConfigurationError,
     GeminiKeyManager,
-    GeminiProjectQuotaError,
-    GeminiRequestError,
-    GeminiUnavailableError,
 )
 from app.services.chatbot.providers.base_provider import (
     REQUEST_REJECTED_MESSAGE,
@@ -40,10 +34,10 @@ from app.services.chatbot.providers.gemini_provider import GeminiTextProvider
 from app.services.chatbot.providers.groq_provider import (
     GroqConfigurationError,
     GroqTextProvider,
-    GroqUnavailableError,
 )
 from app.services.chatbot.providers.provider_manager import ProviderManager
 from app.services.chatbot.tool_registry import ToolRegistry
+from google.genai import errors
 
 
 class FakeSettings:
@@ -421,7 +415,9 @@ def test_12_approved_tool_allowlist_remains_enforced():
     groq_provider = GroqTextProvider(settings_obj=settings, client=fake_groq_client, sleep_fn=lambda _: None)
 
     # ProviderManager will validate against allowed declarations
-    pm = ProviderManager(groq_provider=groq_provider, settings_obj=settings)
+    gemini_provider = MagicMock(spec=GeminiTextProvider)
+    gemini_provider.is_configured.return_value = False
+    pm = ProviderManager(gemini_provider=gemini_provider, groq_provider=groq_provider, settings_obj=settings)
     allowed_declaration = [{"name": "get_my_tickets", "parameters": {"type": "OBJECT"}}]
 
     res = pm.generate_chat_response("sys", [{"role": "user", "content": "hi"}], allowed_declaration)
@@ -433,7 +429,10 @@ def test_12_approved_tool_allowlist_remains_enforced():
 # ─────────────────────────────────────────────────────────────────────────────
 # 13. Ticket creation still requires explicit confirmation
 # ─────────────────────────────────────────────────────────────────────────────
-def test_13_ticket_creation_still_requires_explicit_confirmation():
+def test_13_ticket_creation_still_requires_explicit_confirmation(monkeypatch):
+    from app.services.chatbot.knowledge_service import KnowledgeService
+
+    monkeypatch.setattr(KnowledgeService, "get_instance", lambda: MagicMock(spec=KnowledgeService))
     # Verify ToolRegistry prepare_ticket_draft only returns a draft and does not create rows in db
     mock_db = MagicMock()
     mock_user = MagicMock(spec=User)
@@ -491,7 +490,7 @@ def test_14_embedding_service_remains_gemini_only(monkeypatch):
 # 15. BM25-only fallback remains operational
 # ─────────────────────────────────────────────────────────────────────────────
 def test_15_bm25_only_fallback_remains_operational(monkeypatch):
-    from app.services.chatbot.hybrid_retrieval import hybrid_retrieve
+    from app.services.chatbot import hybrid_retrieval
     from app.services.chatbot.bm25_service import BM25Index
 
     # Create mock knowledge chunks
@@ -505,11 +504,24 @@ def test_15_bm25_only_fallback_remains_operational(monkeypatch):
     def failing_embed_query(_):
         return None
 
-    monkeypatch.setattr(vector_service, "embed_query", failing_embed_query)
+    monkeypatch.setattr(hybrid_retrieval, "embed_query", failing_embed_query)
 
     mock_db = MagicMock()
 
-    result = hybrid_retrieve(query="VPN credentials", bm25_index=bm25, db=mock_db, final_top_k=2)
+    result = hybrid_retrieval.hybrid_retrieve(query="VPN credentials", bm25_index=bm25, db=mock_db, final_top_k=2)
     assert result["retrieval_mode"] == "bm25_only"
     assert len(result["chunks"]) > 0
     assert result["chunks"][0]["db_id"] == 1
+
+
+def test_knowledge_initialization_error_omits_details_from_log(monkeypatch, caplog):
+    from app.services.chatbot import knowledge_service
+
+    def fail_indexing(*, force):
+        raise RuntimeError("private database details")
+
+    monkeypatch.setattr(knowledge_service, "index_knowledge_base", fail_indexing)
+
+    assert not knowledge_service.KnowledgeService().ready
+    assert "RuntimeError" in caplog.text
+    assert "private database details" not in caplog.text

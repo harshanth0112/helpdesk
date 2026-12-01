@@ -3,12 +3,14 @@ Retrieval evaluation script for Phase 16 Hybrid RAG.
 Runs BM25-only search against the 6 required test queries and reports results.
 (Vector search requires a live API key and DB connection, evaluated separately.)
 """
-import sys, json, time
+import sys
+import time
+
 sys.path.append('backend')
 
+from app.services.chatbot.bm25_service import BM25Index
 from app.services.chatbot.document_loader import DocumentLoader
 from app.services.chatbot.text_chunker import TextChunker
-from app.services.chatbot.bm25_service import BM25Index
 
 PDF_PATH = 'backend/app/knowledge_base/Smart_IT_Helpdesk_Knowledge_Base.pdf'
 

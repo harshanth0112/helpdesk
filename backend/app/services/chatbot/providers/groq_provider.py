@@ -4,11 +4,10 @@ import json
 import logging
 import random
 import time
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable
 
 from app.config import settings
 from app.services.chatbot.providers.base_provider import (
-    REQUEST_REJECTED_MESSAGE,
     TEMPORARY_UNAVAILABLE_MESSAGE,
     TextGenerationProvider,
 )
@@ -44,8 +43,8 @@ class GroqTextProvider(TextGenerationProvider):
     def __init__(
         self,
         settings_obj: Any = settings,
-        client: Optional[Any] = None,
-        client_factory: Optional[Callable[..., Any]] = None,
+        client: Any | None = None,
+        client_factory: Callable[..., Any] | None = None,
         sleep_fn: Callable[[float], None] = time.sleep,
         jitter_fn: Callable[[float, float], float] = random.uniform,
         monotonic_fn: Callable[[], float] = time.monotonic,
@@ -100,18 +99,18 @@ class GroqTextProvider(TextGenerationProvider):
     def generate_chat_response(
         self,
         system_instruction: str,
-        messages: List[Dict[str, str]],
-        tools_declaration: Optional[List[Dict[str, Any]]] = None,
+        messages: list[dict[str, str]],
+        tools_declaration: list[dict[str, Any]] | None = None,
         *,
         raise_on_failure: bool = True,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         if not self.is_configured():
             if raise_on_failure:
                 raise GroqConfigurationError("Groq provider is not configured with API key and model.")
             return {"text": TEMPORARY_UNAVAILABLE_MESSAGE, "tool_calls": []}
 
         # Format messages for OpenAI/Groq compatible chat completions
-        groq_messages: List[Dict[str, Any]] = []
+        groq_messages: list[dict[str, Any]] = []
         if system_instruction:
             groq_messages.append({"role": "system", "content": system_instruction})
 
@@ -135,7 +134,7 @@ class GroqTextProvider(TextGenerationProvider):
                     }
                 )
 
-        kwargs: Dict[str, Any] = {
+        kwargs: dict[str, Any] = {
             "model": self.model,
             "messages": groq_messages,
             "max_tokens": self.max_tokens,
@@ -157,11 +156,12 @@ class GroqTextProvider(TextGenerationProvider):
     def generate_with_tool_result(
         self,
         system_instruction: str,
-        messages: List[Dict[str, str]],
+        messages: list[dict[str, str]],
         tool_name: str,
-        tool_result: Dict[str, Any],
-        tool_args: Optional[Dict[str, Any]] = None,
+        tool_result: dict[str, Any],
+        tool_args: dict[str, Any] | None = None,
         *,
+        model_content: Any | None = None,
         raise_on_failure: bool = True,
     ) -> str:
         if not self.is_configured():
@@ -169,7 +169,7 @@ class GroqTextProvider(TextGenerationProvider):
                 raise GroqConfigurationError("Groq provider is not configured with API key and model.")
             return TEMPORARY_UNAVAILABLE_MESSAGE
 
-        groq_messages: List[Dict[str, Any]] = []
+        groq_messages: list[dict[str, Any]] = []
         if system_instruction:
             groq_messages.append({"role": "system", "content": system_instruction})
 
@@ -206,7 +206,7 @@ class GroqTextProvider(TextGenerationProvider):
             }
         )
 
-        kwargs: Dict[str, Any] = {
+        kwargs: dict[str, Any] = {
             "model": self.model,
             "messages": groq_messages,
             "max_tokens": self.max_tokens,
@@ -225,7 +225,6 @@ class GroqTextProvider(TextGenerationProvider):
 
     def _execute_with_retry(self, operation: Callable[[Any], Any]) -> Any:
         client = self._get_client()
-        started = self._monotonic()
         max_retries = self.max_retries
         max_backoff = float(getattr(self._settings, "AI_MAX_BACKOFF_SECONDS", 5.0))
 
@@ -264,7 +263,7 @@ class GroqTextProvider(TextGenerationProvider):
                 logger.error("[AI] Groq request failed after %d attempts status=%s", attempt + 1, status)
                 raise GroqUnavailableError("Groq service is temporarily unavailable.") from None
 
-    def _compute_retry_delay(self, attempt: int, retry_after: Optional[float], max_backoff: float) -> float:
+    def _compute_retry_delay(self, attempt: int, retry_after: float | None, max_backoff: float) -> float:
         if retry_after is not None and retry_after > 0:
             return min(retry_after, max_backoff)
         base = min(max_backoff, 0.5 * (2**attempt))
@@ -272,7 +271,7 @@ class GroqTextProvider(TextGenerationProvider):
         return max(jitter, 0.5)
 
     @staticmethod
-    def _extract_error_details(error: Exception) -> tuple[Optional[int], Optional[float]]:
+    def _extract_error_details(error: Exception) -> tuple[int | None, float | None]:
         status = getattr(error, "status_code", None)
         if status is None:
             # Check for response status code
@@ -280,7 +279,7 @@ class GroqTextProvider(TextGenerationProvider):
             if response is not None:
                 status = getattr(response, "status_code", None)
 
-        retry_after: Optional[float] = None
+        retry_after: float | None = None
         response = getattr(error, "response", None)
         headers = getattr(response, "headers", None) if response is not None else None
         if headers:
@@ -293,7 +292,7 @@ class GroqTextProvider(TextGenerationProvider):
         return status, retry_after
 
     @staticmethod
-    def _normalize_chat_response(raw_response: Any) -> Dict[str, Any]:
+    def _normalize_chat_response(raw_response: Any) -> dict[str, Any]:
         choices = getattr(raw_response, "choices", [])
         if not choices:
             return {"text": "", "tool_calls": []}
@@ -305,7 +304,7 @@ class GroqTextProvider(TextGenerationProvider):
         text = getattr(message, "content", "") or ""
         raw_tool_calls = getattr(message, "tool_calls", []) or []
 
-        normalized_calls: List[Dict[str, Any]] = []
+        normalized_calls: list[dict[str, Any]] = []
         for tc in raw_tool_calls:
             func = getattr(tc, "function", None)
             if not func:

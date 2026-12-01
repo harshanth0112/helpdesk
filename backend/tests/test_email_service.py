@@ -19,16 +19,18 @@ Tests:
 
 import asyncio
 import logging
-import pytest
-import httpx
-
 from unittest.mock import AsyncMock, MagicMock, patch
+
+import httpx
 
 # ---------------------------------------------------------------------------
 # Module under test
 # ---------------------------------------------------------------------------
-from app.services.email_service import dispatch_email, _is_valid_email, SUPPORTED_TEMPLATES
-
+from app.services.email_service import (
+    SUPPORTED_TEMPLATES,
+    _is_valid_email,
+    dispatch_email,
+)
 
 # ---------------------------------------------------------------------------
 # Helpers

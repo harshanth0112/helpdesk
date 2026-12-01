@@ -1,0 +1,849 @@
+rule,file,line,scope,severity,security impact,functional impact,fix availability,review action,message
+I001,alembic/env.py,1,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+I001,alembic/env.py,13,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+F401,alembic/env.py,15,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,`app.models` imported but unused
+UP035,alembic/versions/58ef887e8c67_initial_schema_all_models.py,8,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import from `collections.abc` instead: `Sequence`
+I001,alembic/versions/58ef887e8c67_initial_schema_all_models.py,8,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP007,alembic/versions/58ef887e8c67_initial_schema_all_models.py,16,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | Y` for type annotations
+UP007,alembic/versions/58ef887e8c67_initial_schema_all_models.py,17,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | Y` for type annotations
+UP007,alembic/versions/58ef887e8c67_initial_schema_all_models.py,18,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | Y` for type annotations
+UP035,alembic/versions/5b3ca0417704_sync_schema_with_models.py,18,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import from `collections.abc` instead: `Sequence`
+I001,alembic/versions/5b3ca0417704_sync_schema_with_models.py,18,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP007,alembic/versions/5b3ca0417704_sync_schema_with_models.py,26,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | Y` for type annotations
+UP007,alembic/versions/5b3ca0417704_sync_schema_with_models.py,27,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | Y` for type annotations
+UP007,alembic/versions/5b3ca0417704_sync_schema_with_models.py,28,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | Y` for type annotations
+I001,alembic/versions/a1b2c3d4e5f6_add_login_tracking_to_users.py,16,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP035,alembic/versions/c2d4e6f8a0b1_add_user_approval_workflow.py,15,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import from `collections.abc` instead: `Sequence`
+I001,alembic/versions/c2d4e6f8a0b1_add_user_approval_workflow.py,15,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP007,alembic/versions/c2d4e6f8a0b1_add_user_approval_workflow.py,23,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | Y` for type annotations
+UP007,alembic/versions/c2d4e6f8a0b1_add_user_approval_workflow.py,24,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | Y` for type annotations
+UP007,alembic/versions/c2d4e6f8a0b1_add_user_approval_workflow.py,25,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | Y` for type annotations
+UP035,alembic/versions/d4e5f6a7b8c9_add_soft_delete_columns.py,10,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import from `collections.abc` instead: `Sequence`
+I001,alembic/versions/d4e5f6a7b8c9_add_soft_delete_columns.py,10,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP007,alembic/versions/d4e5f6a7b8c9_add_soft_delete_columns.py,18,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | Y` for type annotations
+UP007,alembic/versions/d4e5f6a7b8c9_add_soft_delete_columns.py,19,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | Y` for type annotations
+UP007,alembic/versions/d4e5f6a7b8c9_add_soft_delete_columns.py,20,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | Y` for type annotations
+UP035,alembic/versions/e5f6a7b8c9d0_add_chat_conversations_and_messages.py,9,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import from `collections.abc` instead: `Sequence`
+I001,alembic/versions/e5f6a7b8c9d0_add_chat_conversations_and_messages.py,9,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP007,alembic/versions/e5f6a7b8c9d0_add_chat_conversations_and_messages.py,16,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | Y` for type annotations
+UP007,alembic/versions/e5f6a7b8c9d0_add_chat_conversations_and_messages.py,17,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | Y` for type annotations
+UP007,alembic/versions/e5f6a7b8c9d0_add_chat_conversations_and_messages.py,18,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | Y` for type annotations
+UP035,alembic/versions/f6a7b8c9d0e1_add_pgvector_and_knowledge_chunks.py,13,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import from `collections.abc` instead: `Sequence`
+I001,alembic/versions/f6a7b8c9d0e1_add_pgvector_and_knowledge_chunks.py,13,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP007,alembic/versions/f6a7b8c9d0e1_add_pgvector_and_knowledge_chunks.py,20,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | Y` for type annotations
+UP007,alembic/versions/f6a7b8c9d0e1_add_pgvector_and_knowledge_chunks.py,21,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | Y` for type annotations
+UP007,alembic/versions/f6a7b8c9d0e1_add_pgvector_and_knowledge_chunks.py,22,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | Y` for type annotations
+UP035,app/config.py,1,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+I001,app/config.py,1,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP007,app/config.py,16,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | Y` for type annotations
+UP006,app/config.py,16,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP007,app/config.py,25,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | Y` for type annotations
+UP035,app/core/dependencies.py,17,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import from `collections.abc` instead: `Callable`
+B008,app/core/dependencies.py,35,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/core/dependencies.py,98,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+I001,app/core/permissions.py,5,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+PLR1711,app/core/permissions.py,21,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Useless `return` statement at end of function
+I001,app/core/security.py,21,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+BLE001,app/core/security.py,47,production,review,context-dependent,review framework/runtime behavior,none,review manually,Do not catch blind exception: `Exception`
+UP017,app/core/security.py,66,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+UP035,app/core/ticket_state.py,21,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Dict` is deprecated, use `dict` instead"
+UP035,app/core/ticket_state.py,21,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Set` is deprecated, use `set` instead"
+I001,app/core/ticket_state.py,21,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP006,app/core/ticket_state.py,26,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/core/ticket_state.py,26,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `set` instead of `Set` for type annotation
+I001,app/db/__init__.py,1,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+RUF022,app/db/__init__.py,4,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,`__all__` is not sorted
+I001,app/db/base.py,1,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+PIE790,app/db/base.py,11,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Unnecessary `pass` statement
+I001,app/db/session.py,1,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP035,app/db/session.py,2,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import from `collections.abc` instead: `Generator`
+I001,app/main.py,15,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+RUF022,app/models/__init__.py,13,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,`__all__` is not sorted
+UP045,app/models/attachment.py,51,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/attachment.py,52,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/attachment.py,55,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/audit_log.py,34,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/audit_log.py,40,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/audit_log.py,48,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/audit_log.py,49,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/audit_log.py,52,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/audit_log.py,53,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/audit_log.py,55,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/audit_log.py,56,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP035,app/models/category.py,2,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+UP045,app/models/category.py,18,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/category.py,22,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/category.py,23,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/category.py,26,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/models/category.py,29,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP035,app/models/chat.py,2,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+UP006,app/models/chat.py,34,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP045,app/models/chat.py,59,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/comment.py,42,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/comment.py,43,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/comment.py,46,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP035,app/models/knowledge_chunk.py,9,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+UP045,app/models/knowledge_chunk.py,31,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/knowledge_chunk.py,32,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/models/knowledge_chunk.py,32,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP045,app/models/password_reset_token.py,31,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/password_reset_token.py,32,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/refresh_token.py,31,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/refresh_token.py,32,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/refresh_token.py,33,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP035,app/models/ticket.py,2,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+UP045,app/models/ticket.py,47,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/ticket.py,54,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/ticket.py,55,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/ticket.py,56,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/ticket.py,59,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/ticket.py,60,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/ticket.py,63,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/models/ticket.py,80,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/models/ticket.py,86,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/models/ticket.py,91,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP035,app/models/user.py,2,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+UP045,app/models/user.py,36,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/user.py,37,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/user.py,43,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/user.py,46,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/user.py,47,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/user.py,50,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/user.py,53,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/user.py,54,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/models/user.py,57,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/models/user.py,60,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/models/user.py,65,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/models/user.py,70,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/models/user.py,75,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/models/user.py,80,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/models/user.py,85,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/models/user.py,90,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+I001,app/routes/admin.py,5,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP035,app/routes/admin.py,6,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+UP017,app/routes/admin.py,49,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+UP006,app/routes/admin.py,67,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+B008,app/routes/admin.py,68,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+UP006,app/routes/admin.py,78,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP045,app/routes/admin.py,80,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+B008,app/routes/admin.py,81,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/admin.py,96,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/admin.py,96,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `require_role` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/admin.py,97,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+UP017,app/routes/admin.py,120,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+B008,app/routes/admin.py,159,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/admin.py,159,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `require_role` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/admin.py,160,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+UP017,app/routes/admin.py,181,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+B008,app/routes/admin.py,219,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/admin.py,219,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `require_role` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/admin.py,220,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+SIM102,app/routes/admin.py,227,production,maintenance,none indicated,style or maintainability,none,review manually,Use a single `if` statement instead of nested `if` statements
+B008,app/routes/admin.py,259,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/admin.py,259,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `require_role` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/admin.py,260,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+UP045,app/routes/admin.py,313,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/routes/admin.py,314,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/routes/admin.py,315,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+B008,app/routes/admin.py,315,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Query` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+UP045,app/routes/admin.py,316,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+B008,app/routes/admin.py,316,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Query` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/admin.py,317,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/admin.py,357,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+UP045,app/routes/admin.py,385,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+B008,app/routes/admin.py,385,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Query` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+UP045,app/routes/admin.py,386,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+B008,app/routes/admin.py,386,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Query` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/admin.py,387,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/admin.py,387,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `require_role` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/admin.py,388,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+UP006,app/routes/admin.py,406,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+B008,app/routes/admin.py,407,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/admin.py,413,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/admin.py,433,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+UP045,app/routes/admin.py,463,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+B008,app/routes/admin.py,465,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/admin.py,465,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `require_role` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/admin.py,466,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+RET501,app/routes/admin.py,480,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Do not explicitly `return None` in function if it is the only possible return value
+PLR1711,app/routes/admin.py,480,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Useless `return` statement at end of function
+UP045,app/routes/admin.py,486,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+B008,app/routes/admin.py,488,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/admin.py,488,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `require_role` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/admin.py,489,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+RET501,app/routes/admin.py,503,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Do not explicitly `return None` in function if it is the only possible return value
+PLR1711,app/routes/admin.py,503,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Useless `return` statement at end of function
+UP045,app/routes/admin.py,511,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/routes/admin.py,512,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+B008,app/routes/admin.py,515,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/admin.py,535,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/admin.py,535,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `require_role` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/admin.py,536,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+I001,app/routes/api.py,1,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+B008,app/routes/api.py,25,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+BLE001,app/routes/api.py,37,production,review,context-dependent,review framework/runtime behavior,none,review manually,Do not catch blind exception: `Exception`
+I001,app/routes/auth.py,25,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+B008,app/routes/auth.py,73,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/auth.py,124,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/auth.py,192,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/auth.py,220,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/auth.py,221,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/auth.py,240,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/auth.py,281,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/auth.py,299,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/auth.py,311,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/auth.py,312,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+I001,app/routes/chatbot.py,1,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP035,app/routes/chatbot.py,2,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+UP006,app/routes/chatbot.py,29,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+B008,app/routes/chatbot.py,31,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/chatbot.py,32,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/chatbot.py,44,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/chatbot.py,45,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/chatbot.py,57,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/chatbot.py,58,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/chatbot.py,77,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/chatbot.py,78,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+RET501,app/routes/chatbot.py,90,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Do not explicitly `return None` in function if it is the only possible return value
+PLR1711,app/routes/chatbot.py,90,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Useless `return` statement at end of function
+B008,app/routes/chatbot.py,97,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/chatbot.py,98,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+G201,app/routes/chatbot.py,124,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Logging `.exception(...)` should be used instead of `.error(..., exc_info=True)`"
+B008,app/routes/chatbot.py,134,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/chatbot.py,135,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+UP035,app/routes/tickets.py,5,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+I001,app/routes/tickets.py,5,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+B008,app/routes/tickets.py,43,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,44,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,92,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,93,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+UP045,app/routes/tickets.py,103,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/routes/tickets.py,104,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/routes/tickets.py,105,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/routes/tickets.py,106,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/routes/tickets.py,107,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/routes/tickets.py,108,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+B008,app/routes/tickets.py,111,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,112,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+UP006,app/routes/tickets.py,141,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+B008,app/routes/tickets.py,143,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,144,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,157,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,158,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,186,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,187,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,197,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,198,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,208,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,209,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+UP045,app/routes/tickets.py,251,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+B008,app/routes/tickets.py,253,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,253,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `require_role` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,254,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+RET501,app/routes/tickets.py,268,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Do not explicitly `return None` in function if it is the only possible return value
+PLR1711,app/routes/tickets.py,268,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Useless `return` statement at end of function
+B008,app/routes/tickets.py,276,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,277,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,302,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,303,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,314,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,315,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+UP006,app/routes/tickets.py,337,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+B008,app/routes/tickets.py,340,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,341,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,355,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,356,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+UP006,app/routes/tickets.py,374,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+B008,app/routes/tickets.py,377,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,378,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+UP045,app/routes/tickets.py,397,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+B008,app/routes/tickets.py,399,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,399,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `require_role` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,400,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+RET501,app/routes/tickets.py,415,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Do not explicitly `return None` in function if it is the only possible return value
+PLR1711,app/routes/tickets.py,415,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Useless `return` statement at end of function
+B008,app/routes/tickets.py,424,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `File` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,425,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,426,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+UP006,app/routes/tickets.py,440,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+B008,app/routes/tickets.py,443,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,444,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+UP045,app/routes/tickets.py,460,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+B008,app/routes/tickets.py,462,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,462,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `require_role` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,463,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+RET501,app/routes/tickets.py,478,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Do not explicitly `return None` in function if it is the only possible return value
+PLR1711,app/routes/tickets.py,478,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Useless `return` statement at end of function
+B008,app/routes/tickets.py,484,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,485,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,503,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,504,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,525,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+B008,app/routes/tickets.py,526,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable"
+I001,app/schemas/__init__.py,2,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+RUF022,app/schemas/__init__.py,14,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,`__all__` is not sorted
+I001,app/schemas/auth.py,10,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP045,app/schemas/auth.py,42,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/auth.py,43,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/auth.py,138,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/auth.py,139,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/auth.py,142,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/auth.py,143,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/auth.py,144,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+I001,app/schemas/chatbot.py,1,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP035,app/schemas/chatbot.py,2,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Dict` is deprecated, use `dict` instead"
+UP035,app/schemas/chatbot.py,2,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+UP045,app/schemas/chatbot.py,10,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/schemas/chatbot.py,29,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP045,app/schemas/chatbot.py,40,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/chatbot.py,41,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/schemas/chatbot.py,41,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/schemas/chatbot.py,42,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/schemas/chatbot.py,42,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/schemas/chatbot.py,42,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/schemas/chatbot.py,50,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+I001,app/schemas/ticket.py,5,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP035,app/schemas/ticket.py,6,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+UP045,app/schemas/ticket.py,39,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/schemas/ticket.py,39,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP045,app/schemas/ticket.py,54,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/ticket.py,59,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/ticket.py,83,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/ticket.py,99,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/ticket.py,100,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/ticket.py,101,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/ticket.py,102,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/ticket.py,112,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/ticket.py,114,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/ticket.py,115,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/schemas/ticket.py,122,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP045,app/schemas/ticket.py,158,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/ticket.py,179,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/ticket.py,184,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/ticket.py,185,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/ticket.py,186,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/ticket.py,192,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/ticket.py,205,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/ticket.py,229,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/ticket.py,230,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/ticket.py,231,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/schemas/ticket.py,232,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/schemas/ticket.py,237,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+I001,app/services/analytics_service.py,13,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP035,app/services/analytics_service.py,14,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Dict` is deprecated, use `dict` instead"
+UP045,app/services/analytics_service.py,25,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/analytics_service.py,26,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/analytics_service.py,27,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/analytics_service.py,29,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+I001,app/services/attachment_service.py,14,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP035,app/services/attachment_service.py,19,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Tuple` is deprecated, use `tuple` instead"
+ASYNC230,app/services/attachment_service.py,155,production,review,context-dependent,review framework/runtime behavior,none,review manually,Async functions should not open files with blocking methods like `open`
+UP006,app/services/attachment_service.py,185,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `tuple` instead of `Tuple` for type annotation
+I001,app/services/audit_service.py,11,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP035,app/services/audit_service.py,12,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Dict` is deprecated, use `dict` instead"
+UP035,app/services/audit_service.py,12,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+UP035,app/services/audit_service.py,12,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Tuple` is deprecated, use `tuple` instead"
+UP045,app/services/audit_service.py,32,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/audit_service.py,32,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/services/audit_service.py,32,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/audit_service.py,32,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/services/audit_service.py,50,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/audit_service.py,52,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/audit_service.py,53,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/audit_service.py,54,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/audit_service.py,54,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/services/audit_service.py,55,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/audit_service.py,55,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/services/audit_service.py,56,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/audit_service.py,57,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/audit_service.py,58,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/audit_service.py,87,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/audit_service.py,88,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/audit_service.py,89,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/audit_service.py,90,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/audit_service.py,91,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `tuple` instead of `Tuple` for type annotation
+UP006,app/services/audit_service.py,91,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP017,app/services/auth_service.py,115,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+UP017,app/services/auth_service.py,119,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+UP017,app/services/auth_service.py,191,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+UP017,app/services/auth_service.py,249,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+UP017,app/services/auth_service.py,256,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+UP017,app/services/auth_service.py,259,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+UP017,app/services/auth_service.py,298,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+UP017,app/services/auth_service.py,323,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+UP017,app/services/auth_service.py,358,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+UP017,app/services/auth_service.py,361,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+I001,app/services/chatbot/bm25_service.py,20,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP035,app/services/chatbot/bm25_service.py,23,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Dict` is deprecated, use `dict` instead"
+UP035,app/services/chatbot/bm25_service.py,23,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+UP006,app/services/chatbot/bm25_service.py,34,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/bm25_service.py,40,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/bm25_service.py,40,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/bm25_service.py,61,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/bm25_service.py,61,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/bm25_service.py,63,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/bm25_service.py,63,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/bm25_service.py,64,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/bm25_service.py,64,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/bm25_service.py,65,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/bm25_service.py,66,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/bm25_service.py,98,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/bm25_service.py,98,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/bm25_service.py,109,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/bm25_service.py,113,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+I001,app/services/chatbot/chatbot_service.py,19,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP035,app/services/chatbot/chatbot_service.py,21,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Dict` is deprecated, use `dict` instead"
+UP045,app/services/chatbot/chatbot_service.py,43,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/chatbot_service.py,52,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+BLE001,app/services/chatbot/chatbot_service.py,157,production,review,context-dependent,review framework/runtime behavior,none,review manually,Do not catch blind exception: `Exception`
+I001,app/services/chatbot/cleanup_service.py,1,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP017,app/services/chatbot/cleanup_service.py,21,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+G201,app/services/chatbot/cleanup_service.py,42,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Logging `.exception(...)` should be used instead of `.error(..., exc_info=True)`"
+UP017,app/services/chatbot/cleanup_service.py,53,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+I001,app/services/chatbot/conversation_service.py,1,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP035,app/services/chatbot/conversation_service.py,3,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+UP006,app/services/chatbot/conversation_service.py,19,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP017,app/services/chatbot/conversation_service.py,23,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+UP045,app/services/chatbot/conversation_service.py,36,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP017,app/services/chatbot/conversation_service.py,41,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+UP017,app/services/chatbot/conversation_service.py,55,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+UP017,app/services/chatbot/conversation_service.py,86,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+UP045,app/services/chatbot/conversation_service.py,92,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+I001,app/services/chatbot/document_loader.py,1,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP035,app/services/chatbot/document_loader.py,3,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Dict` is deprecated, use `dict` instead"
+UP035,app/services/chatbot/document_loader.py,3,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+UP045,app/services/chatbot/document_loader.py,15,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/document_loader.py,18,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/document_loader.py,18,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+BLE001,app/services/chatbot/document_loader.py,38,production,review,context-dependent,review framework/runtime behavior,none,review manually,Do not catch blind exception: `Exception`
+BLE001,app/services/chatbot/document_loader.py,48,production,review,context-dependent,review framework/runtime behavior,none,review manually,Do not catch blind exception: `Exception`
+UP035,app/services/chatbot/gemini_key_manager.py,15,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import from `collections.abc` instead: `Callable`
+UP035,app/services/chatbot/gemini_key_manager.py,15,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Deque` is deprecated, use `collections.deque` instead"
+UP035,app/services/chatbot/gemini_key_manager.py,15,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Dict` is deprecated, use `dict` instead"
+UP035,app/services/chatbot/gemini_key_manager.py,15,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+UP035,app/services/chatbot/gemini_key_manager.py,15,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Tuple` is deprecated, use `tuple` instead"
+UP045,app/services/chatbot/gemini_key_manager.py,60,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/gemini_key_manager.py,69,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/gemini_key_manager.py,69,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/gemini_key_manager.py,69,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `tuple` instead of `Tuple` for type annotation
+UP006,app/services/chatbot/gemini_key_manager.py,79,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/gemini_key_manager.py,81,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/gemini_key_manager.py,83,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/gemini_key_manager.py,83,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/gemini_key_manager.py,84,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `collections.deque` instead of `Deque` for type annotation
+UP006,app/services/chatbot/gemini_key_manager.py,85,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/gemini_key_manager.py,85,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `collections.deque` instead of `Deque` for type annotation
+UP045,app/services/chatbot/gemini_key_manager.py,88,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/gemini_key_manager.py,88,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/gemini_key_manager.py,88,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `tuple` instead of `Tuple` for type annotation
+UP006,app/services/chatbot/gemini_key_manager.py,91,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/gemini_key_manager.py,117,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/gemini_key_manager.py,117,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `tuple` instead of `Tuple` for type annotation
+UP006,app/services/chatbot/gemini_key_manager.py,132,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `tuple` instead of `Tuple` for type annotation
+UP045,app/services/chatbot/gemini_key_manager.py,137,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/gemini_key_manager.py,150,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/gemini_key_manager.py,150,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+BLE001,app/services/chatbot/gemini_key_manager.py,230,production,review,context-dependent,review framework/runtime behavior,none,review manually,Do not catch blind exception: `Exception`
+UP006,app/services/chatbot/gemini_key_manager.py,310,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `collections.deque` instead of `Deque` for type annotation
+UP006,app/services/chatbot/gemini_key_manager.py,315,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `tuple` instead of `Tuple` for type annotation
+FURB167,app/services/chatbot/gemini_key_manager.py,316,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use of regular expression alias `re.I`
+UP045,app/services/chatbot/gemini_key_manager.py,327,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/gemini_key_manager.py,327,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/gemini_key_manager.py,368,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/gemini_key_manager.py,383,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP017,app/services/chatbot/gemini_key_manager.py,399,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+UP017,app/services/chatbot/gemini_key_manager.py,400,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+I001,app/services/chatbot/hybrid_retrieval.py,20,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP035,app/services/chatbot/hybrid_retrieval.py,22,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Dict` is deprecated, use `dict` instead"
+UP035,app/services/chatbot/hybrid_retrieval.py,22,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+UP045,app/services/chatbot/hybrid_retrieval.py,41,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/hybrid_retrieval.py,42,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/hybrid_retrieval.py,43,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/hybrid_retrieval.py,44,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/hybrid_retrieval.py,45,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/hybrid_retrieval.py,46,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/hybrid_retrieval.py,70,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/hybrid_retrieval.py,70,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+G201,app/services/chatbot/hybrid_retrieval.py,76,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Logging `.exception(...)` should be used instead of `.error(..., exc_info=True)`"
+UP006,app/services/chatbot/hybrid_retrieval.py,80,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/hybrid_retrieval.py,80,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+G201,app/services/chatbot/hybrid_retrieval.py,95,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Logging `.exception(...)` should be used instead of `.error(..., exc_info=True)`"
+UP006,app/services/chatbot/hybrid_retrieval.py,119,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/hybrid_retrieval.py,120,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/hybrid_retrieval.py,120,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+I001,app/services/chatbot/indexing_service.py,22,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP035,app/services/chatbot/indexing_service.py,27,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Dict` is deprecated, use `dict` instead"
+UP035,app/services/chatbot/indexing_service.py,27,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+UP045,app/services/chatbot/indexing_service.py,61,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/indexing_service.py,71,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/indexing_service.py,71,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/indexing_service.py,92,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+G201,app/services/chatbot/indexing_service.py,192,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Logging `.exception(...)` should be used instead of `.error(..., exc_info=True)`"
+I001,app/services/chatbot/knowledge_service.py,14,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP035,app/services/chatbot/knowledge_service.py,15,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Dict` is deprecated, use `dict` instead"
+UP035,app/services/chatbot/knowledge_service.py,15,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+UP045,app/services/chatbot/knowledge_service.py,30,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/knowledge_service.py,31,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/knowledge_service.py,31,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/services/chatbot/knowledge_service.py,32,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+BLE001,app/services/chatbot/knowledge_service.py,55,production,review,context-dependent,review framework/runtime behavior,none,review manually,Do not catch blind exception: `Exception`
+UP045,app/services/chatbot/knowledge_service.py,73,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/knowledge_service.py,74,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/knowledge_service.py,75,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/knowledge_service.py,76,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/knowledge_service.py,77,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/knowledge_service.py,78,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP035,app/services/chatbot/prompt_manager.py,1,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Dict` is deprecated, use `dict` instead"
+UP035,app/services/chatbot/prompt_manager.py,1,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+I001,app/services/chatbot/prompt_manager.py,1,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP006,app/services/chatbot/prompt_manager.py,42,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/prompt_manager.py,42,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+F541,app/services/chatbot/prompt_manager.py,59,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,f-string without any placeholders
+BLE001,app/services/chatbot/prompt_manager.py,71,production,review,context-dependent,review framework/runtime behavior,none,review manually,Do not catch blind exception: `Exception`
+RUF022,app/services/chatbot/providers/__init__.py,17,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,`__all__` is not sorted
+UP035,app/services/chatbot/providers/base_provider.py,3,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Dict` is deprecated, use `dict` instead"
+UP035,app/services/chatbot/providers/base_provider.py,3,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+UP006,app/services/chatbot/providers/base_provider.py,14,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/providers/base_provider.py,14,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/services/chatbot/providers/base_provider.py,15,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/providers/base_provider.py,15,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/providers/base_provider.py,15,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/providers/base_provider.py,18,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/providers/base_provider.py,23,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/providers/base_provider.py,23,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/providers/base_provider.py,25,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/services/chatbot/providers/base_provider.py,26,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/providers/base_provider.py,26,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/services/chatbot/providers/base_provider.py,28,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+I001,app/services/chatbot/providers/gemini_provider.py,1,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP035,app/services/chatbot/providers/gemini_provider.py,4,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Dict` is deprecated, use `dict` instead"
+UP035,app/services/chatbot/providers/gemini_provider.py,4,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+UP045,app/services/chatbot/providers/gemini_provider.py,33,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/providers/gemini_provider.py,34,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/providers/gemini_provider.py,35,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/providers/gemini_provider.py,68,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/providers/gemini_provider.py,68,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/services/chatbot/providers/gemini_provider.py,69,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/providers/gemini_provider.py,69,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/providers/gemini_provider.py,69,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/providers/gemini_provider.py,72,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+I001,app/services/chatbot/providers/gemini_provider.py,75,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP006,app/services/chatbot/providers/gemini_provider.py,80,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/providers/gemini_provider.py,150,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/providers/gemini_provider.py,169,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/providers/gemini_provider.py,169,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/providers/gemini_provider.py,171,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/services/chatbot/providers/gemini_provider.py,172,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/providers/gemini_provider.py,172,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/services/chatbot/providers/gemini_provider.py,174,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+I001,app/services/chatbot/providers/gemini_provider.py,179,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP006,app/services/chatbot/providers/gemini_provider.py,184,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP035,app/services/chatbot/providers/groq_provider.py,7,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import from `collections.abc` instead: `Callable`
+UP035,app/services/chatbot/providers/groq_provider.py,7,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Dict` is deprecated, use `dict` instead"
+UP035,app/services/chatbot/providers/groq_provider.py,7,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+UP045,app/services/chatbot/providers/groq_provider.py,46,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/providers/groq_provider.py,47,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/providers/groq_provider.py,102,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/providers/groq_provider.py,102,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/services/chatbot/providers/groq_provider.py,103,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/providers/groq_provider.py,103,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/providers/groq_provider.py,103,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/providers/groq_provider.py,106,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/providers/groq_provider.py,113,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/providers/groq_provider.py,113,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/providers/groq_provider.py,137,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/providers/groq_provider.py,159,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/providers/groq_provider.py,159,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/providers/groq_provider.py,161,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/services/chatbot/providers/groq_provider.py,162,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/providers/groq_provider.py,162,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/services/chatbot/providers/groq_provider.py,164,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/providers/groq_provider.py,172,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/providers/groq_provider.py,172,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/providers/groq_provider.py,209,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+BLE001,app/services/chatbot/providers/groq_provider.py,234,production,review,context-dependent,review framework/runtime behavior,none,review manually,Do not catch blind exception: `Exception`
+UP045,app/services/chatbot/providers/groq_provider.py,266,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/providers/groq_provider.py,274,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/providers/groq_provider.py,274,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/providers/groq_provider.py,282,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/providers/groq_provider.py,295,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/providers/groq_provider.py,307,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/providers/groq_provider.py,307,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+BLE001,app/services/chatbot/providers/groq_provider.py,320,production,review,context-dependent,review framework/runtime behavior,none,review manually,Do not catch blind exception: `Exception`
+UP035,app/services/chatbot/providers/provider_manager.py,5,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Dict` is deprecated, use `dict` instead"
+UP035,app/services/chatbot/providers/provider_manager.py,5,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+UP035,app/services/chatbot/providers/provider_manager.py,5,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Tuple` is deprecated, use `tuple` instead"
+UP045,app/services/chatbot/providers/provider_manager.py,34,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/providers/provider_manager.py,35,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+I001,app/services/chatbot/providers/provider_manager.py,39,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP045,app/services/chatbot/providers/provider_manager.py,48,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/providers/provider_manager.py,53,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/providers/provider_manager.py,53,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/services/chatbot/providers/provider_manager.py,54,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/providers/provider_manager.py,54,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/providers/provider_manager.py,54,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/providers/provider_manager.py,55,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/providers/provider_manager.py,72,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/providers/provider_manager.py,72,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/providers/provider_manager.py,74,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/services/chatbot/providers/provider_manager.py,75,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/providers/provider_manager.py,75,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/services/chatbot/providers/provider_manager.py,76,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/providers/provider_manager.py,95,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/providers/provider_manager.py,95,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `tuple` instead of `Tuple` for type annotation
+UP006,app/services/chatbot/providers/provider_manager.py,114,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/services/chatbot/providers/provider_manager.py,126,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+BLE001,app/services/chatbot/providers/provider_manager.py,161,production,review,context-dependent,review framework/runtime behavior,none,review manually,Do not catch blind exception: `Exception`
+UP006,app/services/chatbot/providers/provider_manager.py,178,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/providers/provider_manager.py,179,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/providers/provider_manager.py,179,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/providers/provider_manager.py,180,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/providers/provider_manager.py,186,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/providers/provider_manager.py,186,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+I001,app/services/chatbot/text_chunker.py,1,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP035,app/services/chatbot/text_chunker.py,2,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Dict` is deprecated, use `dict` instead"
+UP035,app/services/chatbot/text_chunker.py,2,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+UP006,app/services/chatbot/text_chunker.py,17,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/text_chunker.py,17,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/text_chunker.py,17,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/text_chunker.py,17,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+C414,app/services/chatbot/text_chunker.py,45,production,maintenance,none indicated,style or maintainability,unsafe,review manually,Unnecessary `list()` call within `sorted()`
+C414,app/services/chatbot/text_chunker.py,70,production,maintenance,none indicated,style or maintainability,unsafe,review manually,Unnecessary `list()` call within `sorted()`
+I001,app/services/chatbot/tool_registry.py,1,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP035,app/services/chatbot/tool_registry.py,2,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Dict` is deprecated, use `dict` instead"
+UP045,app/services/chatbot/tool_registry.py,21,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/tool_registry.py,22,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/tool_registry.py,26,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/tool_registry.py,27,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/tool_registry.py,35,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+RUF012,app/services/chatbot/tool_registry.py,45,production,review,context-dependent,review framework/runtime behavior,none,review manually,Mutable default value for class attribute
+UP006,app/services/chatbot/tool_registry.py,131,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/tool_registry.py,131,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/tool_registry.py,157,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/services/chatbot/tool_registry.py,189,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/tool_registry.py,189,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/tool_registry.py,189,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/services/chatbot/tool_registry.py,216,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/chatbot/tool_registry.py,216,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/tool_registry.py,216,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/tool_registry.py,246,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+I001,app/services/chatbot/vector_service.py,30,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP035,app/services/chatbot/vector_service.py,33,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Dict` is deprecated, use `dict` instead"
+UP035,app/services/chatbot/vector_service.py,33,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+UP006,app/services/chatbot/vector_service.py,92,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP045,app/services/chatbot/vector_service.py,92,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/vector_service.py,92,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/vector_service.py,92,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/vector_service.py,124,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/vector_service.py,124,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+BLE001,app/services/chatbot/vector_service.py,145,production,review,context-dependent,review framework/runtime behavior,none,review manually,Do not catch blind exception: `Exception`
+UP006,app/services/chatbot/vector_service.py,155,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/vector_service.py,155,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/services/chatbot/vector_service.py,156,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/vector_service.py,156,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/vector_service.py,156,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/vector_service.py,181,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP045,app/services/chatbot/vector_service.py,183,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/vector_service.py,183,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/vector_service.py,183,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP045,app/services/chatbot/vector_service.py,203,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/vector_service.py,203,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/vector_service.py,229,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP045,app/services/chatbot/vector_service.py,232,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/chatbot/vector_service.py,233,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/vector_service.py,233,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/chatbot/vector_service.py,290,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+G201,app/services/chatbot/vector_service.py,301,production,review,context-dependent,review framework/runtime behavior,none,review manually,"Logging `.exception(...)` should be used instead of `.error(..., exc_info=True)`"
+UP006,app/services/chatbot/vector_service.py,304,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP006,app/services/chatbot/vector_service.py,304,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP035,app/services/notification_service.py,5,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+I001,app/services/notification_service.py,5,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP006,app/services/notification_service.py,32,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+UP045,app/services/notification_service.py,39,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP035,app/services/soft_delete_service.py,16,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Dict` is deprecated, use `dict` instead"
+UP045,app/services/soft_delete_service.py,58,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP007,app/services/soft_delete_service.py,63,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | Y` for type annotations
+UP045,app/services/soft_delete_service.py,84,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,84,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP017,app/services/soft_delete_service.py,100,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+UP045,app/services/soft_delete_service.py,108,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,109,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,110,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,111,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,112,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,113,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+SIM102,app/services/soft_delete_service.py,141,production,maintenance,none indicated,style or maintainability,none,review manually,Use a single `if` statement instead of nested `if` statements
+UP017,app/services/soft_delete_service.py,148,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+UP045,app/services/soft_delete_service.py,184,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,185,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,186,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,187,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,188,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,189,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP017,app/services/soft_delete_service.py,206,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+UP045,app/services/soft_delete_service.py,242,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,243,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,244,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,245,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,246,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,247,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP017,app/services/soft_delete_service.py,264,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+UP045,app/services/soft_delete_service.py,298,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,299,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,300,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,301,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,302,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,303,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,304,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP017,app/services/soft_delete_service.py,321,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+UP045,app/services/soft_delete_service.py,356,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,357,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,358,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,359,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,360,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,361,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP017,app/services/soft_delete_service.py,389,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+UP006,app/services/soft_delete_service.py,433,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/soft_delete_service.py,434,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/services/soft_delete_service.py,490,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,491,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/soft_delete_service.py,494,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP006,app/services/soft_delete_service.py,565,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/services/soft_delete_service.py,585,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,586,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,587,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/soft_delete_service.py,588,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/soft_delete_service.py,589,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+I001,app/services/ticket_service.py,14,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP035,app/services/ticket_service.py,17,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Dict` is deprecated, use `dict` instead"
+UP035,app/services/ticket_service.py,17,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.List` is deprecated, use `list` instead"
+UP035,app/services/ticket_service.py,17,production,maintenance,none indicated,style or maintainability,none,review manually,"`typing.Tuple` is deprecated, use `tuple` instead"
+UP045,app/services/ticket_service.py,49,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/ticket_service.py,51,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/ticket_service.py,51,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+UP045,app/services/ticket_service.py,52,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/ticket_service.py,52,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `dict` instead of `Dict` for type annotation
+I001,app/services/ticket_service.py,81,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+UP045,app/services/ticket_service.py,147,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/ticket_service.py,148,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/ticket_service.py,149,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/ticket_service.py,150,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/ticket_service.py,151,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP045,app/services/ticket_service.py,152,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `X | None` for type annotations
+UP006,app/services/ticket_service.py,155,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `tuple` instead of `Tuple` for type annotation
+UP006,app/services/ticket_service.py,155,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+SIM102,app/services/ticket_service.py,250,production,maintenance,none indicated,style or maintainability,none,review manually,Use a single `if` statement instead of nested `if` statements
+UP017,app/services/ticket_service.py,263,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+UP006,app/services/ticket_service.py,385,production,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `list` instead of `List` for type annotation
+I001,database/test_runner.py,1,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+I001,eval_bm25.py,6,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+F401,eval_bm25.py,6,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,`json` imported but unused
+I001,eval_bm25.py,9,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+I001,probe_register.py,1,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+F401,probe_register.py,1,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,`traceback` imported but unused
+I001,scripts/embed_chunks.py,41,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+I001,scripts/embed_chunks.py,56,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+RUF100,scripts/embed_chunks.py,60,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Unused `noqa` directive (non-enabled: `E402`)
+BLE001,scripts/embed_chunks.py,103,operational,review,context-dependent,review framework/runtime behavior,none,review manually,Do not catch blind exception: `Exception`
+BLE001,scripts/embed_chunks.py,201,operational,review,context-dependent,review framework/runtime behavior,none,review manually,Do not catch blind exception: `Exception`
+BLE001,scripts/embed_chunks.py,272,operational,review,context-dependent,review framework/runtime behavior,none,review manually,Do not catch blind exception: `Exception`
+BLE001,scripts/embed_chunks.py,291,operational,review,context-dependent,review framework/runtime behavior,none,review manually,Do not catch blind exception: `Exception`
+BLE001,scripts/embed_chunks.py,307,operational,review,context-dependent,review framework/runtime behavior,none,review manually,Do not catch blind exception: `Exception`
+BLE001,scripts/embed_chunks.py,389,operational,review,context-dependent,review framework/runtime behavior,none,review manually,Do not catch blind exception: `Exception`
+BLE001,scripts/embed_chunks.py,408,operational,review,context-dependent,review framework/runtime behavior,none,review manually,Do not catch blind exception: `Exception`
+I001,scripts/eval_hybrid.py,8,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+F401,scripts/eval_hybrid.py,8,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,`time` imported but unused
+I001,scripts/eval_hybrid.py,11,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+I001,scripts/index_pdf.py,6,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+I001,scripts/verify_hybrid.py,26,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+I001,scripts/verify_hybrid.py,39,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+RUF100,scripts/verify_hybrid.py,42,operational,maintenance,none indicated,style or maintainability,safe,selective safe fix,Unused blanket `noqa` directive
+BLE001,scripts/verify_hybrid.py,102,operational,review,context-dependent,review framework/runtime behavior,none,review manually,Do not catch blind exception: `Exception`
+I001,tests/test_advanced_features.py,13,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+F401,tests/test_advanced_features.py,25,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`app.models.ticket.Ticket` imported but unused
+F401,tests/test_advanced_features.py,26,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`app.models.attachment.Attachment` imported but unused
+F401,tests/test_advanced_features.py,27,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`app.models.notification.Notification` imported but unused
+RUF059,tests/test_advanced_features.py,118,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `admin` is never used
+RUF059,tests/test_advanced_features.py,120,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `emp` is never used
+RUF059,tests/test_advanced_features.py,162,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `emp` is never used
+RUF059,tests/test_advanced_features.py,221,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `emp1` is never used
+RUF059,tests/test_advanced_features.py,222,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `emp2` is never used
+I001,tests/test_api.py,1,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+I001,tests/test_audit_analytics.py,14,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+F401,tests/test_audit_analytics.py,27,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`app.services.analytics_service` imported but unused
+UP017,tests/test_audit_analytics.py,259,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+I001,tests/test_auth.py,30,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+F401,tests/test_auth.py,31,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`datetime.datetime` imported but unused
+F401,tests/test_auth.py,31,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`datetime.timezone` imported but unused
+F401,tests/test_auth.py,33,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`sqlalchemy.Integer` imported but unused
+F401,tests/test_auth.py,43,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`app.core.security.get_password_hash` imported but unused
+F401,tests/test_auth.py,44,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`app.core.security.hash_token` imported but unused
+F401,tests/test_auth.py,45,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`app.core.security.generate_secure_token` imported but unused
+F401,tests/test_auth.py,47,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`app.models.refresh_token.RefreshToken` imported but unused
+I001,tests/test_email_service.py,20,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+F401,tests/test_email_service.py,22,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`pytest` imported but unused
+SIM117,tests/test_email_service.py,216,test,maintenance,none indicated,style or maintainability,none,review manually,Use a single `with` statement with multiple contexts instead of nested `with` statements
+SIM117,tests/test_email_service.py,287,test,maintenance,none indicated,style or maintainability,none,review manually,Use a single `with` statement with multiple contexts instead of nested `with` statements
+I001,tests/test_gemini_integrations.py,1,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+I001,tests/test_gemini_key_manager.py,1,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+SIM117,tests/test_gemini_key_manager.py,133,test,maintenance,none indicated,style or maintainability,none,review manually,Use a single `with` statement with multiple contexts instead of nested `with` statements
+I001,tests/test_integration.py,15,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+F401,tests/test_integration.py,26,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`app.models.ticket.Ticket` imported but unused
+RUF059,tests/test_integration.py,181,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `emp1` is never used
+RUF059,tests/test_integration.py,182,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `emp2` is never used
+RUF059,tests/test_integration.py,184,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `admin` is never used
+RUF059,tests/test_integration.py,211,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `emp` is never used
+RUF059,tests/test_integration.py,213,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `admin` is never used
+F541,tests/test_integration.py,226,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,f-string without any placeholders
+I001,tests/test_models.py,1,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+F401,tests/test_models.py,3,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`sqlalchemy.func` imported but unused
+UP017,tests/test_models.py,128,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+I001,tests/test_multi_provider_failover.py,20,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+F401,tests/test_multi_provider_failover.py,21,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`unittest.mock.patch` imported but unused
+F401,tests/test_multi_provider_failover.py,28,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`app.services.chatbot.gemini_key_manager.ConfiguredGeminiKey` imported but unused
+F401,tests/test_multi_provider_failover.py,29,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`app.services.chatbot.gemini_key_manager.GeminiConfigurationError` imported but unused
+F401,tests/test_multi_provider_failover.py,31,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`app.services.chatbot.gemini_key_manager.GeminiProjectQuotaError` imported but unused
+F401,tests/test_multi_provider_failover.py,32,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`app.services.chatbot.gemini_key_manager.GeminiRequestError` imported but unused
+F401,tests/test_multi_provider_failover.py,33,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`app.services.chatbot.gemini_key_manager.GeminiUnavailableError` imported but unused
+F401,tests/test_multi_provider_failover.py,43,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`app.services.chatbot.providers.groq_provider.GroqUnavailableError` imported but unused
+I001,tests/test_phase13_approval.py,23,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+RUF059,tests/test_phase13_approval.py,192,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `admin` is never used
+RUF059,tests/test_phase13_approval.py,377,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `admin` is never used
+F401,tests/test_phase13_approval.py,404,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`sqlalchemy.text` imported but unused
+I001,tests/test_phase15_soft_delete.py,40,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+F401,tests/test_phase15_soft_delete.py,42,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`pathlib.Path` imported but unused
+F401,tests/test_phase15_soft_delete.py,55,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`app.core.exceptions.ConflictError` imported but unused
+F401,tests/test_phase15_soft_delete.py,65,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`app.services.soft_delete_service.is_protected_account` imported but unused
+F401,tests/test_phase15_soft_delete.py,66,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`app.services.soft_delete_service.normalize_email` imported but unused
+F401,tests/test_phase15_soft_delete.py,68,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`app.services.analytics_service` imported but unused
+UP017,tests/test_phase15_soft_delete.py,220,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,Use `datetime.UTC` alias
+RUF059,tests/test_phase15_soft_delete.py,268,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `total` is never used
+RUF059,tests/test_phase15_soft_delete.py,268,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `pages` is never used
+I001,tests/test_phase15_soft_delete.py,445,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+I001,tests/test_phase15_soft_delete.py,588,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+I001,tests/test_rbac.py,19,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+F401,tests/test_rbac.py,30,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`app.models.ticket.Ticket` imported but unused
+F401,tests/test_rbac.py,31,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`app.models.comment.Comment` imported but unused
+RUF059,tests/test_rbac.py,149,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `emp_a` is never used
+RUF059,tests/test_rbac.py,150,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `emp_b` is never used
+RUF059,tests/test_rbac.py,178,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `emp` is never used
+RUF059,tests/test_rbac.py,220,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `admin` is never used
+RUF059,tests/test_rbac.py,260,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `emp` is never used
+RUF059,tests/test_rbac.py,262,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `admin` is never used
+RUF059,tests/test_rbac.py,312,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `emp1` is never used
+RUF059,tests/test_rbac.py,313,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `emp2` is never used
+RUF059,tests/test_rbac.py,315,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `tech2` is never used
+RUF059,tests/test_rbac.py,316,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `admin` is never used
+I001,tests/test_tickets_crud.py,16,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,Import block is un-sorted or un-formatted
+F401,tests/test_tickets_crud.py,27,test,maintenance,none indicated,style or maintainability,safe,selective safe fix,`app.models.ticket.Ticket` imported but unused
+RUF059,tests/test_tickets_crud.py,118,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `emp` is never used
+RUF059,tests/test_tickets_crud.py,150,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `admin` is never used
+RUF059,tests/test_tickets_crud.py,197,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `emp` is never used
+RUF059,tests/test_tickets_crud.py,198,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `tech` is never used
+RUF059,tests/test_tickets_crud.py,229,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `emp` is never used
+RUF059,tests/test_tickets_crud.py,230,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `admin` is never used
+RUF059,tests/test_tickets_crud.py,260,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `admin` is never used
+RUF059,tests/test_tickets_crud.py,296,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `admin` is never used
+RUF059,tests/test_tickets_crud.py,343,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `admin` is never used
+RUF059,tests/test_tickets_crud.py,344,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `emp` is never used
+RUF059,tests/test_tickets_crud.py,370,test,maintenance,none indicated,style or maintainability,unsafe,review manually,Unpacked variable `requester` is never used

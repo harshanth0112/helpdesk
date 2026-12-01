@@ -1,6 +1,6 @@
-from fastapi.testclient import TestClient
-from app.main import app
 from app.db.session import get_db
+from app.main import app
+from fastapi.testclient import TestClient
 
 client = TestClient(app)
 
@@ -26,10 +26,43 @@ def test_api_v1_endpoint():
     assert data["status"] == "operational"
 
 
-def test_database_health_check_disconnected_or_connected():
-    # Calling the endpoint directly tests the safe exception handling of get_db
-    response = client.get("/health/db")
+def test_database_health_check_connected():
+    class HealthyDatabase:
+        def execute(self, _query):
+            class Result:
+                @staticmethod
+                def scalar():
+                    return 1
+            return Result()
+
+    app.dependency_overrides[get_db] = lambda: HealthyDatabase()
+    try:
+        response = client.get("/health/db")
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+
     assert response.status_code == 200
-    data = response.json()
-    assert data["database"] == "PostgreSQL"
-    assert data["status"] in ("connected", "disconnected")
+    assert response.json()["status"] == "connected"
+
+
+def test_database_health_check_hides_exception_details():
+    def failed_database():
+        class FailedDatabase:
+            @staticmethod
+            def execute(_query):
+                raise RuntimeError("private database host and credentials")
+
+        yield FailedDatabase()
+
+    app.dependency_overrides[get_db] = failed_database
+    try:
+        response = client.get("/health/db")
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == {
+        "status": "disconnected",
+        "database": "PostgreSQL",
+    }
+    assert "private database" not in response.text

@@ -13,19 +13,18 @@ Tests cover:
 9. Ticket history tracking via GET /tickets/{id}/history (Auditing created, updated, status changed, etc.)
 """
 
-import pytest
 from datetime import timedelta
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event
-from sqlalchemy.orm import sessionmaker, Session
 
-from app.main import app
+import pytest
+from app.core.security import generate_jwt_access_token, get_password_hash
 from app.db.base import Base
 from app.db.session import get_db
-from app.models.user import User
+from app.main import app
 from app.models.category import Category
-from app.models.ticket import Ticket
-from app.core.security import generate_jwt_access_token, get_password_hash
+from app.models.user import User
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import Session, sessionmaker
 
 SQLITE_URL = "sqlite:///:memory:"
 
@@ -335,6 +334,19 @@ def test_status_transitions_and_history(client, db_session):
     assert "ticket_created" in actions
     assert "assignment_changed" in actions
     assert "status_changed" in actions
+
+    closed = client.patch(
+        f"/api/v1/tickets/{ticket_id}/status", json={"status": "closed"}, headers=admin_headers
+    )
+    assert closed.status_code == 200
+    assert closed.json()["closed_at"] is not None
+
+    reopened = client.patch(
+        f"/api/v1/tickets/{ticket_id}/status", json={"status": "in_progress"}, headers=admin_headers
+    )
+    assert reopened.status_code == 200
+    assert reopened.json()["resolved_at"] is None
+    assert reopened.json()["closed_at"] is None
 
 
 def test_delete_and_retention_rules(client, db_session):

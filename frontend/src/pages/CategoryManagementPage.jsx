@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import api from '../services/api';
 import { useToast } from '../context/ToastContext';
 import { LoadingState } from '../components/TableControls';
-import { FolderTree, Plus, CheckCircle2, XCircle, Edit2, Trash2, ShieldAlert } from 'lucide-react';
+import { FolderTree, Plus, CheckCircle2, XCircle, Edit2, Trash2 } from 'lucide-react';
 
 export const CategoryManagementPage = () => {
   const [categories, setCategories] = useState([]);

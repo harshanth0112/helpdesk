@@ -1,17 +1,17 @@
 from datetime import datetime
-from typing import List, Optional, Dict, Any
-from pydantic import BaseModel, Field
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ChatMessageResponse(BaseModel):
     id: int
     role: str
     content: str
-    tool_calls: Optional[str] = None
+    tool_calls: str | None = None
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ChatConversationResponse(BaseModel):
@@ -21,12 +21,11 @@ class ChatConversationResponse(BaseModel):
     expires_at: datetime
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ChatConversationDetailResponse(ChatConversationResponse):
-    messages: List[ChatMessageResponse] = []
+    messages: list[ChatMessageResponse] = Field(default_factory=list)
 
 
 class SendMessageRequest(BaseModel):
@@ -37,9 +36,9 @@ class SendMessageResponse(BaseModel):
     id: int
     role: str = "assistant"
     content: str
-    created_at: Optional[str] = None
-    ticket_draft: Optional[Dict[str, Any]] = None
-    sources: Optional[List[Dict[str, Any]]] = None
+    created_at: str | None = None
+    ticket_draft: dict[str, Any] | None = None
+    sources: list[dict[str, Any]] | None = None
 
 
 class ConfirmTicketRequest(BaseModel):
@@ -47,7 +46,7 @@ class ConfirmTicketRequest(BaseModel):
     description: str = Field(..., min_length=10, max_length=5000)
     category_id: int
     priority: str = Field("medium", pattern="^(low|medium|high|critical)$")
-    troubleshooting_attempted: Optional[str] = None
+    troubleshooting_attempted: str | None = None
 
 
 class ConfirmTicketResponse(BaseModel):

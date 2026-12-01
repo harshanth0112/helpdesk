@@ -12,8 +12,8 @@ Enforces:
 """
 
 import math
-from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional, Tuple, Union
+from datetime import UTC, datetime
+from typing import Any
 
 from fastapi import HTTPException, status
 from sqlalchemy import asc, desc, or_
@@ -55,12 +55,12 @@ ENTITY_SINGULAR = {
 }
 
 
-def normalize_email(email: Optional[str]) -> str:
+def normalize_email(email: str | None) -> str:
     """Normalize an email address for case-insensitive, whitespace-trimmed comparison."""
     return (email or "").strip().lower()
 
 
-def is_protected_account(user_or_email: Union[User, str]) -> bool:
+def is_protected_account(user_or_email: User | str) -> bool:
     """Return True if the user or email is the permanently protected administrator account."""
     if isinstance(user_or_email, str):
         return normalize_email(user_or_email) == PROTECTED_ADMIN_EMAIL
@@ -81,7 +81,7 @@ def count_active_admins(db: Session) -> int:
     )
 
 
-def _clean_reason(reason: Optional[str]) -> Optional[str]:
+def _clean_reason(reason: str | None) -> str | None:
     if reason and reason.strip():
         return reason.strip()[:500]
     return None
@@ -97,7 +97,7 @@ def _revoke_user_refresh_tokens(db: Session, user_id: int) -> None:
         RefreshToken.user_id == user_id,
         RefreshToken.is_revoked.is_(False),
     ).update(
-        {"is_revoked": True, "revoked_at": datetime.now(timezone.utc)},
+        {"is_revoked": True, "revoked_at": datetime.now(UTC)},
         synchronize_session=False,
     )
 
@@ -105,12 +105,12 @@ def _revoke_user_refresh_tokens(db: Session, user_id: int) -> None:
 def soft_delete_user(
     db: Session,
     user_id: int,
-    actor: Optional[User] = None,
-    reason: Optional[str] = None,
-    ip_address: Optional[str] = None,
-    user_agent: Optional[str] = None,
-    current_admin: Optional[User] = None,
-    deletion_reason: Optional[str] = None,
+    actor: User | None = None,
+    reason: str | None = None,
+    ip_address: str | None = None,
+    user_agent: str | None = None,
+    current_admin: User | None = None,
+    deletion_reason: str | None = None,
 ) -> User:
     """Soft-delete a user account with protected-account, self-delete, and last-admin checks."""
     effective_admin = actor or current_admin
@@ -145,7 +145,7 @@ def soft_delete_user(
                 detail="Cannot delete the last active administrator.",
             )
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     cleaned_reason = _clean_reason(effective_reason)
     try:
         user.deleted_at = now
@@ -181,12 +181,12 @@ def soft_delete_user(
 def soft_delete_ticket(
     db: Session,
     ticket_id: int,
-    actor: Optional[User] = None,
-    reason: Optional[str] = None,
-    ip_address: Optional[str] = None,
-    user_agent: Optional[str] = None,
-    current_admin: Optional[User] = None,
-    deletion_reason: Optional[str] = None,
+    actor: User | None = None,
+    reason: str | None = None,
+    ip_address: str | None = None,
+    user_agent: str | None = None,
+    current_admin: User | None = None,
+    deletion_reason: str | None = None,
 ) -> Ticket:
     """Soft-delete a ticket (Admin-only) without cascading to child rows."""
     effective_admin = actor or current_admin
@@ -203,7 +203,7 @@ def soft_delete_ticket(
             detail="Ticket is already deleted.",
         )
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     cleaned_reason = _clean_reason(effective_reason)
     try:
         ticket.deleted_at = now
@@ -239,12 +239,12 @@ def soft_delete_comment(
     db: Session,
     ticket_id: int,
     comment_id: int,
-    actor: Optional[User] = None,
-    reason: Optional[str] = None,
-    ip_address: Optional[str] = None,
-    user_agent: Optional[str] = None,
-    current_admin: Optional[User] = None,
-    deletion_reason: Optional[str] = None,
+    actor: User | None = None,
+    reason: str | None = None,
+    ip_address: str | None = None,
+    user_agent: str | None = None,
+    current_admin: User | None = None,
+    deletion_reason: str | None = None,
 ) -> Comment:
     """Admin-only soft deletion of a comment."""
     effective_admin = actor or current_admin
@@ -261,7 +261,7 @@ def soft_delete_comment(
             detail="Comment is already deleted.",
         )
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     cleaned_reason = _clean_reason(effective_reason)
     try:
         comment.deleted_at = now
@@ -295,13 +295,13 @@ def soft_delete_comment(
 def soft_delete_attachment(
     db: Session,
     attachment_id: int,
-    actor: Optional[User] = None,
-    ticket_id: Optional[int] = None,
-    reason: Optional[str] = None,
-    ip_address: Optional[str] = None,
-    user_agent: Optional[str] = None,
-    current_admin: Optional[User] = None,
-    deletion_reason: Optional[str] = None,
+    actor: User | None = None,
+    ticket_id: int | None = None,
+    reason: str | None = None,
+    ip_address: str | None = None,
+    user_agent: str | None = None,
+    current_admin: User | None = None,
+    deletion_reason: str | None = None,
 ) -> Attachment:
     """Admin-only soft deletion of an attachment. Physical file on disk is preserved."""
     effective_admin = actor or current_admin
@@ -318,7 +318,7 @@ def soft_delete_attachment(
             detail="Attachment is already deleted.",
         )
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     cleaned_reason = _clean_reason(effective_reason)
     try:
         attachment.deleted_at = now
@@ -353,12 +353,12 @@ def soft_delete_attachment(
 def soft_delete_category(
     db: Session,
     category_id: int,
-    actor: Optional[User] = None,
-    reason: Optional[str] = None,
-    ip_address: Optional[str] = None,
-    user_agent: Optional[str] = None,
-    current_admin: Optional[User] = None,
-    deletion_reason: Optional[str] = None,
+    actor: User | None = None,
+    reason: str | None = None,
+    ip_address: str | None = None,
+    user_agent: str | None = None,
+    current_admin: User | None = None,
+    deletion_reason: str | None = None,
 ) -> Category:
     """Admin-only soft deletion of a category, blocked if active tickets depend on it."""
     effective_admin = actor or current_admin
@@ -386,7 +386,7 @@ def soft_delete_category(
             detail=f"Cannot delete category because {active_tickets} active ticket(s) depend on it.",
         )
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     cleaned_reason = _clean_reason(effective_reason)
     try:
         category.deleted_at = now
@@ -430,8 +430,8 @@ def _validate_entity(entity: str) -> str:
 def _serialize_deleted_record(
     entity: str,
     record: Any,
-    actor_map: Dict[int, User],
-) -> Dict[str, Any]:
+    actor_map: dict[int, User],
+) -> dict[str, Any]:
     actor = actor_map.get(record.deleted_by) if record.deleted_by else None
     deleted_by_name = (
         f"{actor.first_name} {actor.last_name}".strip() or actor.email
@@ -487,11 +487,11 @@ def list_recycle_bin(
     entity: str,
     page: int = 1,
     page_size: int = 10,
-    search: Optional[str] = None,
-    status_filter: Optional[str] = None,
+    search: str | None = None,
+    status_filter: str | None = None,
     sort_by: str = "deleted_at",
     sort_order: str = "desc",
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """List soft-deleted records for a given entity with search, filter, sort, and pagination."""
     entity_key = _validate_entity(entity)
     model = ENTITY_MODEL_MAP[entity_key]
@@ -562,7 +562,7 @@ def list_recycle_bin(
     rows = query.offset((page - 1) * page_size).limit(page_size).all()
 
     actor_ids = {r.deleted_by for r in rows if r.deleted_by is not None}
-    actor_map: Dict[int, User] = {}
+    actor_map: dict[int, User] = {}
     if actor_ids:
         actors = db.query(User).filter(User.id.in_(actor_ids)).all()
         actor_map = {a.id: a for a in actors}
@@ -582,11 +582,11 @@ def restore_entity(
     db: Session,
     entity: str,
     record_id: int,
-    actor: Optional[User] = None,
-    ip_address: Optional[str] = None,
-    user_agent: Optional[str] = None,
-    current_admin: Optional[User] = None,
-) -> Dict[str, Any]:
+    actor: User | None = None,
+    ip_address: str | None = None,
+    user_agent: str | None = None,
+    current_admin: User | None = None,
+) -> dict[str, Any]:
     """
     Admin-only restoration of a soft-deleted record.
     - Clears only deletion metadata (deleted_at, deleted_by, deletion_reason).

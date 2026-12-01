@@ -17,10 +17,10 @@ Returns ranked results with:
   - bm25_rank   (1 = best)
   - section_title / section_name / content / pages
 """
+import logging
 import math
 import re
-import logging
-from typing import List, Dict, Any, Optional
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -31,13 +31,13 @@ _BM25_K1 = 1.5    # Term-frequency saturation
 _BM25_B  = 0.75   # Document-length normalisation factor
 
 
-def _tokenize(text: str) -> List[str]:
+def _tokenize(text: str) -> list[str]:
     """Lowercase, preserve hyphens (wi-fi, e-mail, vpn), split on whitespace/underscores."""
     cleaned = re.sub(r"[^\w\-\s]", " ", text.lower())
     return [t for t in re.split(r"[\s\-_]+", cleaned) if len(t) >= 2]
 
 
-def _normalise(chunk: Dict[str, Any], index: int) -> Dict[str, Any]:
+def _normalise(chunk: dict[str, Any], index: int) -> dict[str, Any]:
     """
     Return a fully-normalised chunk dict regardless of key origin.
     Sets chunk_index to `index` if not already present.
@@ -58,12 +58,12 @@ class BM25Index:
     Both TextChunker output and PostgreSQL-loaded dicts are accepted.
     """
 
-    def __init__(self, chunks: List[Dict[str, Any]]):
+    def __init__(self, chunks: list[dict[str, Any]]):
         # Normalise every chunk on ingestion
-        self.chunks: List[Dict[str, Any]] = [_normalise(c, i) for i, c in enumerate(chunks)]
-        self._doc_tokens: List[List[str]] = []
-        self._df:   Dict[str, int]   = {}
-        self._idf:  Dict[str, float] = {}
+        self.chunks: list[dict[str, Any]] = [_normalise(c, i) for i, c in enumerate(chunks)]
+        self._doc_tokens: list[list[str]] = []
+        self._df:   dict[str, int]   = {}
+        self._idf:  dict[str, float] = {}
         self._avg_dl: float = 1.0
         self._build()
 
@@ -95,7 +95,7 @@ class BM25Index:
 
     # ── Query ─────────────────────────────────────────────────────────────────
 
-    def search(self, query: str, top_k: int = 10) -> List[Dict[str, Any]]:
+    def search(self, query: str, top_k: int = 10) -> list[dict[str, Any]]:
         """
         Return up to top_k chunks ranked by BM25 score (descending).
         Each result dict has:
@@ -106,11 +106,11 @@ class BM25Index:
         if not q_tokens:
             return []
 
-        raw_scores: List[tuple] = []
+        raw_scores: list[tuple] = []
 
         for idx, doc_toks in enumerate(self._doc_tokens):
             dl = len(doc_toks)
-            tf_dict: Dict[str, int] = {}
+            tf_dict: dict[str, int] = {}
             for t in doc_toks:
                 tf_dict[t] = tf_dict.get(t, 0) + 1
 

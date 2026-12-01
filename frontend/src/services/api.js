@@ -13,6 +13,9 @@ const api = axios.create({
   },
 });
 
+// Share one refresh request among concurrent API calls that receive 401.
+let refreshPromise = null;
+
 // Attach JWT access token if present in memory / session storage
 api.interceptors.request.use(
   (config) => {
@@ -35,15 +38,27 @@ api.interceptors.response.use(
       const refreshToken = sessionStorage.getItem('refresh_token');
       if (refreshToken) {
         try {
-          const res = await axios.post(`${api.defaults.baseURL}/auth/refresh`, {
-            refresh_token: refreshToken,
-          });
-          const { access_token, refresh_token: newRefreshToken } = res.data;
-          sessionStorage.setItem('access_token', access_token);
-          if (newRefreshToken) {
-            sessionStorage.setItem('refresh_token', newRefreshToken);
+          if (!refreshPromise) {
+            refreshPromise = axios
+              .post(`${api.defaults.baseURL}/auth/refresh`, {
+                refresh_token: refreshToken,
+              })
+              .then((res) => {
+                const { access_token, refresh_token: newRefreshToken } = res.data;
+                sessionStorage.setItem('access_token', access_token);
+                if (newRefreshToken) {
+                  sessionStorage.setItem('refresh_token', newRefreshToken);
+                }
+                return access_token;
+              })
+              .finally(() => {
+                refreshPromise = null;
+              });
           }
-          originalRequest.headers.Authorization = `Bearer ${access_token}`;
+
+          const accessToken = await refreshPromise;
+          originalRequest.headers = originalRequest.headers || {};
+          originalRequest.headers.Authorization = `Bearer ${accessToken}`;
           return api(originalRequest);
         } catch (refreshErr) {
           sessionStorage.removeItem('access_token');

@@ -25,9 +25,9 @@ Run embed_chunks.py first if any chunks still have NULL embeddings.
 
 from __future__ import annotations
 
-import sys
-import os
 import logging
+import os
+import sys
 
 # ---------------------------------------------------------------------------
 # Path setup
@@ -37,9 +37,10 @@ _BACKEND_ROOT = os.path.dirname(_HERE)
 sys.path.insert(0, _BACKEND_ROOT)
 
 from dotenv import load_dotenv
+
 load_dotenv(os.path.join(_BACKEND_ROOT, ".env"))
 
-from app.config import settings  # noqa
+from app.config import settings
 
 logging.basicConfig(
     level=logging.INFO,

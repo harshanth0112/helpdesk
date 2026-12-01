@@ -12,13 +12,12 @@ At query time:
   - Reports retrieval_mode explicitly; never claims hybrid when only BM25 ran.
 """
 import logging
-from typing import List, Dict, Any, Optional
+from typing import Any, Optional
 
-from sqlalchemy.orm import Session
-
-from app.services.chatbot.indexing_service import index_knowledge_base
 from app.services.chatbot.bm25_service import BM25Index
 from app.services.chatbot.hybrid_retrieval import hybrid_retrieve
+from app.services.chatbot.indexing_service import index_knowledge_base
+from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
 
@@ -27,9 +26,9 @@ class KnowledgeService:
     _instance: Optional["KnowledgeService"] = None
 
     def __init__(self):
-        self.bm25_index: Optional[BM25Index] = None
-        self.chunks: List[Dict[str, Any]] = []
-        self.document_hash: Optional[str] = None
+        self.bm25_index: BM25Index | None = None
+        self.chunks: list[dict[str, Any]] = []
+        self.document_hash: str | None = None
         self.ready = False
         self._initialize()
 
@@ -52,17 +51,11 @@ class KnowledgeService:
                 f"KnowledgeService ready: {len(self.chunks)} chunks, "
                 f"status={result['status']}, hash={self.document_hash[:12]}…"
             )
-        except Exception as e:
-            logger.error(f"KnowledgeService initialisation failed: {e}", exc_info=True)
+        except Exception as error:
+            logger.error("KnowledgeService initialisation failed (%s)", type(error).__name__)
             self.chunks      = []
             self.bm25_index  = BM25Index([])
             self.ready       = False
-
-    def rebuild(self):
-        """Force re-index (e.g. after PDF replacement). Thread-safe singleton update."""
-        logger.info("KnowledgeService: forced rebuild requested.")
-        self._initialize(force=True)
-        KnowledgeService._instance = self
 
     # ── Main search API (used by tool_registry) ─────────────────────────────
 
@@ -70,12 +63,12 @@ class KnowledgeService:
         self,
         query: str,
         db: Session,
-        bm25_top_k: Optional[int] = None,
-        vector_top_k: Optional[int] = None,
-        final_top_k: Optional[int] = None,
-        similarity_threshold: Optional[float] = None,
-        rrf_k: Optional[int] = None,
-    ) -> Dict[str, Any]:
+        bm25_top_k: int | None = None,
+        vector_top_k: int | None = None,
+        final_top_k: int | None = None,
+        similarity_threshold: float | None = None,
+        rrf_k: int | None = None,
+    ) -> dict[str, Any]:
         """
         Run hybrid BM25 + vector retrieval with RRF fusion.
         Returns full retrieval metadata including mode and latency.
@@ -99,23 +92,3 @@ class KnowledgeService:
             similarity_threshold=similarity_threshold,
             rrf_k=rrf_k,
         )
-
-    # Legacy compat shim — used by old tool_registry.py
-    def search_knowledge_base(self, query: str, top_k: int = 3) -> List[Dict[str, Any]]:
-        """
-        Backward-compatible BM25-only search (no DB session required).
-        Used internally when a DB session is not available (e.g. startup diagnostics).
-        """
-        if not self.bm25_index:
-            return []
-        results = self.bm25_index.search(query, top_k=top_k)
-        return [
-            {
-                "title": r["section_title"],
-                "section": r["section_name"],
-                "pages": r["pages"],
-                "content": r["content"],
-                "score": r["bm25_score"],
-            }
-            for r in results
-        ]

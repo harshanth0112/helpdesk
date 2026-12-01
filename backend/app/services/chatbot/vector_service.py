@@ -30,10 +30,7 @@ Model notes (gemini-embedding-2 — IMPORTANT):
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, List, Optional
-
-from sqlalchemy.orm import Session
-from sqlalchemy import text
+from typing import Any
 
 from app.config import settings
 from app.services.chatbot.gemini_key_manager import (
@@ -41,6 +38,8 @@ from app.services.chatbot.gemini_key_manager import (
     GeminiKeyManager,
     gemini_key_manager,
 )
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
 
@@ -89,7 +88,7 @@ def _client_for_key(
         ),
     )
 
-def _call_embed_content(texts: List[str]) -> Optional[List[List[float]]]:
+def _call_embed_content(texts: list[str]) -> list[list[float]] | None:
     """
     Internal: call embed_content with ONLY output_dimensionality in the config.
     gemini-embedding-2 does NOT accept task_type — retrieval intent is encoded
@@ -121,7 +120,7 @@ def _call_embed_content(texts: List[str]) -> Optional[List[List[float]]]:
             ),
         )
 
-        embeddings: List[List[float]] = []
+        embeddings: list[list[float]] = []
         for idx, emb in enumerate(response.embeddings):
             vec = list(emb.values)
             if len(vec) != dim:
@@ -152,8 +151,8 @@ def _call_embed_content(texts: List[str]) -> Optional[List[List[float]]]:
 # ---------------------------------------------------------------------------
 
 def embed_documents(
-    chunks: List[Dict[str, Any]],
-) -> Optional[List[List[float]]]:
+    chunks: list[dict[str, Any]],
+) -> list[list[float]] | None:
     """
     Generate embeddings for a list of document chunks for indexing.
 
@@ -178,9 +177,9 @@ def embed_documents(
 
 
 def embed_texts(
-    texts: List[str],
+    texts: list[str],
     task_type: str = "RETRIEVAL_DOCUMENT",  # kept for call-site compat; ignored for gemini-embedding-2
-) -> Optional[List[List[float]]]:
+) -> list[list[float]] | None:
     """
     Generate embeddings for plain text strings (document indexing path).
 
@@ -200,7 +199,7 @@ def embed_texts(
     return _call_embed_content(formatted)
 
 
-def embed_query(query: str) -> Optional[List[float]]:
+def embed_query(query: str) -> list[float] | None:
     """
     Embed a single user query string for similarity search.
 
@@ -226,11 +225,11 @@ def embed_query(query: str) -> Optional[List[float]]:
 
 def vector_search(
     db: Session,
-    query_embedding: List[float],
+    query_embedding: list[float],
     top_k: int = 10,
     similarity_threshold: float = 0.5,
-    document_hash: Optional[str] = None,
-) -> List[Dict[str, Any]]:
+    document_hash: str | None = None,
+) -> list[dict[str, Any]]:
     """
     Cosine similarity search against knowledge_chunks using pgvector.
 
@@ -287,7 +286,7 @@ def vector_search(
         LIMIT :top_k
     """)
 
-    params: Dict[str, Any] = {
+    params: dict[str, Any] = {
         "vec": vec_literal,
         "threshold": similarity_threshold,
         "top_k": top_k,
@@ -298,10 +297,10 @@ def vector_search(
     try:
         rows = db.execute(sql, params).fetchall()
     except Exception as exc:
-        logger.error("Vector search SQL error: %s", exc, exc_info=True)
+        logger.error("Vector search SQL error (%s)", type(exc).__name__)
         return []
 
-    results: List[Dict[str, Any]] = []
+    results: list[dict[str, Any]] = []
     for rank, row in enumerate(rows, 1):
         results.append({
             "db_id":             row[0],

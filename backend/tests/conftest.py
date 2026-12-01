@@ -1,9 +1,8 @@
 """Shared pytest isolation for module-level auth rate-limit state."""
 
 import pytest
-from limits.storage import MemoryStorage
-
 from app.routes.auth import limiter as auth_limiter
+from limits.storage import MemoryStorage
 
 
 @pytest.fixture(autouse=True)

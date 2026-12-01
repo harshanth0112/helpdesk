@@ -11,21 +11,18 @@ Tests cover:
 """
 
 import io
-import pytest
 from datetime import timedelta
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event
-from sqlalchemy.orm import sessionmaker, Session
 
-from app.main import app
+import pytest
+from app.core.security import generate_jwt_access_token, get_password_hash
 from app.db.base import Base
 from app.db.session import get_db
-from app.models.user import User
+from app.main import app
 from app.models.category import Category
-from app.models.ticket import Ticket
-from app.models.attachment import Attachment
-from app.models.notification import Notification
-from app.core.security import generate_jwt_access_token, get_password_hash
+from app.models.user import User
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import Session, sessionmaker
 
 SQLITE_URL = "sqlite:///:memory:"
 
@@ -177,7 +174,7 @@ def test_attachment_upload_extension_allowlist_and_size_restrictions(client, db_
         headers=headers,
     )
     assert r_upload.status_code == 201
-    attachment_id = r_upload.json()["id"]
+    assert "id" in r_upload.json()
     assert r_upload.json()["file_name"] == "crash_screenshot.png"
 
     # 2. Reject executable / malicious extension (.exe, .sh)
@@ -189,6 +186,21 @@ def test_attachment_upload_extension_allowlist_and_size_restrictions(client, db_
     )
     assert r_bad_ext.status_code == 400
     assert "not permitted" in r_bad_ext.json()["detail"]
+
+    # Declared MIME and extension do not make arbitrary bytes a valid document.
+    spoofed_pdf = client.post(
+        f"/api/v1/tickets/{ticket_id}/attachments",
+        files={"file": ("spoofed.pdf", io.BytesIO(b"not a PDF"), "application/pdf")},
+        headers=headers,
+    )
+    assert spoofed_pdf.status_code == 400
+
+    oversized_pdf = client.post(
+        f"/api/v1/tickets/{ticket_id}/attachments",
+        files={"file": ("oversized.pdf", io.BytesIO(b"%PDF-" + b"x" * (10 * 1024 * 1024)), "application/pdf")},
+        headers=headers,
+    )
+    assert oversized_pdf.status_code == 413
 
     # 3. Reject empty file
     empty_file = io.BytesIO(b"")

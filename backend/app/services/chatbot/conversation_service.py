@@ -1,12 +1,11 @@
 import logging
-from datetime import datetime, timezone, timedelta
-from typing import List, Optional
-from sqlalchemy.orm import Session
-from sqlalchemy import select, and_
+from datetime import UTC, datetime, timedelta
 
+from app.config import settings
 from app.models.chat import ChatConversation, ChatMessage
 from app.models.user import User
-from app.config import settings
+from sqlalchemy import and_, select
+from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
 
@@ -16,11 +15,11 @@ class ConversationService:
         self.db = db
         self.user = user
 
-    def list_conversations(self) -> List[ChatConversation]:
+    def list_conversations(self) -> list[ChatConversation]:
         """
         Returns all active (non-expired) conversations belonging strictly to the user.
         """
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         stmt = (
             select(ChatConversation)
             .where(
@@ -33,12 +32,12 @@ class ConversationService:
         )
         return list(self.db.execute(stmt).scalars().all())
 
-    def get_conversation(self, conversation_id: int) -> Optional[ChatConversation]:
+    def get_conversation(self, conversation_id: int) -> ChatConversation | None:
         """
         Retrieves a single conversation with broken object-level authorization (BOLA) checks
         and expiration enforcement.
         """
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         stmt = (
             select(ChatConversation)
             .where(
@@ -52,7 +51,7 @@ class ConversationService:
         return self.db.execute(stmt).scalars().first()
 
     def create_conversation(self, initial_title: str = "New Conversation") -> ChatConversation:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         retention_days = settings.CHATBOT_RETENTION_DAYS or 7
         expires_at = now + timedelta(days=retention_days)
 
@@ -83,13 +82,13 @@ class ConversationService:
         """
         Resets the 7-day retention expiry ONLY upon an accepted user message.
         """
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         retention_days = settings.CHATBOT_RETENTION_DAYS or 7
         conv.last_activity_at = now
         conv.expires_at = now + timedelta(days=retention_days)
         self.db.commit()
 
-    def add_message(self, conversation_id: int, role: str, content: str, tool_calls: Optional[str] = None) -> ChatMessage:
+    def add_message(self, conversation_id: int, role: str, content: str, tool_calls: str | None = None) -> ChatMessage:
         msg = ChatMessage(
             conversation_id=conversation_id,
             role=role,

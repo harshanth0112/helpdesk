@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 import time
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 from app.config import settings
 from app.services.chatbot.gemini_key_manager import (
@@ -31,12 +31,14 @@ class ProviderManager:
 
     def __init__(
         self,
-        gemini_provider: Optional[TextGenerationProvider] = None,
-        groq_provider: Optional[TextGenerationProvider] = None,
+        gemini_provider: TextGenerationProvider | None = None,
+        groq_provider: TextGenerationProvider | None = None,
         settings_obj: Any = settings,
     ) -> None:
         if gemini_provider is None:
-            from app.services.chatbot.providers.gemini_provider import GeminiTextProvider
+            from app.services.chatbot.providers.gemini_provider import (
+                GeminiTextProvider,
+            )
 
             gemini_provider = GeminiTextProvider()
         if groq_provider is None:
@@ -45,14 +47,14 @@ class ProviderManager:
             groq_provider = GroqTextProvider(settings_obj=settings_obj)
         self._providers = {"gemini": gemini_provider, "groq": groq_provider}
         self._settings = settings_obj
-        self._active_provider: Optional[str] = None
+        self._active_provider: str | None = None
 
     def generate_chat_response(
         self,
         system_instruction: str,
-        messages: List[Dict[str, str]],
-        tools_declaration: Optional[List[Dict[str, Any]]] = None,
-    ) -> Dict[str, Any]:
+        messages: list[dict[str, str]],
+        tools_declaration: list[dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
         result = self._run(
             "generate_chat_response",
             {
@@ -69,26 +71,30 @@ class ProviderManager:
     def generate_with_tool_result(
         self,
         system_instruction: str,
-        messages: List[Dict[str, str]],
+        messages: list[dict[str, str]],
         tool_name: str,
-        tool_result: Dict[str, Any],
-        tool_args: Optional[Dict[str, Any]] = None,
+        tool_result: dict[str, Any],
+        tool_args: dict[str, Any] | None = None,
+        model_content: Any | None = None,
     ) -> str:
+        arguments = {
+            "system_instruction": system_instruction,
+            "messages": messages,
+            "tool_name": tool_name,
+            "tool_result": tool_result,
+            "tool_args": tool_args or {},
+        }
+        if model_content is not None:
+            arguments["model_content"] = model_content
         result = self._run(
             "generate_with_tool_result",
-            {
-                "system_instruction": system_instruction,
-                "messages": messages,
-                "tool_name": tool_name,
-                "tool_result": tool_result,
-                "tool_args": tool_args or {},
-            },
+            arguments,
             expected="text",
             prefer_active=True,
         )
         return result if isinstance(result, str) else TEMPORARY_UNAVAILABLE_MESSAGE
 
-    def _provider_order(self, *, prefer_active: bool = False) -> List[Tuple[str, TextGenerationProvider]]:
+    def _provider_order(self, *, prefer_active: bool = False) -> list[tuple[str, TextGenerationProvider]]:
         configured = {
             name: provider
             for name, provider in self._providers.items()
@@ -107,7 +113,7 @@ class ProviderManager:
     def _run(
         self,
         method_name: str,
-        arguments: Dict[str, Any],
+        arguments: dict[str, Any],
         *,
         expected: str,
         prefer_active: bool = False,
@@ -119,7 +125,7 @@ class ProviderManager:
 
         failover_enabled = bool(getattr(self._settings, "AI_FAILOVER_ENABLED", True))
         started = time.monotonic()
-        last_provider: Optional[str] = None
+        last_provider: str | None = None
 
         for index, (name, provider) in enumerate(providers):
             if index > 0 and not failover_enabled:
@@ -171,15 +177,15 @@ class ProviderManager:
 
     @staticmethod
     def _validate_generation_response(
-        result: Dict[str, Any],
-        tools_declaration: List[Dict[str, Any]],
-    ) -> Dict[str, Any]:
+        result: dict[str, Any],
+        tools_declaration: list[dict[str, Any]],
+    ) -> dict[str, Any]:
         allowed_names = {
             item.get("name")
             for item in tools_declaration
             if isinstance(item, dict) and isinstance(item.get("name"), str)
         }
-        validated_calls: List[Dict[str, Any]] = []
+        validated_calls: list[dict[str, Any]] = []
         for call in result.get("tool_calls", []):
             if not isinstance(call, dict):
                 continue
@@ -189,7 +195,13 @@ class ProviderManager:
                 logger.warning("[AI] Dropped invalid tool request provider_response=invalid_tool_call")
                 continue
             validated_calls.append({"name": name, "args": args})
-        return {"text": result["text"], "tool_calls": validated_calls}
+        validated = {"text": result["text"], "tool_calls": validated_calls}
+        # Gemini may require the original model content (including its
+        # thought signature) when submitting tool results. Preserve it through
+        # validation so the active provider can replay the signed response.
+        if "_model_content" in result:
+            validated["_model_content"] = result["_model_content"]
+        return validated
 
     @staticmethod
     def _fallback(expected: str, rejected: bool = False) -> Any:

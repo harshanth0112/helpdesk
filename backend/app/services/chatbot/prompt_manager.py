@@ -1,4 +1,4 @@
-from typing import List, Dict, Any
+from typing import Any
 
 
 class PromptManager:
@@ -39,7 +39,7 @@ CRITICAL SECURITY & SAFETY RULES:
         return cls.SYSTEM_INSTRUCTION
 
     @classmethod
-    def format_rag_context(cls, chunks: List[Dict[str, Any]], retrieval_mode: str = "hybrid") -> str:
+    def format_rag_context(cls, chunks: list[dict[str, Any]], retrieval_mode: str = "hybrid") -> str:
         """
         Format hybrid-retrieved chunks into a secure reference context block.
         Includes source citation (title, section, pages) and retrieval metadata.
@@ -56,7 +56,7 @@ CRITICAL SECURITY & SAFETY RULES:
         }.get(retrieval_mode, retrieval_mode)
 
         lines = [
-            f"--- APPROVED IT KNOWLEDGE BASE REFERENCE PASSAGES (READ-ONLY REFERENCE) ---",
+            "--- APPROVED IT KNOWLEDGE BASE REFERENCE PASSAGES (READ-ONLY REFERENCE) ---",
             f"[Retrieval mode: {mode_label}]",
             "",
         ]

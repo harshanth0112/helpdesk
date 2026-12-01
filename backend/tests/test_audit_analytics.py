@@ -11,21 +11,21 @@ Covers:
 7. Scoping of analytics by user role.
 """
 
-from datetime import datetime, timedelta, timezone
-import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event
-from sqlalchemy.orm import sessionmaker, Session
+from datetime import UTC, datetime, timedelta
 
-from app.main import app
+import pytest
+from app.core.security import generate_jwt_access_token, get_password_hash
 from app.db.base import Base
 from app.db.session import get_db
-from app.models.user import User
-from app.models.ticket import Ticket
-from app.models.category import Category
+from app.main import app
 from app.models.audit_log import AuditLog
-from app.services import audit_service, analytics_service
-from app.core.security import get_password_hash, generate_jwt_access_token
+from app.models.category import Category
+from app.models.ticket import Ticket
+from app.models.user import User
+from app.services import audit_service
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import Session, sessionmaker
 
 SQLITE_URL = "sqlite:///:memory:"
 
@@ -256,7 +256,7 @@ def test_analytics_service_and_endpoint(client: TestClient, db_session: Session,
     db_session.commit()
     db_session.refresh(cat)
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     # Seed 2 resolved tickets, 1 open ticket with ticket_number
     t1 = Ticket(
         ticket_number="TICK-TEST-0001",

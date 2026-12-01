@@ -37,35 +37,35 @@ Direct, reliable service & route-level tests verifying all mandatory safeguards:
    - Complete audit trail recorded for all soft delete and restore actions.
 """
 
-import pytest
-from datetime import datetime, timezone
-from pathlib import Path
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, Session
+from datetime import UTC, datetime
 
-from fastapi import HTTPException
+import pytest
+from app.core.exceptions import (
+    PermissionDeniedError,
+    ResourceNotFoundError,
+)
+from app.core.security import get_password_hash
 from app.db.base import Base
-from app.models.user import User
-from app.models.ticket import Ticket
-from app.models.category import Category
-from app.models.comment import Comment
 from app.models.attachment import Attachment
 from app.models.audit_log import AuditLog
+from app.models.category import Category
+from app.models.comment import Comment
 from app.models.refresh_token import RefreshToken
-from app.core.exceptions import PermissionDeniedError, ConflictError, ResourceNotFoundError
-from app.core.security import get_password_hash
+from app.models.ticket import Ticket
+from app.models.user import User
+from app.services import attachment_service, ticket_service
 from app.services.soft_delete_service import (
-    soft_delete_user,
-    soft_delete_ticket,
-    soft_delete_comment,
-    soft_delete_attachment,
-    soft_delete_category,
     list_recycle_bin,
     restore_entity,
-    is_protected_account,
-    normalize_email,
+    soft_delete_attachment,
+    soft_delete_category,
+    soft_delete_comment,
+    soft_delete_ticket,
+    soft_delete_user,
 )
-from app.services import ticket_service, attachment_service, analytics_service
+from fastapi import HTTPException
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session, sessionmaker
 
 
 @pytest.fixture()
@@ -217,7 +217,7 @@ def test_user_soft_delete_and_token_revocation(db):
     target = make_user(db, "target_del@example.com", "employee")
 
     # Add active refresh token
-    rt = RefreshToken(user_id=target.id, token_hash="dummyhash", expires_at=datetime.now(timezone.utc), is_revoked=False)
+    rt = RefreshToken(user_id=target.id, token_hash="dummyhash", expires_at=datetime.now(UTC), is_revoked=False)
     db.add(rt)
     db.commit()
 
@@ -442,11 +442,11 @@ def test_audit_logs_recorded(db):
 # 9. Admin User Deletion Route Regression Tests
 # ===========================================================================
 
+from app.core.security import generate_jwt_access_token
+from app.db.session import get_db
+from app.main import app
 from fastapi.testclient import TestClient
 from sqlalchemy.pool import StaticPool
-from app.main import app
-from app.db.session import get_db
-from app.core.security import generate_jwt_access_token
 
 SHARED_TEST_ENGINE = create_engine(
     "sqlite:///:memory:",
@@ -585,8 +585,9 @@ def test_api_non_admin_cannot_delete_user(client):
 
 def test_production_logging_parameter_exposure_disabled():
     """Verify SQLAlchemy engine parameter and statement logging is disabled in production."""
-    from unittest.mock import patch
     import logging
+    from unittest.mock import patch
+
     from app import config
     from app.db import session
 

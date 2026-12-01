@@ -24,18 +24,16 @@ import json
 import logging
 import time
 from pathlib import Path
-from typing import List, Dict, Any, Optional
+from typing import Any
 
-from sqlalchemy.orm import Session
-from sqlalchemy import select, delete
-
-from app.db.session import SessionLocal
 from app.config import settings
+from app.db.session import SessionLocal
 from app.models.knowledge_chunk import KnowledgeChunk
+from app.services.chatbot import vector_service
 from app.services.chatbot.document_loader import DocumentLoader
 from app.services.chatbot.text_chunker import TextChunker
-from app.services.chatbot.bm25_service import BM25Index
-from app.services.chatbot import vector_service
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
 
@@ -59,7 +57,7 @@ def _hash_file(path: str) -> str:
     return h.hexdigest()
 
 
-def _existing_hash(db: Session) -> Optional[str]:
+def _existing_hash(db: Session) -> str | None:
     """Return the document_hash of the first chunk of this document, if any."""
     row = db.execute(
         select(KnowledgeChunk.document_hash)
@@ -69,7 +67,7 @@ def _existing_hash(db: Session) -> Optional[str]:
     return row
 
 
-def _load_chunks_from_db(db: Session) -> List[Dict[str, Any]]:
+def _load_chunks_from_db(db: Session) -> list[dict[str, Any]]:
     """Load all chunks for the current document from PostgreSQL."""
     rows = db.execute(
         select(KnowledgeChunk)
@@ -90,7 +88,7 @@ def _load_chunks_from_db(db: Session) -> List[Dict[str, Any]]:
     ]
 
 
-def index_knowledge_base(force: bool = False) -> Dict[str, Any]:
+def index_knowledge_base(force: bool = False) -> dict[str, Any]:
     """
     Main indexing entrypoint.
     Returns a summary dict describing what happened.
@@ -188,9 +186,9 @@ def index_knowledge_base(force: bool = False) -> Dict[str, Any]:
             "elapsed_ms":    elapsed,
         }
 
-    except Exception as e:
+    except Exception as error:
         db.rollback()
-        logger.error(f"Knowledge base indexing failed: {e}", exc_info=True)
+        logger.error("Knowledge base indexing failed (%s)", type(error).__name__)
         raise
     finally:
         db.close()

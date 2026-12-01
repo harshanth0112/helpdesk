@@ -29,6 +29,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.core.dependencies import get_current_user
+from app.core.security import get_password_hash
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.auth import (
@@ -43,10 +44,8 @@ from app.schemas.auth import (
     TokenResponse,
     UserMeResponse,
 )
-from app.services import auth_service
+from app.services import audit_service, auth_service
 from app.services.auth_service import AccountStatusError
-from app.services import audit_service
-from app.core.security import get_password_hash
 from app.services.email_service import dispatch_email
 
 # ---------------------------------------------------------------------------
@@ -232,7 +231,9 @@ def logout(
 # ---------------------------------------------------------------------------
 
 @router.post("/forgot-password", status_code=status.HTTP_200_OK)
+@limiter.limit("3/minute")
 def forgot_password(
+    request: Request,
     payload: ForgotPasswordRequest,
     background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),

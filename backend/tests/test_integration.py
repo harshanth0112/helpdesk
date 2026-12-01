@@ -12,19 +12,18 @@ Verifies the exact contracts, workflows, and security requirements used by the R
 8. CORS headers verification.
 """
 
-import pytest
 from datetime import timedelta
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event
-from sqlalchemy.orm import sessionmaker, Session
 
-from app.main import app
+import pytest
+from app.core.security import generate_jwt_access_token, get_password_hash
 from app.db.base import Base
 from app.db.session import get_db
-from app.models.user import User
+from app.main import app
 from app.models.category import Category
-from app.models.ticket import Ticket
-from app.core.security import generate_jwt_access_token, get_password_hash
+from app.models.user import User
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import Session, sessionmaker
 
 SQLITE_URL = "sqlite:///:memory:"
 
@@ -223,7 +222,7 @@ def test_ticket_lifecycle_workflow_integration(client, db_session):
     ticket_id = r_create.json()["id"]
 
     # 2. Filter & Search verification
-    r_list = client.get(f"/api/v1/tickets?search=Monitor&priority=high", headers={"Authorization": f"Bearer {emp_token}"})
+    r_list = client.get("/api/v1/tickets?search=Monitor&priority=high", headers={"Authorization": f"Bearer {emp_token}"})
     assert r_list.status_code == 200
     assert len(r_list.json()["items"]) >= 1
 

@@ -20,18 +20,18 @@ Covers all 15 required scenarios:
 15. Approval and role changes create audit records.
 """
 
-import pytest
 from datetime import timedelta
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event
-from sqlalchemy.orm import sessionmaker, Session
 
-from app.main import app
+import pytest
+from app.core.security import generate_jwt_access_token, get_password_hash
 from app.db.base import Base
 from app.db.session import get_db
-from app.models.user import User
+from app.main import app
 from app.models.audit_log import AuditLog
-from app.core.security import generate_jwt_access_token, get_password_hash
+from app.models.user import User
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import Session, sessionmaker
 
 SQLITE_URL = "sqlite:///:memory:"
 
@@ -401,7 +401,6 @@ def test_15_approval_and_role_changes_create_audit_records(client, db_session):
 
 def test_16_migration_backfill_behavior(db_session):
     """Verify that existing user records without explicit approval status become approved."""
-    from sqlalchemy import text
     # Simulate an existing user row having approval_status = 'approved' (as backfilled by migration)
     user = User(
         email="legacy_user@test.com",

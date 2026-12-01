@@ -40,10 +40,10 @@ Security:
 
 from __future__ import annotations
 
-import sys
-import os
-import time
 import logging
+import os
+import sys
+import time
 
 # ---------------------------------------------------------------------------
 # Path setup — make 'app' importable when running from backend/
@@ -54,10 +54,11 @@ sys.path.insert(0, _BACKEND_ROOT)
 
 # Load .env before importing settings
 from dotenv import load_dotenv
+
 _env_path = os.path.join(_BACKEND_ROOT, ".env")
 load_dotenv(_env_path)
 
-from app.config import settings  # noqa: E402  (must be after dotenv)
+from app.config import settings
 
 # ---------------------------------------------------------------------------
 # Logging

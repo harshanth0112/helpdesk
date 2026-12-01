@@ -18,20 +18,19 @@ Pipeline per user message:
 """
 import json
 import logging
-from typing import Dict, Any, Optional, List
+from typing import Any
 
-from sqlalchemy.orm import Session
-
-from app.models.user import User
 from app.config import settings
-from app.services.chatbot.gemini_client import GeminiProvider
+from app.core.exceptions import ResourceNotFoundError
+from app.models.user import User
+from app.services.chatbot.conversation_service import ConversationService
+from app.services.chatbot.gemini_key_manager import gemini_key_manager
 from app.services.chatbot.knowledge_service import KnowledgeService
+from app.services.chatbot.output_validator import OutputValidator
 from app.services.chatbot.prompt_manager import PromptManager
 from app.services.chatbot.providers.provider_manager import ProviderManager
 from app.services.chatbot.tool_registry import ToolRegistry
-from app.services.chatbot.output_validator import OutputValidator
-from app.services.chatbot.conversation_service import ConversationService
-from app.services.chatbot.gemini_key_manager import gemini_key_manager
+from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +40,7 @@ class ChatbotService:
         self,
         db: Session,
         current_user: User,
-        provider_manager: Optional[ProviderManager] = None,
+        provider_manager: ProviderManager | None = None,
     ):
         self.db = db
         self.current_user = current_user
@@ -50,13 +49,13 @@ class ChatbotService:
         self.knowledge_service = KnowledgeService.get_instance()
         self.tool_registry = ToolRegistry(db, current_user)
 
-    def process_user_message(self, conversation_id: int, user_message: str) -> Dict[str, Any]:
+    def process_user_message(self, conversation_id: int, user_message: str) -> dict[str, Any]:
         gemini_key_manager.check_user_request(self.current_user.id)
 
         # ── 1. Validate conversation ownership + expiry ──────────────────────
         conv = self.conv_service.get_conversation(conversation_id)
         if not conv:
-            raise ValueError("Conversation not found or has expired.")
+            raise ResourceNotFoundError("Conversation not found or has expired.")
 
         # ── 2. Touch last_activity_at → resets 7-day retention ──────────────
         self.conv_service.touch_activity(conv)
@@ -116,12 +115,17 @@ class ChatbotService:
                 if t_name == "prepare_ticket_draft" and tool_result.get("status") == "draft_prepared":
                     draft_info = tool_result.get("ticket_draft")
 
+                followup_args = {
+                    "system_instruction": full_system,
+                    "messages": history_payload,
+                    "tool_name": t_name,
+                    "tool_result": tool_result,
+                    "tool_args": t_args,
+                }
+                if response.get("_model_content") is not None:
+                    followup_args["model_content"] = response["_model_content"]
                 followup = self.provider_manager.generate_with_tool_result(
-                    system_instruction=full_system,
-                    messages=history_payload,
-                    tool_name=t_name,
-                    tool_result=tool_result,
-                    tool_args=t_args,
+                    **followup_args
                 )
                 if followup:
                     assistant_text = followup

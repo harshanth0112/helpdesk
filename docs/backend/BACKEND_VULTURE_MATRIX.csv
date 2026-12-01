@@ -1,0 +1,211 @@
+file,line,symbol,kind,confidence,classification,reason
+alembic/versions/58ef887e8c67_initial_schema_all_models.py,15,revision,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/58ef887e8c67_initial_schema_all_models.py,16,down_revision,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/58ef887e8c67_initial_schema_all_models.py,17,branch_labels,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/58ef887e8c67_initial_schema_all_models.py,18,depends_on,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/58ef887e8c67_initial_schema_all_models.py,21,upgrade,unused function,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/58ef887e8c67_initial_schema_all_models.py,194,downgrade,unused function,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/5b3ca0417704_sync_schema_with_models.py,25,revision,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/5b3ca0417704_sync_schema_with_models.py,26,down_revision,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/5b3ca0417704_sync_schema_with_models.py,27,branch_labels,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/5b3ca0417704_sync_schema_with_models.py,28,depends_on,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/5b3ca0417704_sync_schema_with_models.py,31,upgrade,unused function,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/5b3ca0417704_sync_schema_with_models.py,88,downgrade,unused function,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/a1b2c3d4e5f6_add_login_tracking_to_users.py,21,revision,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/a1b2c3d4e5f6_add_login_tracking_to_users.py,22,down_revision,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/a1b2c3d4e5f6_add_login_tracking_to_users.py,23,branch_labels,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/a1b2c3d4e5f6_add_login_tracking_to_users.py,24,depends_on,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/a1b2c3d4e5f6_add_login_tracking_to_users.py,27,upgrade,unused function,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/a1b2c3d4e5f6_add_login_tracking_to_users.py,47,downgrade,unused function,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/c2d4e6f8a0b1_add_user_approval_workflow.py,22,revision,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/c2d4e6f8a0b1_add_user_approval_workflow.py,23,down_revision,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/c2d4e6f8a0b1_add_user_approval_workflow.py,24,branch_labels,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/c2d4e6f8a0b1_add_user_approval_workflow.py,25,depends_on,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/c2d4e6f8a0b1_add_user_approval_workflow.py,28,upgrade,unused function,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/c2d4e6f8a0b1_add_user_approval_workflow.py,70,downgrade,unused function,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/d4e5f6a7b8c9_add_soft_delete_columns.py,17,revision,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/d4e5f6a7b8c9_add_soft_delete_columns.py,18,down_revision,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/d4e5f6a7b8c9_add_soft_delete_columns.py,19,branch_labels,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/d4e5f6a7b8c9_add_soft_delete_columns.py,20,depends_on,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/d4e5f6a7b8c9_add_soft_delete_columns.py,25,upgrade,unused function,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/d4e5f6a7b8c9_add_soft_delete_columns.py,41,downgrade,unused function,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/e5f6a7b8c9d0_add_chat_conversations_and_messages.py,15,revision,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/e5f6a7b8c9d0_add_chat_conversations_and_messages.py,16,down_revision,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/e5f6a7b8c9d0_add_chat_conversations_and_messages.py,17,branch_labels,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/e5f6a7b8c9d0_add_chat_conversations_and_messages.py,18,depends_on,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/e5f6a7b8c9d0_add_chat_conversations_and_messages.py,21,upgrade,unused function,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/e5f6a7b8c9d0_add_chat_conversations_and_messages.py,54,downgrade,unused function,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/f6a7b8c9d0e1_add_pgvector_and_knowledge_chunks.py,19,revision,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/f6a7b8c9d0e1_add_pgvector_and_knowledge_chunks.py,20,down_revision,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/f6a7b8c9d0e1_add_pgvector_and_knowledge_chunks.py,21,branch_labels,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/f6a7b8c9d0e1_add_pgvector_and_knowledge_chunks.py,22,depends_on,unused variable,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/f6a7b8c9d0e1_add_pgvector_and_knowledge_chunks.py,25,upgrade,unused function,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+alembic/versions/f6a7b8c9d0e1_add_pgvector_and_knowledge_chunks.py,65,downgrade,unused function,60,FRAMEWORK_REQUIRED,Alembic discovers revision metadata and entry points by convention.
+app/config.py,14,HOST,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/config.py,15,PORT,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/config.py,24,DB_SSLMODE,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/config.py,47,GEMINI_API_KEY_1,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/config.py,48,GEMINI_API_KEY_2,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/config.py,49,GEMINI_API_KEY_3,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/config.py,71,CHATBOT_ENABLED,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/config.py,72,CHATBOT_MAX_MESSAGE_LENGTH,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/config.py,84,CHATBOT_CHUNK_SIZE,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/config.py,85,CHATBOT_CHUNK_OVERLAP,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/config.py,86,CHATBOT_KNOWLEDGE_BASE_ENABLED,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/config.py,88,parse_debug,unused function,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/config.py,98,parse_allowed_origins,unused function,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/config.py,104,validate_production_secrets,unused method,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/config.py,147,model_config,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/core/exceptions.py,27,PrivilegeEscalationError,unused class,60,REQUIRES_REVIEW,"Check indirect, external and operational callers before changing."
+app/core/exceptions.py,35,ConflictError,unused class,60,REQUIRES_REVIEW,"Check indirect, external and operational callers before changing."
+app/core/permissions.py,44,verify_role_assignment,unused function,60,REQUIRES_REVIEW,"Check indirect, external and operational callers before changing."
+app/main.py,52,add_security_headers,unused function,60,REQUIRES_REVIEW,"Check indirect, external and operational callers before changing."
+app/main.py,93,root,unused function,60,REQUIRES_REVIEW,"Check indirect, external and operational callers before changing."
+app/models/attachment.py,59,uploader,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/models/chat.py,61,conversation,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/models/password_reset_token.py,31,used_at,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/models/refresh_token.py,31,revoked_at,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/models/user.py,43,approved_by,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/models/user.py,46,approved_at,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/routes/admin.py,67,list_pending_users,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/admin.py,78,list_users,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/admin.py,90,approve_user,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/admin.py,119,approved_by,unused attribute,60,REQUIRES_REVIEW,"Check indirect, external and operational callers before changing."
+app/routes/admin.py,120,approved_at,unused attribute,60,REQUIRES_REVIEW,"Check indirect, external and operational callers before changing."
+app/routes/admin.py,153,reject_user,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/admin.py,180,approved_by,unused attribute,60,REQUIRES_REVIEW,"Check indirect, external and operational callers before changing."
+app/routes/admin.py,181,approved_at,unused attribute,60,REQUIRES_REVIEW,"Check indirect, external and operational callers before changing."
+app/routes/admin.py,214,update_user_role,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/admin.py,254,update_user_status,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/admin.py,309,get_audit_logs,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/admin.py,356,get_technicians_workload,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/admin.py,383,get_analytics,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/admin.py,406,list_categories,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/admin.py,432,update_category,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/admin.py,460,delete_user,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/admin.py,483,delete_category,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/admin.py,506,get_recycle_bin,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/admin.py,530,restore_deleted_record,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/api.py,12,health_check,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/api.py,24,database_health_check,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/api.py,45,api_v1_root,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/auth.py,67,register,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/auth.py,119,login,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/auth.py,217,logout,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/auth.py,234,forgot_password,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/auth.py,278,reset_password,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/auth.py,298,me,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/auth.py,308,change_password,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/chatbot.py,54,get_conversation_details,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/chatbot.py,93,send_message,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/chatbot.py,131,confirm_ticket_creation,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/tickets.py,41,get_dashboard_stats,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/tickets.py,99,list_tickets,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/tickets.py,141,list_active_categories,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/tickets.py,155,get_team_members,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/tickets.py,183,get_ticket,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/tickets.py,204,patch_ticket_general,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/tickets.py,248,delete_ticket,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/tickets.py,271,patch_status,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/tickets.py,298,patch_priority,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/tickets.py,309,patch_assign,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/tickets.py,351,add_comment,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/tickets.py,374,get_comments,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/tickets.py,393,delete_comment,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/tickets.py,421,upload_attachment,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/tickets.py,440,list_attachments,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/tickets.py,456,delete_attachment,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/tickets.py,481,download_attachment,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/tickets.py,500,get_my_notifications,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/routes/tickets.py,522,mark_read,unused function,60,EXTERNAL_CONTRACT,Route handler candidate. Preserve route registration and HTTP contract.
+app/schemas/auth.py,45,password_strength,unused method,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/auth.py,50,name_not_blank,unused method,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/auth.py,76,token_type,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/auth.py,77,expires_in,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/auth.py,104,password_strength,unused method,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/auth.py,114,password_strength,unused method,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/auth.py,119,passwords_differ,unused method,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/auth.py,142,approved_by,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/auth.py,143,approved_at,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/auth.py,147,model_config,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/chatbot.py,13,Config,unused class,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/chatbot.py,14,from_attributes,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/chatbot.py,24,Config,unused class,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/chatbot.py,25,from_attributes,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/chatbot.py,41,ticket_draft,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/ticket.py,27,model_config,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/ticket.py,41,validate_priority,unused method,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/ticket.py,61,validate_status,unused method,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/ticket.py,73,validate_priority,unused method,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/ticket.py,106,model_config,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/ticket.py,118,model_config,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/ticket.py,136,validate_role,unused method,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/ticket.py,148,validate_approval_role,unused method,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/ticket.py,164,validate_action,unused method,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/ticket.py,197,model_config,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/ticket.py,217,model_config,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/ticket.py,227,deletion_status,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/ticket.py,231,deleted_by_email,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/schemas/ticket.py,248,restored_by,unused variable,60,DYNAMIC_REFERENCE,"Inspect the mapped attribute, serialized field, validator or settings consumer before changing."
+app/services/auth_service.py,265,revoked_at,unused attribute,60,REQUIRES_REVIEW,"Check indirect, external and operational callers before changing."
+app/services/auth_service.py,298,revoked_at,unused attribute,60,REQUIRES_REVIEW,"Check indirect, external and operational callers before changing."
+app/services/auth_service.py,371,used_at,unused attribute,60,REQUIRES_REVIEW,"Check indirect, external and operational callers before changing."
+app/services/chatbot/knowledge_service.py,61,rebuild,unused method,60,CONFIRMED_UNUSED,Repository search found no caller. Active route or service owns the supported behavior.
+app/services/email_service.py,175,dispatch_email_sync,unused function,60,CONFIRMED_UNUSED,Repository search found no caller. Active route or service owns the supported behavior.
+app/services/ticket_service.py,364,delete_or_archive_ticket,unused function,60,CONFIRMED_UNUSED,Repository search found no caller. Active route or service owns the supported behavior.
+probe_register.py,1,traceback,unused import,90,REQUIRES_REVIEW,"Check indirect, external and operational callers before changing."
+tests/conftest.py,9,reset_auth_rate_limit_storage,unused function,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_advanced_features.py,37,set_sqlite_pragma,unused function,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_advanced_features.py,38,connection_record,unused variable,100,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_advanced_features.py,48,setup_database,unused function,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_advanced_features.py,221,emp1,unused variable,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_advanced_features.py,222,emp2,unused variable,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_audit_analytics.py,37,set_sqlite_pragma,unused function,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_audit_analytics.py,38,connection_record,unused variable,100,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_audit_analytics.py,48,setup_database,unused function,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_auth.py,61,set_sqlite_pragma,unused function,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_auth.py,62,connection_record,unused variable,100,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_auth.py,72,create_tables,unused function,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_auth.py,354,debug_reset_response,unused method,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_auth.py,361,debug_reset_response,unused variable,100,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_auth.py,404,debug_reset_response,unused variable,100,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_email_service.py,120,__aenter__,unused attribute,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_email_service.py,121,__aexit__,unused attribute,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_email_service.py,159,__aenter__,unused attribute,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_email_service.py,160,__aexit__,unused attribute,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_email_service.py,188,__aenter__,unused attribute,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_email_service.py,189,__aexit__,unused attribute,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_email_service.py,199,__aenter__,unused attribute,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_email_service.py,200,__aexit__,unused attribute,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_email_service.py,213,__aenter__,unused attribute,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_email_service.py,214,__aexit__,unused attribute,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_email_service.py,238,__aenter__,unused attribute,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_email_service.py,239,__aexit__,unused attribute,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_email_service.py,284,__aenter__,unused attribute,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_email_service.py,285,__aexit__,unused attribute,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_gemini_integrations.py,32,GEMINI_API_KEY_1,unused variable,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_gemini_integrations.py,33,GEMINI_API_KEY_2,unused variable,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_gemini_integrations.py,34,GEMINI_API_KEY_3,unused variable,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_integration.py,36,set_sqlite_pragma,unused function,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_integration.py,37,connection_record,unused variable,100,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_integration.py,47,setup_database,unused function,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_integration.py,181,emp1,unused variable,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_integration.py,182,emp2,unused variable,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_multi_provider_failover.py,50,GEMINI_API_KEY_1,unused variable,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_multi_provider_failover.py,51,GEMINI_API_KEY_2,unused variable,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_multi_provider_failover.py,52,GEMINI_API_KEY_3,unused variable,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_multi_provider_failover.py,425,return_value,unused attribute,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_phase13_approval.py,44,set_sqlite_pragma,unused function,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_phase13_approval.py,45,connection_record,unused variable,100,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_phase13_approval.py,56,setup_database,unused function,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_phase15_soft_delete.py,55,ConflictError,unused import,90,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_rbac.py,41,set_sqlite_pragma,unused function,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_rbac.py,42,connection_record,unused variable,100,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_rbac.py,52,setup_database,unused function,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_rbac.py,149,emp_a,unused variable,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_rbac.py,150,emp_b,unused variable,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_rbac.py,312,emp1,unused variable,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_rbac.py,313,emp2,unused variable,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_tickets_crud.py,37,set_sqlite_pragma,unused function,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_tickets_crud.py,38,connection_record,unused variable,100,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."
+tests/test_tickets_crud.py,48,setup_database,unused function,60,REQUIRES_REVIEW,"Check fixture injection, mocks and imports used for registration."

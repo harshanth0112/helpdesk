@@ -8,10 +8,11 @@ Ensures:
 - Supports paginated querying and date range filtering strictly for administrators.
 """
 
-from datetime import datetime, timezone
-from typing import Optional, Dict, Any, List, Tuple
-from sqlalchemy.orm import Session
+from datetime import datetime
+from typing import Any
+
 from sqlalchemy import desc
+from sqlalchemy.orm import Session
 
 from app.models.audit_log import AuditLog
 
@@ -29,7 +30,7 @@ SENSITIVE_FIELD_NAMES = {
 }
 
 
-def sanitize_payload(payload: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+def sanitize_payload(payload: dict[str, Any] | None) -> dict[str, Any] | None:
     """Recursively redact any sensitive credentials from audit entries."""
     if not payload:
         return None
@@ -47,15 +48,15 @@ def sanitize_payload(payload: Optional[Dict[str, Any]]) -> Optional[Dict[str, An
 def record_audit_event(
     db: Session,
     action: str,
-    actor_id: Optional[int],
+    actor_id: int | None,
     entity_type: str = "ticket",
-    entity_id: Optional[int] = None,
-    ticket_id: Optional[int] = None,
-    old_values: Optional[Dict[str, Any]] = None,
-    new_values: Optional[Dict[str, Any]] = None,
-    ip_address: Optional[str] = None,
-    user_agent: Optional[str] = None,
-    correlation_id: Optional[str] = None,
+    entity_id: int | None = None,
+    ticket_id: int | None = None,
+    old_values: dict[str, Any] | None = None,
+    new_values: dict[str, Any] | None = None,
+    ip_address: str | None = None,
+    user_agent: str | None = None,
+    correlation_id: str | None = None,
 ) -> AuditLog:
     """Write an immutable audit log entry to the database."""
     # Ensure ticket_id is set if entity is ticket
@@ -84,11 +85,11 @@ def get_audit_logs_paginated(
     db: Session,
     page: int = 1,
     page_size: int = 20,
-    action: Optional[str] = None,
-    entity_type: Optional[str] = None,
-    start_date: Optional[datetime] = None,
-    end_date: Optional[datetime] = None,
-) -> Tuple[List[AuditLog], int, int]:
+    action: str | None = None,
+    entity_type: str | None = None,
+    start_date: datetime | None = None,
+    end_date: datetime | None = None,
+) -> tuple[list[AuditLog], int, int]:
     """Retrieve filtered, paginated audit logs for administrators."""
     page = max(1, page)
     page_size = min(max(1, page_size), 100)

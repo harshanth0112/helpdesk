@@ -1,32 +1,33 @@
 import logging
-from typing import List
-from fastapi import APIRouter, Depends, HTTPException, status, Request
+
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.db.session import get_db
-from app.models.user import User
-from app.models.category import Category
 from app.core.dependencies import get_current_user
-from app.services.chatbot.conversation_service import ConversationService
-from app.services.chatbot.chatbot_service import ChatbotService
-from app.services.chatbot.gemini_key_manager import GeminiRateLimitError
-from app.services import ticket_service
-from app.schemas.ticket import TicketCreate
+from app.core.exceptions import ResourceNotFoundError
+from app.db.session import get_db
+from app.models.category import Category
+from app.models.user import User
 from app.schemas.chatbot import (
-    ChatConversationResponse,
     ChatConversationDetailResponse,
-    SendMessageRequest,
-    SendMessageResponse,
+    ChatConversationResponse,
     ConfirmTicketRequest,
     ConfirmTicketResponse,
+    SendMessageRequest,
+    SendMessageResponse,
 )
+from app.schemas.ticket import TicketCreate
+from app.services import ticket_service
+from app.services.chatbot.chatbot_service import ChatbotService
+from app.services.chatbot.conversation_service import ConversationService
+from app.services.chatbot.gemini_key_manager import GeminiRateLimitError
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1/chatbot", tags=["Chatbot"])
 
 
-@router.get("/conversations", response_model=List[ChatConversationResponse])
+@router.get("/conversations", response_model=list[ChatConversationResponse])
 def list_conversations(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -87,7 +88,6 @@ def delete_conversation(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Conversation not found or access denied."
         )
-    return None
 
 
 @router.post("/conversations/{conversation_id}/messages", response_model=SendMessageResponse)
@@ -108,24 +108,22 @@ def send_message(
             detail="Message content cannot be empty."
         )
 
-    chatbot_service = ChatbotService(db, current_user)
     try:
-        response_data = chatbot_service.process_user_message(conversation_id, payload.content)
-        return response_data
+        return ChatbotService(db, current_user).process_user_message(conversation_id, payload.content)
     except GeminiRateLimitError as exc:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail=str(exc),
             headers={"Retry-After": str(max(1, int(exc.retry_after)))},
         )
-    except ValueError as ve:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(ve))
-    except Exception as e:
-        logger.error(f"Error processing chatbot message: {e}", exc_info=True)
+    except ResourceNotFoundError:
+        raise
+    except Exception as error:
+        logger.error("Error processing chatbot message (%s)", type(error).__name__)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="An unexpected error occurred while processing your message."
-        )
+        ) from None
 
 
 @router.post("/tickets/confirm", response_model=ConfirmTicketResponse, status_code=status.HTTP_201_CREATED)

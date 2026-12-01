@@ -1,8 +1,27 @@
-from typing import List, Optional
 from datetime import datetime
-from sqlalchemy import String, Boolean, CheckConstraint, Index, Integer, DateTime, ForeignKey, Text
+from typing import TYPE_CHECKING
+
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.db.base import Base, TimestampMixin
+
+if TYPE_CHECKING:
+    from app.models.attachment import Attachment
+    from app.models.audit_log import AuditLog
+    from app.models.comment import Comment
+    from app.models.password_reset_token import PasswordResetToken
+    from app.models.refresh_token import RefreshToken
+    from app.models.ticket import Ticket
 
 
 class User(Base, TimestampMixin):
@@ -14,61 +33,61 @@ class User(Base, TimestampMixin):
     first_name: Mapped[str] = mapped_column(String(100), nullable=False)
     last_name: Mapped[str] = mapped_column(String(100), nullable=False)
     role: Mapped[str] = mapped_column(String(20), nullable=False, default="employee", index=True)
-    phone: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
-    department: Mapped[Optional[str]] = mapped_column(String(100), nullable=True, index=True)
+    phone: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    department: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
     # Approval workflow — added Phase 13
     approval_status: Mapped[str] = mapped_column(
         String(20), nullable=False, default="pending", index=True
     )
-    approved_by: Mapped[Optional[int]] = mapped_column(
+    approved_by: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
-    approved_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
-    rejection_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    rejection_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     # Login security tracking — added Phase 4
     failed_login_attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
-    locked_until: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     # Soft delete metadata — added Phase 15
-    deleted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
-    deleted_by: Mapped[Optional[int]] = mapped_column(
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
+    deleted_by: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
-    deletion_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    deletion_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # Relationships
-    requested_tickets: Mapped[List["Ticket"]] = relationship(
+    requested_tickets: Mapped[list["Ticket"]] = relationship(
         "Ticket",
         back_populates="requester",
         foreign_keys="Ticket.requester_id"
     )
-    assigned_tickets: Mapped[List["Ticket"]] = relationship(
+    assigned_tickets: Mapped[list["Ticket"]] = relationship(
         "Ticket",
         back_populates="assignee",
         foreign_keys="Ticket.assigned_to"
     )
-    comments: Mapped[List["Comment"]] = relationship(
+    comments: Mapped[list["Comment"]] = relationship(
         "Comment",
         back_populates="user",
         foreign_keys="Comment.user_id"
     )
-    attachments: Mapped[List["Attachment"]] = relationship(
+    attachments: Mapped[list["Attachment"]] = relationship(
         "Attachment",
         back_populates="uploader",
         foreign_keys="Attachment.uploaded_by"
     )
-    audit_logs: Mapped[List["AuditLog"]] = relationship(
+    audit_logs: Mapped[list["AuditLog"]] = relationship(
         "AuditLog",
         back_populates="actor",
         foreign_keys="AuditLog.actor_id"
     )
-    refresh_tokens: Mapped[List["RefreshToken"]] = relationship(
+    refresh_tokens: Mapped[list["RefreshToken"]] = relationship(
         "RefreshToken",
         back_populates="user",
         cascade="all, delete-orphan"
     )
-    password_reset_tokens: Mapped[List["PasswordResetToken"]] = relationship(
+    password_reset_tokens: Mapped[list["PasswordResetToken"]] = relationship(
         "PasswordResetToken",
         back_populates="user",
         cascade="all, delete-orphan"

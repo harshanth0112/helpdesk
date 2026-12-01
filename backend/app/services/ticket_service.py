@@ -13,24 +13,24 @@ Handles:
 
 import math
 import uuid
-from datetime import datetime, timezone
-from typing import Optional, Tuple, List, Dict, Any
+from datetime import UTC, datetime
+from typing import Any
 
+from sqlalchemy import asc, desc, or_
 from sqlalchemy.orm import Session
-from sqlalchemy import select, func, or_, desc, asc
 
-from app.models.user import User
-from app.models.ticket import Ticket
-from app.models.audit_log import AuditLog
 from app.core.exceptions import PermissionDeniedError, ResourceNotFoundError
 from app.core.permissions import check_ticket_access
-from app.core.ticket_state import validate_status_transition, VALID_PRIORITIES
+from app.core.ticket_state import validate_status_transition
+from app.models.audit_log import AuditLog
+from app.models.ticket import Ticket
+from app.models.user import User
 from app.schemas.ticket import (
+    TicketAssignUpdate,
     TicketCreate,
+    TicketPriorityUpdate,
     TicketPutUpdate,
     TicketStatusUpdate,
-    TicketPriorityUpdate,
-    TicketAssignUpdate,
 )
 
 ALLOWED_SORT_FIELDS = {
@@ -46,10 +46,10 @@ ALLOWED_SORT_FIELDS = {
 def log_audit(
     db: Session,
     ticket_id: int,
-    actor_id: Optional[int],
+    actor_id: int | None,
     action: str,
-    old_values: Optional[Dict[str, Any]] = None,
-    new_values: Optional[Dict[str, Any]] = None,
+    old_values: dict[str, Any] | None = None,
+    new_values: dict[str, Any] | None = None,
 ) -> None:
     audit = AuditLog(
         ticket_id=ticket_id,
@@ -78,8 +78,8 @@ def create_ticket(db: Session, payload: TicketCreate, user: User) -> Ticket:
 
     tagged_names = []
     if payload.tagged_user_ids:
-        from app.services.notification_service import create_notification
         from app.models.comment import Comment
+        from app.services.notification_service import create_notification
 
         tagged_users = (
             db.query(User)
@@ -144,15 +144,15 @@ def list_tickets_paginated(
     user: User,
     page: int = 1,
     page_size: int = 10,
-    search: Optional[str] = None,
-    status_filter: Optional[str] = None,
-    priority_filter: Optional[str] = None,
-    category_id: Optional[int] = None,
-    assigned_to: Optional[int] = None,
-    requester_id: Optional[int] = None,
+    search: str | None = None,
+    status_filter: str | None = None,
+    priority_filter: str | None = None,
+    category_id: int | None = None,
+    assigned_to: int | None = None,
+    requester_id: int | None = None,
     sort_by: str = "created_at",
     sort_order: str = "desc",
-) -> Tuple[List[Ticket], int, int]:
+) -> tuple[list[Ticket], int, int]:
     """
     Paginated, searched, filtered, and sorted ticket listing with global visibility.
     All active/approved roles (Employee, Technician, Admin) can view all tickets.
@@ -241,15 +241,13 @@ def update_ticket_status(db: Session, ticket_id: int, payload: TicketStatusUpdat
     ticket = get_ticket_by_id(db, ticket_id, user)
 
     # Permission check for status update
-    if user.role == "employee":
-        if ticket.requester_id != user.id:
-            raise PermissionDeniedError("Employees can only close their own tickets.")
-        if payload.status != "closed":
-            raise PermissionDeniedError("Employees can only close their own tickets.")
+    if user.role == "employee" and (
+        ticket.requester_id != user.id or payload.status != "closed"
+    ):
+        raise PermissionDeniedError("Employees can only close their own tickets.")
 
-    if user.role == "technician":
-        if ticket.assigned_to != user.id:
-            raise PermissionDeniedError("Technicians can only update tickets assigned to them.")
+    if user.role == "technician" and ticket.assigned_to != user.id:
+        raise PermissionDeniedError("Technicians can only update tickets assigned to them.")
 
     # State machine transition check
     validate_status_transition(ticket.status, payload.status, user.role)
@@ -260,12 +258,12 @@ def update_ticket_status(db: Session, ticket_id: int, payload: TicketStatusUpdat
     if payload.resolution_notes is not None:
         ticket.resolution_notes = payload.resolution_notes
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     if payload.status in ("resolved", "closed") and not ticket.resolved_at:
         ticket.resolved_at = now
     if payload.status == "closed" and not ticket.closed_at:
         ticket.closed_at = now
-    if payload.status in ("open", "in_progress", "assigned") and ticket.status in ("resolved", "closed"):
+    if payload.status in ("open", "in_progress", "assigned") and old_values["status"] in ("resolved", "closed"):
         # Reopening
         ticket.resolved_at = None
         ticket.closed_at = None
@@ -361,28 +359,7 @@ def assign_ticket(db: Session, ticket_id: int, payload: TicketAssignUpdate, user
     return ticket
 
 
-def delete_or_archive_ticket(db: Session, ticket_id: int, user: User) -> None:
-    """
-    DELETE /api/v1/tickets/{id} - Admin-only deletion or archiving according to retention rules.
-    Retention rules:
-    - Active tickets ('open', 'assigned', 'in_progress', 'pending') cannot be deleted without archiving or closing first.
-    - Only administrators can delete tickets.
-    """
-    if user.role != "admin":
-        raise PermissionDeniedError("Only administrators can delete tickets.")
-
-    ticket = db.get(Ticket, ticket_id)
-    if not ticket:
-        raise ResourceNotFoundError("Ticket not found.")
-
-    if ticket.status not in ("closed", "resolved"):
-        raise PermissionDeniedError("Cannot delete an active ticket. Please close or resolve the ticket first.")
-
-    db.delete(ticket)
-    db.commit()
-
-
-def get_ticket_history(db: Session, ticket_id: int, user: User) -> List[AuditLog]:
+def get_ticket_history(db: Session, ticket_id: int, user: User) -> list[AuditLog]:
     """
     Retrieve audit history for a ticket.
     - Employee / Technician: only for accessible tickets.

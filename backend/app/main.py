@@ -14,17 +14,17 @@ Registered routers:
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 
 from app.config import settings
-from app.routes.api import router as api_router
-from app.routes.auth import limiter, router as auth_router
-from app.routes.tickets import router as tickets_router
 from app.routes.admin import router as admin_router
+from app.routes.api import router as api_router
+from app.routes.auth import limiter
+from app.routes.auth import router as auth_router
 from app.routes.chatbot import router as chatbot_router
+from app.routes.tickets import router as tickets_router
 
 # ---------------------------------------------------------------------------
 # Application
@@ -56,9 +56,7 @@ async def add_security_headers(request: Request, call_next):
     OWASP A02: Security Misconfiguration - Enforce security headers on all responses:
     - X-Content-Type-Options: nosniff
     - X-Frame-Options: DENY (clickjacking protection)
-    - X-XSS-Protection: 0 (defers to modern CSP)
     - Strict-Transport-Security: max-age=31536000; includeSubDomains
-    - Content-Security-Policy: default-src 'self'
     - Referrer-Policy: strict-origin-when-cross-origin
     """
     response = await call_next(request)

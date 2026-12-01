@@ -26,7 +26,6 @@ Usage (inside a sync FastAPI route via BackgroundTasks):
 
 from __future__ import annotations
 
-import asyncio
 import logging
 import re
 from typing import Any
@@ -167,33 +166,9 @@ async def dispatch_email(
         logger.warning("email_service: template='%s' network error (%s)", template, type(exc).__name__)
         return {"success": False, "error": "Email service network error."}
 
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error("email_service: unexpected error for template='%s': %s", template, type(exc).__name__)
         return {"success": False, "error": "Unexpected email service error."}
-
-
-def dispatch_email_sync(
-    to: str,
-    template: str,
-    **kwargs: Any,
-) -> dict[str, Any]:
-    """
-    Synchronous wrapper for dispatch_email.
-    Use this ONLY when you cannot use BackgroundTasks (rare cases).
-    Prefer BackgroundTasks for all FastAPI route usage.
-    """
-    try:
-        loop = asyncio.get_event_loop()
-        if loop.is_running():
-            # We are inside an already-running event loop (e.g. during tests)
-            import concurrent.futures
-            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-                future = pool.submit(asyncio.run, dispatch_email(to, template, **kwargs))
-                return future.result(timeout=settings.EMAIL_TIMEOUT_SECONDS + 2)
-        return loop.run_until_complete(dispatch_email(to, template, **kwargs))
-    except Exception as exc:  # noqa: BLE001
-        logger.error("email_service(sync): error — %s", type(exc).__name__)
-        return {"success": False, "error": "Sync email dispatch error."}
 
 
 # ---------------------------------------------------------------------------

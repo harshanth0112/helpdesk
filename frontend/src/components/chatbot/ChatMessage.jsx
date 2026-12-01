@@ -27,11 +27,10 @@ export const ChatMessage = ({ message, onConfirmTicket }) => {
 
       <div className={`max-w-[85%] space-y-1.5 ${isUser ? 'items-end' : 'items-start'}`}>
         <div
-          className={`p-3 rounded-2xl text-xs leading-relaxed whitespace-pre-wrap ${
-            isUser
-              ? 'bg-neutral-900 text-white rounded-tr-sm shadow-sm'
-              : 'bg-white text-neutral-800 border border-neutral-200 rounded-tl-sm shadow-sm'
-          }`}
+          className={`p-3 rounded-2xl text-xs leading-relaxed whitespace-pre-wrap ${isUser
+            ? 'bg-neutral-900 text-white rounded-tr-sm shadow-sm'
+            : 'bg-white text-neutral-800 border border-neutral-200 rounded-tl-sm shadow-sm'
+            }`}
         >
           {message.content}
         </div>

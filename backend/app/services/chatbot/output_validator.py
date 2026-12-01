@@ -1,6 +1,4 @@
 import re
-import html
-from typing import Optional
 
 
 class OutputValidator:

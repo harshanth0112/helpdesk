@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import api from '../services/api';
 import { useToast } from '../context/ToastContext';
 import { LoadingState } from '../components/TableControls';
-import { ShieldAlert, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 export const AuditLogsPage = () => {
   const [logs, setLogs] = useState([]);
@@ -38,7 +38,7 @@ export const AuditLogsPage = () => {
       } else {
         setLogs(Array.isArray(res.data) ? res.data : []);
       }
-    } catch (err) {
+    } catch {
       error('Failed to load system audit logs.');
     } finally {
       setLoading(false);

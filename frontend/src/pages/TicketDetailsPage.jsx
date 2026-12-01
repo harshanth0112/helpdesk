@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import api from '../services/api';
 import { StatusBadge, PriorityBadge } from '../components/Badges';
-import { PageHeader, TableSkeleton, EmptyState, ErrorState } from '../components/UIComponents';
+import { PageHeader, ErrorState } from '../components/UIComponents';
 import { Modal } from '../components/Modal';
 import {
-  ArrowLeft,
   MessageSquare,
   Clock,
   Send,
@@ -154,7 +153,7 @@ export const TicketDetailsPage = () => {
       document.body.appendChild(link);
       link.click();
       link.remove();
-    } catch (err) {
+    } catch {
       error('Failed to download attachment file.');
     }
   };

@@ -3,7 +3,7 @@ app/core/security.py — Low-level cryptographic helpers.
 
 Responsibilities:
   - Password hashing and verification via Argon2 (through passlib).
-  - JWT access-token generation and verification via python-jose.
+  - JWT access-token generation and verification via PyJWT.
   - Cryptographically secure raw token generation (for refresh / reset tokens).
   - SHA-256 hashing of raw tokens before database storage.
 
@@ -20,13 +20,12 @@ Design decisions:
 
 import hashlib
 import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
-from jose import JWTError, jwt
+import jwt
 from passlib.hash import argon2
 
 from app.config import settings
-
 
 # ---------------------------------------------------------------------------
 # Password hashing — Argon2
@@ -50,7 +49,7 @@ def verify_password(plain: str, hashed: str) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# JWT access tokens — python-jose
+# JWT access tokens
 # ---------------------------------------------------------------------------
 
 def generate_jwt_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
@@ -63,7 +62,7 @@ def generate_jwt_access_token(data: dict, expires_delta: timedelta | None = None
     if expires_delta is None:
         expires_delta = timedelta(minutes=settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES)
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     payload = {
         **data,
         "iat": now,
@@ -74,7 +73,7 @@ def generate_jwt_access_token(data: dict, expires_delta: timedelta | None = None
 
 def decode_jwt_token(token: str) -> dict:
     """
-    Decode and verify *token*.  Raises ``jose.JWTError`` if the token is
+    Decode and verify *token*.  Raises ``jwt.InvalidTokenError`` if the token is
     invalid, expired, or has a bad signature — callers must handle this.
     """
     return jwt.decode(token, settings.JWT_SECRET_KEY, algorithms=[settings.JWT_ALGORITHM])

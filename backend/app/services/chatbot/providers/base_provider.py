@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Protocol
+from typing import Any, Protocol
 
 
 class TextGenerationProvider(Protocol):
@@ -11,20 +11,21 @@ class TextGenerationProvider(Protocol):
     def generate_chat_response(
         self,
         system_instruction: str,
-        messages: List[Dict[str, str]],
-        tools_declaration: Optional[List[Dict[str, Any]]] = None,
+        messages: list[dict[str, str]],
+        tools_declaration: list[dict[str, Any]] | None = None,
         *,
         raise_on_failure: bool = True,
-    ) -> Dict[str, Any]: ...
+    ) -> dict[str, Any]: ...
 
     def generate_with_tool_result(
         self,
         system_instruction: str,
-        messages: List[Dict[str, str]],
+        messages: list[dict[str, str]],
         tool_name: str,
-        tool_result: Dict[str, Any],
-        tool_args: Optional[Dict[str, Any]] = None,
+        tool_result: dict[str, Any],
+        tool_args: dict[str, Any] | None = None,
         *,
+        model_content: Any | None = None,
         raise_on_failure: bool = True,
     ) -> str: ...
 

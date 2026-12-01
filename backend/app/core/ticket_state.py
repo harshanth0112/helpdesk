@@ -18,13 +18,11 @@ State Transition Rules:
   - closed -> in_progress (reopen by Admin only)
 """
 
-from typing import Dict, Set
 from fastapi import HTTPException, status
 
 VALID_STATUSES = {"open", "assigned", "in_progress", "pending", "resolved", "closed"}
-VALID_PRIORITIES = {"low", "medium", "high", "critical"}
 
-ALLOWED_TRANSITIONS: Dict[str, Set[str]] = {
+ALLOWED_TRANSITIONS: dict[str, set[str]] = {
     "open": {"assigned", "closed", "in_progress"},
     "assigned": {"in_progress", "open", "pending", "closed"},
     "in_progress": {"pending", "resolved", "closed"},

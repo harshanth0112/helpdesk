@@ -1,14 +1,13 @@
 from types import SimpleNamespace
 
 import pytest
-from google.genai import errors
-
 from app.services.chatbot import vector_service
-from app.services.chatbot.gemini_client import GeminiProvider
 from app.services.chatbot.gemini_key_manager import (
     GeminiKeyManager,
     GeminiRateLimitError,
 )
+from app.services.chatbot.providers.gemini_provider import GeminiTextProvider
+from google.genai import errors
 
 
 class FakeModels:
@@ -108,7 +107,7 @@ def test_generation_uses_shared_manager_and_fails_over(monkeypatch):
         sleep_fn=lambda _delay: None,
         jitter_fn=lambda _low, _high: 0,
     )
-    provider = GeminiProvider(key_manager=manager)
+    provider = GeminiTextProvider(key_manager=manager, settings_obj=FakeSettings())
     calls = []
 
     def client_for_key(key):
@@ -141,7 +140,7 @@ def test_generation_surfaces_aggregate_budget_limit_to_api_route():
         sleep_fn=lambda _delay: None,
         jitter_fn=lambda _low, _high: 0,
     )
-    provider = GeminiProvider(key_manager=manager)
+    provider = GeminiTextProvider(key_manager=manager, settings_obj=settings)
     provider._client_for_key = lambda _key: FakeClient(FakeModels(generate=lambda **_kwargs: SimpleNamespace(
         candidates=[SimpleNamespace(content=SimpleNamespace(
             parts=[SimpleNamespace(text="ok", function_call=None)]

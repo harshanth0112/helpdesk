@@ -1,10 +1,10 @@
 import logging
-from datetime import datetime, timezone
-from sqlalchemy.orm import Session
-from sqlalchemy import delete, and_, select
+from datetime import UTC, datetime
 
-from app.models.chat import ChatConversation, ChatMessage
 from app.db.session import SessionLocal
+from app.models.chat import ChatConversation
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
 
@@ -18,7 +18,7 @@ class CleanupService:
 
     @classmethod
     def cleanup_expired_conversations(cls, db: Session) -> int:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         try:
             # Query IDs of expired conversations
             expired_convs = db.execute(
@@ -50,7 +50,7 @@ class CleanupService:
         db: Session = SessionLocal()
         try:
             purged = cls.cleanup_expired_conversations(db)
-            print(f"[Chatbot Cleanup Job] Purged {purged} expired conversations at {datetime.now(timezone.utc)}")
+            print(f"[Chatbot Cleanup Job] Purged {purged} expired conversations at {datetime.now(UTC)}")
         finally:
             db.close()
 

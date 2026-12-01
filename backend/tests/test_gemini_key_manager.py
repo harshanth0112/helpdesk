@@ -1,15 +1,14 @@
-from concurrent.futures import ThreadPoolExecutor
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
 import pytest
-
 from app.services.chatbot.gemini_key_manager import (
     GeminiConfigurationError,
     GeminiKeyManager,
     GeminiProjectQuotaError,
-    GeminiRequestError,
     GeminiRateLimitError,
+    GeminiRequestError,
     GeminiUnavailableError,
 )
 

@@ -150,3 +150,23 @@ def test_tool_followup_uses_the_provider_that_handled_initial_generation():
     assert initial["tool_calls"][0]["name"] == "get_my_tickets"
     assert followup == "groq follow-up"
     assert [kind for kind, _ in groq.calls] == ["generate", "followup"]
+
+
+def test_signed_model_content_is_preserved_for_tool_followup():
+    signed_content = object()
+    gemini = FakeProvider("gemini", response={
+        "text": "",
+        "tool_calls": [{"name": "get_my_tickets", "args": {}}],
+        "_model_content": signed_content,
+    })
+    groq = FakeProvider("groq")
+    subject = make_manager(gemini, groq)
+
+    initial = subject.generate_chat_response("system", [], [{"name": "get_my_tickets"}])
+    subject.generate_with_tool_result(
+        "system", [], "get_my_tickets", {"tickets": []},
+        model_content=initial["_model_content"],
+    )
+
+    assert initial["_model_content"] is signed_content
+    assert gemini.calls[-1][1]["model_content"] is signed_content
