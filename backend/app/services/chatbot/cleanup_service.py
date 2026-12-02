@@ -1,3 +1,6 @@
+# Maintenance entry point for purging expired conversations. The job wrapper supplies a database
+# session and the service reports how many conversations it removed.
+
 import logging
 from datetime import UTC, datetime
 
@@ -9,6 +12,7 @@ from sqlalchemy.orm import Session
 logger = logging.getLogger(__name__)
 
 
+# Scheduled maintenance service that purges expired ChatConversation rows.
 class CleanupService:
     """
     Handles automatic deletion of inactive chat conversations after 7 days (or configured retention days).
@@ -16,6 +20,7 @@ class CleanupService:
     (such as tickets, ticket comments, users, or attachments).
     """
 
+    # Delete all conversations whose expires_at <= now in a single transaction.
     @classmethod
     def cleanup_expired_conversations(cls, db: Session) -> int:
         now = datetime.now(UTC)
@@ -42,6 +47,7 @@ class CleanupService:
             logger.error(f"Chatbot Cleanup failed: {e}", exc_info=True)
             raise
 
+    # CLI/cron entrypoint opening a SessionLocal, running cleanup, and closing the session.
     @classmethod
     def run_cleanup_job(cls):
         """

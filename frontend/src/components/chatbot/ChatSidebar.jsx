@@ -1,6 +1,7 @@
 import React from 'react';
 import { Plus, Trash2, MessageSquare, Clock } from 'lucide-react';
 
+// Collapsible conversation history drawer listing active chats with 7-day expiry notice.
 export const ChatSidebar = ({
   conversations,
   activeId,

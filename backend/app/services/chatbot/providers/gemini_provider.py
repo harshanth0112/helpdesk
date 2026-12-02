@@ -1,3 +1,6 @@
+# Translates chatbot input into Gemini generation requests through gemini_key_manager.py and normalizes
+# replies for ProviderManager, preserving model content for a tool follow-up.
+
 from __future__ import annotations
 
 import logging
@@ -20,6 +23,7 @@ from google.genai import types
 logger = logging.getLogger(__name__)
 
 
+# Gemini SDK adapter implementing TextGenerationProvider with multi-key failover.
 class GeminiTextProvider(TextGenerationProvider):
     """
     Gemini text-generation provider using google-genai SDK and multi-key GeminiKeyManager.
@@ -28,6 +32,7 @@ class GeminiTextProvider(TextGenerationProvider):
 
     name = "gemini"
 
+    # Configure GeminiKeyManager (override, injected, or global) and model/timeout settings.
     def __init__(
         self,
         api_key: str | None = None,
@@ -50,9 +55,11 @@ class GeminiTextProvider(TextGenerationProvider):
         self.timeout = getattr(settings_obj, "GEMINI_TIMEOUT_SECONDS", 20)
         self.max_tokens = getattr(settings_obj, "CHATBOT_MAX_OUTPUT_TOKENS", 1024)
 
+    # Return True if at least one usable Gemini API key is configured.
     def is_configured(self) -> bool:
         return bool(self.key_manager.configured_key_count)
 
+    # Retrieve or lazily construct a cached google.genai.Client for a ConfiguredGeminiKey.
     def _client_for_key(self, key: ConfiguredGeminiKey) -> Any:
         return self.key_manager.get_client(
             key,
@@ -62,6 +69,7 @@ class GeminiTextProvider(TextGenerationProvider):
             ),
         )
 
+    # Call Gemini generate_content with system prompt, history, and tool declarations.
     def generate_chat_response(
         self,
         system_instruction: str,
@@ -79,6 +87,7 @@ class GeminiTextProvider(TextGenerationProvider):
                 raise GeminiConfigurationError("Gemini is not configured with a usable API key.")
             return {"text": TEMPORARY_UNAVAILABLE_MESSAGE, "tool_calls": []}
 
+        # Convert internal chat history ("user"/"assistant") into Gemini Content objects
         contents: list[types.Content] = []
         for msg in messages:
             role = "user" if msg.get("role") == "user" else "model"
@@ -89,6 +98,7 @@ class GeminiTextProvider(TextGenerationProvider):
                 )
             )
 
+        # Convert ToolRegistry.TOOLS_DECLARATION schemas into Gemini FunctionDeclaration objects
         function_declarations = []
         if tools_declaration:
             for tool in tools_declaration:
@@ -114,6 +124,7 @@ class GeminiTextProvider(TextGenerationProvider):
         )
 
         try:
+            # Delegate execution to GeminiKeyManager for rate-limiting, retries, and key failover
             response = self.key_manager.execute(
                 "chat_generation",
                 lambda key: self._client_for_key(key).models.generate_content(
@@ -123,6 +134,7 @@ class GeminiTextProvider(TextGenerationProvider):
                 ),
             )
 
+            # Extract any plain-text reply and/or requested function calls from the first candidate
             response_text = ""
             tool_calls = []
             model_content = None
@@ -165,6 +177,7 @@ class GeminiTextProvider(TextGenerationProvider):
             logger.warning("[AI] Gemini chat generation returned a sanitized failure.")
             return {"text": TEMPORARY_UNAVAILABLE_MESSAGE, "tool_calls": []}
 
+    # Replay the model's function call and backend tool_result to generate the final text reply.
     def generate_with_tool_result(
         self,
         system_instruction: str,

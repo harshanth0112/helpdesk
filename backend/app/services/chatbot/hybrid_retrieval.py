@@ -1,3 +1,6 @@
+# Combines BM25 keyword ranks and pgvector semantic ranks using reciprocal rank fusion.
+# KnowledgeService returns the fused passages and search mode to the chatbot.
+
 """
 hybrid_retrieval.py — Reciprocal Rank Fusion (RRF) over BM25 + pgvector results.
 
@@ -29,11 +32,13 @@ from sqlalchemy.orm import Session
 logger = logging.getLogger(__name__)
 
 
+# Compute Reciprocal Rank Fusion contribution 1 / (k + rank) for a single search result.
 def _rrf_score(rank: int, k: int) -> float:
     """RRF formula: 1 / (k + rank)"""
     return 1.0 / (k + rank)
 
 
+# Run BM25 lexical search and pgvector semantic search, then fuse rankings via RRF.
 def hybrid_retrieve(
     query: str,
     bm25_index: BM25Index,
@@ -56,7 +61,7 @@ def hybrid_retrieve(
         "latency_ms":      total wall-clock ms,
     }
     """
-    # Pull config with fallbacks
+    # Use configured search limits and the RRF smoothing value when callers omit them.
     _bm25_k    = bm25_top_k          or settings.CHATBOT_BM25_TOP_K
     _vec_k     = vector_top_k        or settings.CHATBOT_VECTOR_TOP_K
     _final_k   = final_top_k         or settings.CHATBOT_FINAL_TOP_K
@@ -65,7 +70,7 @@ def hybrid_retrieve(
 
     t_start = time.monotonic()
 
-    # ── 1. BM25 ──────────────────────────────────────────────────────────────
+    # BM25Index ranks passages that share query terms.
     bm25_ok = False
     bm25_results: list[dict[str, Any]] = []
     try:
@@ -75,7 +80,7 @@ def hybrid_retrieve(
     except Exception as e:
         logger.error(f"BM25 retrieval failed: {e}", exc_info=True)
 
-    # ── 2. Vector ─────────────────────────────────────────────────────────────
+    # vector_service.py embeds the query and searches pgvector by cosine similarity.
     vector_ok = False
     vector_results: list[dict[str, Any]] = []
     try:
@@ -94,7 +99,7 @@ def hybrid_retrieve(
     except Exception as e:
         logger.error(f"Vector retrieval failed: {e}", exc_info=True)
 
-    # ── 3. Determine retrieval mode ───────────────────────────────────────────
+    # Use results from either search when its peer fails.
     if bm25_ok and vector_ok:
         retrieval_mode = "hybrid"
     elif bm25_ok and not vector_ok:
@@ -114,8 +119,8 @@ def hybrid_retrieve(
             "latency_ms": latency_ms,
         }
 
-    # ── 4. RRF Fusion ─────────────────────────────────────────────────────────
-    # Accumulate scores by chunk_index (the universal chunk ID shared by both systems)
+    # Fuse by chunk_index. Reciprocal rank fusion adds 1/(k + rank) from each search,
+    # so raw BM25 and cosine scores never need to share a scale.
     rrf_scores: dict[int, float] = {}
     chunk_meta: dict[int, dict[str, Any]] = {}
 
@@ -163,7 +168,7 @@ def hybrid_retrieve(
                 if chunk_meta[cidx].get("db_id") is None:
                     chunk_meta[cidx]["db_id"] = item.get("db_id")
 
-    # ── 5. Sort by RRF score and trim to final_top_k ──────────────────────────
+    # Keep the best fused passages and their metadata for PromptManager.
     ranked = sorted(rrf_scores.items(), key=lambda x: x[1], reverse=True)
     top_chunks = []
     for final_rank, (cidx, rrf_sc) in enumerate(ranked[:_final_k], 1):

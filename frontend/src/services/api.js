@@ -1,6 +1,10 @@
+// Shared Axios client for browser requests to FastAPI.
+
 import axios from 'axios';
 
+// Resolve the backend /api/v1 base URL from Vite env vars or local default.
 const getBaseUrl = () => {
+  // Accept either a complete API URL or a server root from deployment config.
   if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL;
   if (import.meta.env.VITE_API_BASE_URL) return `${import.meta.env.VITE_API_BASE_URL}/api/v1`;
   return 'http://127.0.0.1:8000/api/v1';
@@ -13,10 +17,10 @@ const api = axios.create({
   },
 });
 
-// Share one refresh request among concurrent API calls that receive 401.
+// Share one refresh request among concurrent API calls that receive 401, so
+// a burst of expired requests does not rotate the same refresh token repeatedly.
 let refreshPromise = null;
 
-// Attach JWT access token if present in memory / session storage
 api.interceptors.request.use(
   (config) => {
     const token = sessionStorage.getItem('access_token');
@@ -28,7 +32,8 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor: automatically attempt refresh token rotation on 401
+// For a 401, call routes/auth.py to rotate the refresh token and replay the
+// request once. Exclude login and refresh to avoid a retry loop.
 api.interceptors.response.use(
   (response) => response,
   async (error) => {

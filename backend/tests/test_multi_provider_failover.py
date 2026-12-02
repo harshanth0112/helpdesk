@@ -1,3 +1,6 @@
+# Drives Gemini and Groq doubles through provider and chatbot paths, including fallback behavior, tool
+# validation and the independent embedding path.
+
 """
 Comprehensive tests for multi-provider failover (Gemini 3-Key failover + Groq fallback).
 Validates all 15 required scenarios:

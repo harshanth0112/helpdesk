@@ -1,3 +1,5 @@
+// Assembles the router, auth and toast providers, global UI, and protected routes.
+
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
@@ -23,10 +25,14 @@ import { AuditLogsPage } from './pages/AuditLogsPage';
 import { RecycleBinPage } from './pages/RecycleBinPage';
 import { ProfilePage } from './pages/ProfilePage';
 
+// Root application component defining public routes and role-protected dashboard routes.
 export default function App() {
   return (
+    // BrowserRouter enables client-side URL navigation without full page reloads
     <BrowserRouter>
+      {/* AuthProvider shares the logged-in user & tokens across all pages */}
       <AuthProvider>
+        {/* ToastProvider lets any page show popup success/error alerts */}
         <ToastProvider>
           <CustomCursor />
           <Routes>

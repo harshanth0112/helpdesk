@@ -1,3 +1,6 @@
+# Validates uploaded bytes and maps them to disk files plus ticket attachment rows. The ticket routes
+# use the same service to resolve authenticated downloads.
+
 """
 app/services/attachment_service.py - Secure File Upload & Download Service.
 
@@ -55,35 +58,44 @@ MIME_TYPE_BY_EXTENSION = {
 }
 
 
+# Strip directory components and traversal sequences from an uploaded filename.
 def sanitize_filename(filename: str) -> str:
     """Strip path traversal components."""
+    # Remove folder paths (../, /, \) so attackers cannot write outside uploads/tickets/
     clean = os.path.basename(filename)
     clean = clean.replace("..", "").replace("/", "").replace("\\", "").strip()
     return clean or "unnamed_attachment"
 
 
+# Inspect magic bytes or ZIP structure to verify file contents match the allowed extension.
 def _validate_file_content(ext: str, content: bytes) -> str:
     """Check a file's bytes against its permitted extension and return canonical MIME."""
+    # Verify actual file magic bytes/structure so renamed executables (e.g. .exe -> .png) are rejected
     mime_type = MIME_TYPE_BY_EXTENSION.get(ext)
     valid = False
 
     if ext == ".png":
+        # PNG files must start with the 8-byte PNG signature and have an IHDR header
         valid = (
             content.startswith(b"\x89PNG\r\n\x1a\n")
             and len(content) >= 24
             and content[12:16] == b"IHDR"
         )
     elif ext in {".jpg", ".jpeg"}:
+        # JPEG files must start with FF D8 FF magic bytes
         valid = content.startswith(b"\xff\xd8\xff")
     elif ext == ".pdf":
+        # PDF files must start with %PDF-
         valid = content.startswith(b"%PDF-")
     elif ext in {".txt", ".log"}:
+        # Text/log files must be valid UTF-8 with no null bytes
         try:
             content.decode("utf-8")
             valid = b"\x00" not in content
         except UnicodeDecodeError:
             valid = False
     elif ext in {".docx", ".xlsx"}:
+        # Office files are ZIP archives that must contain [Content_Types].xml and their main XML
         required_member = "word/document.xml" if ext == ".docx" else "xl/workbook.xml"
         try:
             with zipfile.ZipFile(io.BytesIO(content)) as archive:
@@ -101,6 +113,7 @@ def _validate_file_content(ext: str, content: bytes) -> str:
     return mime_type
 
 
+# Validate upload size/type, write bytes to a UUID filename on disk, and record Attachment + audit rows.
 async def save_attachment(
     db: Session,
     ticket_id: int,
@@ -113,7 +126,6 @@ async def save_attachment(
 
     check_ticket_access(user, ticket)
 
-    # 1. Filename & extension validation
     original_name = sanitize_filename(file.filename or "file")
     ext = Path(original_name).suffix.lower()
 
@@ -151,11 +163,9 @@ async def save_attachment(
     random_filename = f"{uuid.uuid4().hex}{ext}"
     destination_path = UPLOAD_DIR / random_filename
 
-    # Save to disk
     with open(destination_path, "wb") as f:
         f.write(content)
 
-    # 5. Persist Attachment record in DB
     attachment = Attachment(
         ticket_id=ticket.id,
         uploaded_by=user.id,
@@ -178,6 +188,7 @@ async def save_attachment(
     return attachment
 
 
+# Verify ticket access and path-traversal safety before returning an Attachment and disk Path.
 def get_attachment_for_download(
     db: Session,
     attachment_id: int,

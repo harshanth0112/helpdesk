@@ -1,3 +1,6 @@
+# Orchestrates a live turn for routes/chatbot.py. Owned database state, hybrid search, prompt assembly,
+# provider failover, scoped tools and output filtering converge in the reply returned to the browser.
+
 """
 chatbot_service.py — End-to-end chatbot orchestration using Hybrid RAG.
 
@@ -35,7 +38,9 @@ from sqlalchemy.orm import Session
 logger = logging.getLogger(__name__)
 
 
+# Orchestrates each chatbot turn: conversation, Hybrid RAG, LLM providers, tools, and sanitization.
 class ChatbotService:
+    # Bind per-request DB session, authenticated user, ConversationService, ProviderManager, KnowledgeService, and ToolRegistry.
     def __init__(
         self,
         db: Session,
@@ -49,18 +54,18 @@ class ChatbotService:
         self.knowledge_service = KnowledgeService.get_instance()
         self.tool_registry = ToolRegistry(db, current_user)
 
+    # Build one owned conversation turn, then return sanitized text, retrieval sources and any
+    # unsubmitted ticket draft to routes/chatbot.py.
     def process_user_message(self, conversation_id: int, user_message: str) -> dict[str, Any]:
         gemini_key_manager.check_user_request(self.current_user.id)
 
-        # ── 1. Validate conversation ownership + expiry ──────────────────────
+        # ConversationService checks ownership and expiry before refreshing retention.
         conv = self.conv_service.get_conversation(conversation_id)
         if not conv:
             raise ResourceNotFoundError("Conversation not found or has expired.")
 
-        # ── 2. Touch last_activity_at → resets 7-day retention ──────────────
         self.conv_service.touch_activity(conv)
 
-        # ── 3. Auto-title from first message ────────────────────────────────
         if conv.title == "New Conversation" and user_message.strip():
             clean_title = user_message.strip()[:40]
             if len(user_message.strip()) > 40:
@@ -68,13 +73,12 @@ class ChatbotService:
             conv.title = clean_title
             self.db.commit()
 
-        # ── 4. Redact credentials ────────────────────────────────────────────
+        # Filter message text before saving it and using it as a search query.
         safe_msg = OutputValidator.redact_sensitive_info(user_message.strip())
 
-        # ── 5. Persist user message ──────────────────────────────────────────
         self.conv_service.add_message(conversation_id, role="user", content=safe_msg)
 
-        # ── 6. Hybrid RAG retrieval ─────────────────────────────────────────
+        # KnowledgeService combines BM25 and pgvector results for PromptManager.
         retrieval_result = self.knowledge_service.search(query=safe_msg, db=self.db)
         rag_chunks       = retrieval_result.get("chunks", [])
         retrieval_mode   = retrieval_result.get("retrieval_mode", "unknown")
@@ -85,16 +89,16 @@ class ChatbotService:
             f"user_id={self.current_user.id}"
         )
 
-        # ── 7. Build system instruction + RRF context ───────────────────────
+        # PromptManager labels retrieved passages as reference material before generation.
         rag_context = PromptManager.format_rag_context(rag_chunks, retrieval_mode=retrieval_mode)
         full_system = f"{PromptManager.get_system_instruction()}\n\n{rag_context}"
 
-        # ── 8. Build bounded conversation history ───────────────────────────
+        # Limit how much prior conversation the provider receives on each turn.
         history_limit = settings.CHATBOT_MAX_HISTORY_MESSAGES or 10
         raw_msgs = conv.messages[-history_limit:]
         history_payload = [{"role": m.role, "content": m.content} for m in raw_msgs]
 
-        # ── 9. Call AI provider with tool registry (with failover) ───────────
+        # ProviderManager chooses Gemini or Groq and validates returned tool names.
         response = self.provider_manager.generate_chat_response(
             system_instruction=full_system,
             messages=history_payload,
@@ -105,11 +109,13 @@ class ChatbotService:
         tool_calls     = response.get("tool_calls", [])
         draft_info     = None
 
-        # ── 10. Dispatch approved tools ──────────────────────────────────────
+        # Two-step tool-calling loop: execute each approved tool via ToolRegistry, capture any
+        # ticket draft for the UI, then ask ProviderManager to turn the JSON result into a reply.
         if tool_calls:
             for tc in tool_calls:
                 t_name = tc["name"]
                 t_args = tc.get("args", {})
+                # ToolRegistry validates arguments and runs the tool as the current user.
                 tool_result = self.tool_registry.execute_tool(t_name, t_args)
 
                 if t_name == "prepare_ticket_draft" and tool_result.get("status") == "draft_prepared":
@@ -122,6 +128,7 @@ class ChatbotService:
                     "tool_result": tool_result,
                     "tool_args": t_args,
                 }
+                # Preserve Gemini model content so a signed tool call can be continued.
                 if response.get("_model_content") is not None:
                     followup_args["model_content"] = response["_model_content"]
                 followup = self.provider_manager.generate_with_tool_result(
@@ -135,10 +142,9 @@ class ChatbotService:
         if not assistant_text:
             assistant_text = "I have processed your request. How else may I help with your IT issue?"
 
-        # ── 11. Sanitize output ──────────────────────────────────────────────
+        # Filter the reply before ConversationService stores it and the API returns it.
         safe_reply = OutputValidator.sanitize_output(assistant_text)
 
-        # ── 12. Persist assistant message ────────────────────────────────────
         tc_json = json.dumps(tool_calls) if tool_calls else None
         saved_msg = self.conv_service.add_message(
             conversation_id=conversation_id,
@@ -147,7 +153,7 @@ class ChatbotService:
             tool_calls=tc_json,
         )
 
-        # Build source citations for the UI
+        # Cite the initial search passages. Tool searches can return different matches.
         sources = []
         for c in rag_chunks:
             pages = c.get("pages", [])

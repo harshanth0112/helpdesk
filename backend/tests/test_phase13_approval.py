@@ -1,3 +1,6 @@
+# Tests account approval boundaries and audit records through admin and authentication flows with
+# isolated test data.
+
 """
 backend/tests/test_phase13_approval.py - Comprehensive Tests for Phase 13:
 Admin Approval-Based Registration and Role Assignment.

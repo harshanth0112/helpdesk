@@ -1,3 +1,5 @@
+# Admin routes archive and restore records here. Deletion metadata keeps their history available.
+
 """
 app/services/soft_delete_service.py — Centralized Soft Delete & Admin Recycle Bin Service.
 
@@ -28,8 +30,10 @@ from app.models.ticket import Ticket
 from app.models.user import User
 from app.services import audit_service
 
+# Super-admin email that can never be deleted or suspended
 PROTECTED_ADMIN_EMAIL = "h641191@gmail.com"
 
+# Map Recycle Bin tab names to their SQLAlchemy model classes
 ENTITY_MODEL_MAP = {
     "users": User,
     "tickets": Ticket,
@@ -55,11 +59,13 @@ ENTITY_SINGULAR = {
 }
 
 
+# Lowercase and trim email strings for safe protected-account comparison.
 def normalize_email(email: str | None) -> str:
     """Normalize an email address for case-insensitive, whitespace-trimmed comparison."""
     return (email or "").strip().lower()
 
 
+# Return True if the User or email matches the permanently protected super-admin account.
 def is_protected_account(user_or_email: User | str) -> bool:
     """Return True if the user or email is the permanently protected administrator account."""
     if isinstance(user_or_email, str):
@@ -67,6 +73,7 @@ def is_protected_account(user_or_email: User | str) -> bool:
     return normalize_email(getattr(user_or_email, "email", None)) == PROTECTED_ADMIN_EMAIL
 
 
+# Count active, approved, non-deleted admin accounts before allowing admin deletion.
 def count_active_admins(db: Session) -> int:
     """Count active, approved, non-deleted administrator accounts."""
     return (
@@ -81,17 +88,20 @@ def count_active_admins(db: Session) -> int:
     )
 
 
+# Trim optional deletion reasons and cap at 500 characters.
 def _clean_reason(reason: str | None) -> str | None:
     if reason and reason.strip():
         return reason.strip()[:500]
     return None
 
 
+# Guard helper ensuring only an administrator can perform soft-delete or restore actions.
 def _require_admin(actor: User) -> None:
     if not actor or actor.role != "admin":
         raise PermissionDeniedError("Only administrators can perform this action.")
 
 
+# Revoke all active refresh tokens when a user is soft-deleted so existing sessions end.
 def _revoke_user_refresh_tokens(db: Session, user_id: int) -> None:
     db.query(RefreshToken).filter(
         RefreshToken.user_id == user_id,
@@ -102,6 +112,7 @@ def _revoke_user_refresh_tokens(db: Session, user_id: int) -> None:
     )
 
 
+# Soft-delete a user account with protected-admin, self-delete, and last-admin checks.
 def soft_delete_user(
     db: Session,
     user_id: int,
@@ -178,6 +189,7 @@ def soft_delete_user(
         raise
 
 
+# Soft-delete a ticket without cascading deletion to its comments or attachments.
 def soft_delete_ticket(
     db: Session,
     ticket_id: int,
@@ -235,6 +247,7 @@ def soft_delete_ticket(
         raise
 
 
+# Soft-delete a ticket comment and record COMMENT_SOFT_DELETED in audit_logs.
 def soft_delete_comment(
     db: Session,
     ticket_id: int,
@@ -292,6 +305,7 @@ def soft_delete_comment(
         raise
 
 
+# Soft-delete an attachment metadata row while preserving the physical file on disk.
 def soft_delete_attachment(
     db: Session,
     attachment_id: int,
@@ -350,6 +364,7 @@ def soft_delete_attachment(
         raise
 
 
+# Soft-delete a category after verifying no active tickets still reference it.
 def soft_delete_category(
     db: Session,
     category_id: int,
@@ -417,6 +432,7 @@ def soft_delete_category(
         raise
 
 
+# Validate the Recycle Bin entity tab name against ENTITY_MODEL_MAP.
 def _validate_entity(entity: str) -> str:
     key = (entity or "").strip().lower()
     if key not in ENTITY_MODEL_MAP:
@@ -427,6 +443,7 @@ def _validate_entity(entity: str) -> str:
     return key
 
 
+# Format any soft-deleted ORM row into a unified RecycleBinItemResponse dictionary.
 def _serialize_deleted_record(
     entity: str,
     record: Any,
@@ -482,6 +499,7 @@ def _serialize_deleted_record(
     }
 
 
+# Query soft-deleted records for a given entity tab with search, status filter, and pagination.
 def list_recycle_bin(
     db: Session,
     entity: str,
@@ -499,6 +517,7 @@ def list_recycle_bin(
     page = max(1, page)
     page_size = min(max(1, page_size), 100)
 
+    # Only query archived rows from the model selected by the entity allowlist.
     query = db.query(model).filter(model.deleted_at.isnot(None))
 
     if search and search.strip():
@@ -561,6 +580,7 @@ def list_recycle_bin(
     total_pages = math.ceil(total / page_size) if total > 0 else 1
     rows = query.offset((page - 1) * page_size).limit(page_size).all()
 
+    # Batch-load deletion actors so serializing this page avoids a separate user query for every record.
     actor_ids = {r.deleted_by for r in rows if r.deleted_by is not None}
     actor_map: dict[int, User] = {}
     if actor_ids:
@@ -578,6 +598,7 @@ def list_recycle_bin(
     }
 
 
+# Restore a soft-deleted record by clearing deletion metadata and logging *_RESTORED.
 def restore_entity(
     db: Session,
     entity: str,
@@ -615,6 +636,7 @@ def restore_entity(
     }
 
     try:
+        # Restore by clearing deletion metadata while preserving account or ticket state.
         record.deleted_at = None
         record.deleted_by = None
         record.deletion_reason = None

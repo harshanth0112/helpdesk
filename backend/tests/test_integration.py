@@ -1,3 +1,6 @@
+# Uses a test client and database fixtures to follow registration, session and ticket flows across
+# routes, services and persisted state.
+
 """
 backend/tests/test_integration.py - Full-Stack End-to-End API Integration Test Suite.
 

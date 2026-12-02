@@ -1,3 +1,6 @@
+// Admin archive screen fetches soft-deleted records by entity type, applies filters and submits
+// restores to routes/admin.py.
+
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   Trash2,
@@ -27,6 +30,7 @@ const TABS = [
   { id: 'categories', label: 'Categories', icon: FolderTree },
 ];
 
+// Admin recovery page listing soft-deleted entities by tab and restoring selected records.
 export const RecycleBinPage = () => {
   const { addToast } = useToast();
   const [activeTab, setActiveTab] = useState('users');
@@ -45,6 +49,7 @@ export const RecycleBinPage = () => {
   const [restoreModalItem, setRestoreModalItem] = useState(null);
   const [restoring, setRestoring] = useState(false);
 
+  // Fetch the current entity tab and filtered page from the admin recycle-bin endpoint.
   const fetchRecycleBin = useCallback(async () => {
     setLoading(true);
     try {
@@ -73,6 +78,7 @@ export const RecycleBinPage = () => {
     fetchRecycleBin();
   }, [fetchRecycleBin]);
 
+  // Switch Recycle Bin entity tab and reset search, filter, and pagination state.
   const handleTabChange = (tabId) => {
     setActiveTab(tabId);
     setPage(1);
@@ -80,6 +86,7 @@ export const RecycleBinPage = () => {
     setStatusFilter('');
   };
 
+  // Send the selected entity type and row ID to the backend restore endpoint.
   const handleRestore = async () => {
     if (!restoreModalItem) return;
     setRestoring(true);
@@ -102,7 +109,7 @@ export const RecycleBinPage = () => {
       <PageHeader
         category="System Recovery"
         title="Recycle Bin"
-        description="Admin recovery management for soft-deleted users, tickets, comments, attachments, and categories."
+        description="Find deleted records and restore them to the workspace."
         actions={
           <button
             type="button"
@@ -140,11 +147,12 @@ export const RecycleBinPage = () => {
       </div>
 
       {/* Controls: Search, Sort, Count */}
-      <div className="border border-neutral-200 bg-white p-4 grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
+      <div className="workspace-panel p-4 grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
         <div className="relative">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none" />
           <input
-            type="text"
+            type="search"
+            aria-label="Search deleted records"
             placeholder={`Search deleted ${activeTab}...`}
             value={search}
             onChange={(e) => {
@@ -158,6 +166,7 @@ export const RecycleBinPage = () => {
         <div className="flex items-center gap-2">
           <ArrowUpDown className="w-4 h-4 text-neutral-400 shrink-0" />
           <select
+            aria-label="Sort deleted records"
             value={`${sortBy}-${sortOrder}`}
             onChange={(e) => {
               const [sb, so] = e.target.value.split('-');
@@ -188,8 +197,8 @@ export const RecycleBinPage = () => {
           message="No soft-deleted records found matching your current criteria."
         />
       ) : (
-        <div className="border border-neutral-200 bg-white overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+        <div className="workspace-panel overflow-x-auto">
+          <table className="workspace-table w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-neutral-200 bg-neutral-50 font-mono text-neutral-600 uppercase tracking-wider text-[11px]">
                 <th className="py-3 px-4 font-semibold">ID / Target</th>

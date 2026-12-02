@@ -1,3 +1,6 @@
+-- Manual PostgreSQL bootstrap for an initial local database and application role. This is separate
+-- from the Alembic revisions that Render runs.
+
 -- ============================================================================
 -- SMART IT HELPDESK MANAGEMENT SYSTEM
 -- Script: 00_init_database_and_user.sql

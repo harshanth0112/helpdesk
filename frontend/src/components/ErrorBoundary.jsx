@@ -1,20 +1,25 @@
 import React from 'react';
 import { ShieldAlert, RefreshCw } from 'lucide-react';
 
+// React error boundary catching render exceptions and offering a full reload fallback.
 export class ErrorBoundary extends React.Component {
+  // Initialize error state before any child components mount.
   constructor(props) {
     super(props);
     this.state = { hasError: false, error: null };
   }
 
+  // Flip hasError when a descendant throws during rendering.
   static getDerivedStateFromError(error) {
     return { hasError: true, error };
   }
 
+  // Log the caught render error and component stack for debugging.
   componentDidCatch(error, errorInfo) {
     console.error('Unhandled UI Render Error:', error, errorInfo);
   }
 
+  // Render the fallback recovery card on error, or normal children otherwise.
   render() {
     if (this.state.hasError) {
       return (

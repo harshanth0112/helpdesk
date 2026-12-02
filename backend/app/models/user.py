@@ -1,3 +1,6 @@
+# Maps identity, role and approval state. Auth dependencies inspect this row after verifying a token
+# and admin routes update its account state.
+
 from datetime import datetime
 from typing import TYPE_CHECKING
 
@@ -24,7 +27,9 @@ if TYPE_CHECKING:
     from app.models.ticket import Ticket
 
 
+# ORM model for the 'users' table storing credentials, roles, approval state, and soft-delete fields.
 class User(Base, TimestampMixin):
+    # SQLAlchemy ORM model for the 'users' table (employees, technicians, admins)
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
@@ -109,5 +114,6 @@ class User(Base, TimestampMixin):
         Index("idx_users_approval_status", "approval_status"),
     )
 
+    # Debug string representation showing user id, email, and role.
     def __repr__(self) -> str:
         return f"<User(id={self.id}, email='{self.email}', role='{self.role}')>"

@@ -1,3 +1,6 @@
+# Backend allowlist for model-requested tools. ChatbotService passes names and arguments with the
+# current user context. Valid handlers return search results, owned ticket data or a draft.
+
 import logging
 from typing import Any, ClassVar
 
@@ -13,20 +16,24 @@ logger = logging.getLogger(__name__)
 
 
 # Pydantic schemas for strict tool argument validation
+# Pydantic schema validating arguments for the search_knowledge_base tool.
 class SearchKnowledgeBaseArgs(BaseModel):
     query: str = Field(..., min_length=2, max_length=200, description="The technical issue or question to search in the knowledge base.")
 
 
+# Pydantic schema validating arguments for the get_my_tickets tool.
 class GetMyTicketsArgs(BaseModel):
     status: str | None = Field(None, max_length=20, description="Filter tickets by status: open, in_progress, resolved, closed")
     limit: int | None = Field(5, ge=1, le=10, description="Max number of recent tickets to return")
 
 
+# Pydantic schema validating arguments for the get_my_ticket_details tool.
 class GetMyTicketDetailsArgs(BaseModel):
     ticket_id: int | None = Field(None, description="Numeric ID of the ticket")
     ticket_number: str | None = Field(None, max_length=50, description="Ticket number, e.g. TIK-...")
 
 
+# Pydantic schema validating arguments for the prepare_ticket_draft tool.
 class PrepareTicketDraftArgs(BaseModel):
     title: str = Field(..., min_length=5, max_length=200, description="Brief summary of the issue")
     description: str = Field(..., min_length=10, max_length=2000, description="Detailed explanation of what happened")
@@ -35,6 +42,7 @@ class PrepareTicketDraftArgs(BaseModel):
     troubleshooting_attempted: str | None = Field(None, max_length=1000, description="Summary of troubleshooting steps already tried")
 
 
+# Allowlisted tool dispatcher scoping all database/knowledge operations to current_user.
 class ToolRegistry:
     """
     Strict allowlist of backend tools that Gemini can call.
@@ -42,6 +50,7 @@ class ToolRegistry:
     and all operations are scoped strictly to the authenticated user.
     """
 
+    # JSON schemas describing the 4 tools the AI model is allowed to call
     TOOLS_DECLARATION: ClassVar[list[dict[str, Any]]] = [
         {
             "name": "search_knowledge_base",
@@ -123,11 +132,14 @@ class ToolRegistry:
         }
     ]
 
+    # Store DB session, authenticated user, and KnowledgeService singleton for tool handlers.
     def __init__(self, db: Session, current_user: User):
         self.db = db
         self.current_user = current_user
         self.knowledge_service = KnowledgeService.get_instance()
 
+    # Validate model-proposed names and arguments on the server before running an allowlisted handler
+    # in the current user context. Return structured results the provider can rephrase.
     def execute_tool(self, tool_name: str, args: dict[str, Any]) -> dict[str, Any]:
         """
         Validates arguments with Pydantic and executes the approved function.
@@ -154,6 +166,7 @@ class ToolRegistry:
         else:
             return {"error": f"Tool '{tool_name}' is not authorized or permitted."}
 
+    # Query Hybrid RAG via KnowledgeService and format top chunks for the AI follow-up turn.
     def _search_knowledge_base(self, query: str) -> dict[str, Any]:
         """
         Run hybrid BM25 + pgvector retrieval with RRF fusion.
@@ -186,7 +199,9 @@ class ToolRegistry:
             ]
         }
 
+    # Return recent tickets owned by current_user, optionally filtered by status.
     def _get_my_tickets(self, status: str | None = None, limit: int | None = 5) -> dict[str, Any]:
+        # Scope strictly to requester_id == current_user.id so the AI cannot read other users' tickets.
         query = select(Ticket).where(
             Ticket.requester_id == self.current_user.id,
             Ticket.deleted_at.is_(None)
@@ -213,7 +228,9 @@ class ToolRegistry:
             ]
         }
 
+    # Return full details for one ticket owned by current_user by numeric ID or ticket_number.
     def _get_my_ticket_details(self, ticket_id: int | None = None, ticket_number: str | None = None) -> dict[str, Any]:
+        # Enforce ownership at the query level to prevent IDOR via model-supplied ticket IDs.
         query = select(Ticket).where(
             Ticket.requester_id == self.current_user.id,
             Ticket.deleted_at.is_(None)
@@ -243,8 +260,10 @@ class ToolRegistry:
             "resolution_notes": ticket.resolution_notes
         }
 
+    # Return draft data for TicketDraftCard. Actual creation happens in the authenticated confirmation
+    # endpoint in backend/app/routes/chatbot.py (POST /tickets/confirm -> ticket_service.create_ticket).
     def _prepare_ticket_draft(self, draft: PrepareTicketDraftArgs) -> dict[str, Any]:
-        # Validate category against existing database categories
+        # Match the model's category name to an active Category row so the UI can submit a valid category_id.
         cat = self.db.execute(
             select(Category).where(
                 Category.name.ilike(f"%{draft.category}%"),
@@ -255,7 +274,6 @@ class ToolRegistry:
         category_id = cat.id if cat else None
         category_name = cat.name if cat else draft.category
 
-        # Ensure valid priority
         priority = draft.priority.lower()
         if priority not in ("low", "medium", "high", "critical"):
             priority = "medium"

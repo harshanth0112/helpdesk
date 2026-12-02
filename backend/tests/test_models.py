@@ -1,3 +1,6 @@
+# Exercises SQLAlchemy persistence and relationship behavior using a test session, including ticket
+# relationships and dependent records.
+
 from datetime import UTC, datetime, timedelta
 
 import pytest

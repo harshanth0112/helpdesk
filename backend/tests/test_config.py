@@ -1,3 +1,6 @@
+# Constructs settings for representative production configurations and checks required credentials
+# without changing the deployed environment.
+
 import pytest
 from app.config import DEV_DB_PASSWORD, DEV_JWT_SECRET_KEY, Settings
 

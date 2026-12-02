@@ -1,3 +1,6 @@
+# Chat generation adapters and common provider types. ProviderManager coordinates Gemini and Groq
+# behind the service-facing interface.
+
 """AI text-generation providers with controlled server-side failover."""
 
 from app.services.chatbot.providers.base_provider import (

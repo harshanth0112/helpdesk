@@ -1,9 +1,13 @@
+// Consumes the reset link token and sends it with the replacement password to routes/auth.py,
+// which validates and redeems the token.
+
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { useToast } from '../context/ToastContext';
 import api from '../services/api';
 import { ArrowRight, ArrowLeft } from 'lucide-react';
 
+// Password reset completion page reading ?token= from the URL and posting to /auth/reset-password.
 export const ResetPasswordPage = () => {
   const [searchParams] = useSearchParams();
   const [token, setToken] = useState('');
@@ -18,6 +22,7 @@ export const ResetPasswordPage = () => {
     if (urlToken) setToken(urlToken);
   }, [searchParams]);
 
+  // Verify matching passwords locally and redeem the reset token via POST /auth/reset-password.
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
@@ -40,8 +45,8 @@ export const ResetPasswordPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white text-black flex items-center justify-center p-6">
-      <div className="max-w-md w-full border border-neutral-300 p-8 shadow-xs">
+    <main className="auth-stage">
+      <div className="auth-panel">
         <Link to="/login" className="inline-flex items-center gap-1.5 text-xs font-mono uppercase text-neutral-500 hover:text-black mb-6">
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Sign In</span>
@@ -49,7 +54,7 @@ export const ResetPasswordPage = () => {
 
         <div className="mb-6">
           <span className="text-xs font-mono uppercase tracking-widest text-neutral-500">Security Credentials</span>
-          <h1 className="text-xl font-bold tracking-tight uppercase mt-1">Set New Password</h1>
+          <h1 className="auth-title">Set New Password</h1>
           <p className="text-xs text-neutral-600 mt-1">
             Enter the reset token received in your email and confirm your new password below.
           </p>
@@ -57,10 +62,12 @@ export const ResetPasswordPage = () => {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-mono uppercase tracking-wider text-neutral-700 mb-1">
+            <label htmlFor="reset-password-token" className="block text-xs font-mono uppercase tracking-wider text-neutral-700 mb-1">
               Reset Token
             </label>
             <input
+              id="reset-password-token"
+              name="token"
               type="text"
               required
               value={token}
@@ -71,10 +78,13 @@ export const ResetPasswordPage = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-mono uppercase tracking-wider text-neutral-700 mb-1">
+            <label htmlFor="reset-password-new-password" className="block text-xs font-mono uppercase tracking-wider text-neutral-700 mb-1">
               New Password (Min 8 chars, 1 letter, 1 number)
             </label>
             <input
+              id="reset-password-new-password"
+              name="new-password"
+              autoComplete="new-password"
               type="password"
               required
               value={newPassword}
@@ -85,10 +95,13 @@ export const ResetPasswordPage = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-mono uppercase tracking-wider text-neutral-700 mb-1">
+            <label htmlFor="reset-password-confirm-password" className="block text-xs font-mono uppercase tracking-wider text-neutral-700 mb-1">
               Confirm New Password
             </label>
             <input
+              id="reset-password-confirm-password"
+              name="confirm-password"
+              autoComplete="new-password"
               type="password"
               required
               value={confirmPassword}
@@ -108,6 +121,6 @@ export const ResetPasswordPage = () => {
           </button>
         </form>
       </div>
-    </div>
+    </main>
   );
 };

@@ -1,9 +1,12 @@
+// Admin route consumes paginated audit logs from routes/admin.py.
+
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
 import { useToast } from '../context/ToastContext';
 import { LoadingState } from '../components/TableControls';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
+// Admin security ledger page displaying paginated, filterable immutable audit_logs.
 export const AuditLogsPage = () => {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -18,6 +21,7 @@ export const AuditLogsPage = () => {
 
   const { error } = useToast();
 
+  // Translate date, action and page state into query parameters.
   const fetchAuditLogs = async () => {
     try {
       setLoading(true);
@@ -49,12 +53,14 @@ export const AuditLogsPage = () => {
     fetchAuditLogs();
   }, [page, actionFilter, entityFilter]);
 
+  // Apply current filter inputs from page 1 and reload audit logs.
   const handleApplyFilters = (e) => {
     e.preventDefault();
     setPage(1);
     fetchAuditLogs();
   };
 
+  // Clear all action, entity, and date filters and reset pagination to page 1.
   const handleResetFilters = () => {
     setActionFilter('');
     setEntityFilter('');
@@ -67,18 +73,20 @@ export const AuditLogsPage = () => {
     <div className="space-y-6 animate-fade-in font-sans">
       <div className="border-b border-neutral-200 pb-5">
         <span className="text-xs font-mono uppercase tracking-widest text-neutral-500">Security & Governance</span>
-        <h1 className="text-2xl md:text-3xl font-bold tracking-tight uppercase mt-1">Audit Logs & Access History</h1>
+        <h1 className="workspace-title">Audit Logs & Access History</h1>
         <p className="text-xs text-neutral-600 mt-1">
-          Immutable production ledger tracking authentication attempts, user lifecycle, ticket state changes, and role assignments.
+          Review sign-ins, account changes, ticket updates, and role assignments.
         </p>
       </div>
 
       {/* Filter Bar */}
-      <div className="border border-neutral-200 bg-white p-4">
-        <form onSubmit={handleApplyFilters} className="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
+      <div className="workspace-panel p-4">
+        <form onSubmit={handleApplyFilters} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[repeat(4,minmax(0,1fr))_auto] gap-3 text-xs">
           <div>
-            <label className="block font-mono uppercase text-neutral-600 mb-1 text-[10px]">Action</label>
+            <label htmlFor="audit-logs-action" className="block font-mono uppercase text-neutral-600 mb-1 text-[10px]">Action</label>
             <input
+              id="audit-logs-action"
+              name="action"
               type="text"
               placeholder="e.g. login_success, status_change"
               value={actionFilter}
@@ -87,8 +95,10 @@ export const AuditLogsPage = () => {
             />
           </div>
           <div>
-            <label className="block font-mono uppercase text-neutral-600 mb-1 text-[10px]">Entity Type</label>
+            <label htmlFor="audit-logs-entity-type" className="block font-mono uppercase text-neutral-600 mb-1 text-[10px]">Entity Type</label>
             <select
+              id="audit-logs-entity-type"
+              name="entity-type"
               value={entityFilter}
               onChange={(e) => setEntityFilter(e.target.value)}
               className="w-full px-2.5 py-1.5 border border-neutral-300 rounded-none font-mono text-xs bg-white focus:outline-none focus:border-black"
@@ -100,8 +110,10 @@ export const AuditLogsPage = () => {
             </select>
           </div>
           <div>
-            <label className="block font-mono uppercase text-neutral-600 mb-1 text-[10px]">From Date</label>
+            <label htmlFor="audit-logs-from-date" className="block font-mono uppercase text-neutral-600 mb-1 text-[10px]">From Date</label>
             <input
+              id="audit-logs-from-date"
+              name="from-date"
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
@@ -109,8 +121,10 @@ export const AuditLogsPage = () => {
             />
           </div>
           <div>
-            <label className="block font-mono uppercase text-neutral-600 mb-1 text-[10px]">To Date</label>
+            <label htmlFor="audit-logs-to-date" className="block font-mono uppercase text-neutral-600 mb-1 text-[10px]">To Date</label>
             <input
+              id="audit-logs-to-date"
+              name="to-date"
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
@@ -139,8 +153,8 @@ export const AuditLogsPage = () => {
         <LoadingState message="Retrieving immutable audit records..." />
       ) : (
         <div className="space-y-4">
-          <div className="border border-neutral-200 overflow-x-auto bg-white">
-            <table className="w-full text-left text-xs border-collapse font-mono">
+          <div className="workspace-panel overflow-x-auto">
+            <table className="workspace-table w-full text-left text-xs border-collapse font-mono">
               <thead>
                 <tr className="bg-neutral-50 border-b border-neutral-200 uppercase tracking-wider text-neutral-600">
                   <th className="p-3">ID</th>

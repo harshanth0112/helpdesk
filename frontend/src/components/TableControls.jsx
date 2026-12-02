@@ -1,6 +1,7 @@
 import React from 'react';
 import { ChevronLeft, ChevronRight, Loader2, Inbox } from 'lucide-react';
 
+// Page navigation bar displaying record range and prev/next page buttons.
 export const Pagination = ({ page, totalPages, total, pageSize, onPageChange }) => {
   if (totalPages <= 1) return null;
 
@@ -37,6 +38,7 @@ export const Pagination = ({ page, totalPages, total, pageSize, onPageChange }) 
   );
 };
 
+// Centered spinner placeholder shown while table or page data loads.
 export const LoadingState = ({ message = 'Loading data...' }) => (
   <div className="flex flex-col items-center justify-center p-12 text-neutral-500">
     <Loader2 className="w-7 h-7 animate-spin text-black mb-3" />
@@ -44,6 +46,7 @@ export const LoadingState = ({ message = 'Loading data...' }) => (
   </div>
 );
 
+// Dashed empty-state container with an optional call-to-action element.
 export const EmptyState = ({ message = 'No records found.', action }) => (
   <div className="flex flex-col items-center justify-center p-12 text-center border border-dashed border-neutral-300 bg-neutral-50/50 my-4">
     <Inbox className="w-8 h-8 text-neutral-400 mb-2" />

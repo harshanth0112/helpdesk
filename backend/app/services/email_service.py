@@ -1,3 +1,6 @@
+# Auth, admin and ticket code may queue this dispatcher as a background task. It validates template
+# inputs and sends an authenticated request to the configured webhook.
+
 """
 email_service.py — Reusable async email dispatch via n8n Cloud Gmail automation.
 
@@ -37,11 +40,13 @@ from app.config import settings
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
-# Constants
+# Validation and template contract
 # ---------------------------------------------------------------------------
 
+# Regex to validate recipient email format before making an external HTTP call
 _EMAIL_RE = re.compile(r"^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$")
 
+# Only these 6 email templates are supported by the n8n workflow
 SUPPORTED_TEMPLATES = {
     "account_registration",
     "account_approval",
@@ -52,10 +57,11 @@ SUPPORTED_TEMPLATES = {
 }
 
 # ---------------------------------------------------------------------------
-# Public API
+# Webhook dispatch
 # ---------------------------------------------------------------------------
 
 
+# Send a validated email template payload to the n8n Gmail webhook without raising on failure.
 async def dispatch_email(
     to: str,
     template: str,
@@ -131,6 +137,7 @@ async def dispatch_email(
 
     # --- dispatch -------------------------------------------------------------
     try:
+        # Send validated template data to the n8n webhook from the background task.
         async with httpx.AsyncClient(timeout=settings.EMAIL_TIMEOUT_SECONDS) as client:
             response = await client.post(
                 webhook_url,
@@ -172,10 +179,11 @@ async def dispatch_email(
 
 
 # ---------------------------------------------------------------------------
-# Helpers
+# Validation helper
 # ---------------------------------------------------------------------------
 
 
+# Check recipient email syntax and length before making an outbound webhook call.
 def _is_valid_email(addr: str) -> bool:
     if not addr or len(addr) > 254:
         return False

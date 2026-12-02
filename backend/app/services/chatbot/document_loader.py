@@ -1,3 +1,6 @@
+# Extracts page text from the bundled knowledge PDF for indexing_service.py and text_chunker.py. The
+# output pairs stripped text with one-based page numbers for later citations.
+
 import logging
 import os
 from typing import Any
@@ -11,10 +14,13 @@ DEFAULT_PDF_PATH = os.path.join(
 )
 
 
+# Reads the Knowledge Base PDF and outputs page-numbered text dicts for TextChunker.
 class DocumentLoader:
+    # Store the target PDF path, defaulting to the bundled knowledge_base PDF.
     def __init__(self, pdf_path: str | None = None):
         self.pdf_path = pdf_path or DEFAULT_PDF_PATH
 
+    # Extract text page by page using pdfplumber with pypdf fallback.
     def load_pdf(self) -> list[dict[str, Any]]:
         """
         Extract text page by page from the PDF knowledge base.
@@ -28,16 +34,17 @@ class DocumentLoader:
 
         pages = []
         try:
+            # Primary extractor: pdfplumber preserves layout and bullet characters better than pypdf.
+            # Normalize "(cid:127)" glyph artifacts into standard bullets before TextChunker.chunk_pages runs.
             import pdfplumber
             with pdfplumber.open(self.pdf_path) as pdf:
                 for idx, page in enumerate(pdf.pages):
                     text = page.extract_text() or ""
-                    # Normalize common cid/unicode artifacts
                     text = text.replace("(cid:127)", "•")
                     pages.append({"page_number": idx + 1, "text": text.strip()})
+        # Retry extraction with pypdf if pdfplumber fails.
         except Exception as e:
             logger.error(f"Failed to read PDF with pdfplumber: {e}")
-            # Fallback to PyPDF2 or pypdf if available
             try:
                 import pypdf
                 reader = pypdf.PdfReader(self.pdf_path)

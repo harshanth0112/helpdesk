@@ -2,6 +2,7 @@ import React from 'react';
 import { Sparkles, X, RotateCcw, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { ChatbotIcon } from './ChatbotIcon';
 
+// Top bar for ChatbotWindow with sidebar toggle, new-chat button, and close button.
 export const ChatbotHeader = ({
   onClose,
   onNewChat,

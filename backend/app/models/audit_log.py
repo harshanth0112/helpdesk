@@ -1,3 +1,6 @@
+# Stores actor, action and affected-record details for admin review. audit_service.py handles writes
+# and sanitizes structured audit payloads.
+
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, Optional
 
@@ -22,7 +25,9 @@ if TYPE_CHECKING:
     from app.models.user import User
 
 
+# ORM model for 'audit_logs' recording immutable security, ticket, and admin action trails.
 class AuditLog(Base):
+    # Immutable history log of auth, user-admin, and ticket events
     __tablename__ = "audit_logs"
 
     # BigInteger with autoincrement=True
@@ -73,5 +78,6 @@ class AuditLog(Base):
         Index("idx_audit_created_at", "created_at"),
     )
 
+    # Debug string representation showing audit id, ticket id, and action name.
     def __repr__(self) -> str:
         return f"<AuditLog(id={self.id}, ticket_id={self.ticket_id}, action='{self.action}')>"

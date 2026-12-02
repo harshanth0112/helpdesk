@@ -1,23 +1,44 @@
-import React from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 
+// Reusable centered dialog overlay used for confirmation and edit workflows.
 export const Modal = ({ isOpen, onClose, title, children, maxWidth = 'max-w-md' }) => {
-  if (!isOpen) return null;
+  const dialogRef = useRef(null);
+  const titleId = useId();
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!isOpen) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [isOpen]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-      <div className={`relative w-full ${maxWidth} bg-white border border-neutral-900 shadow-2xl p-6`}>
-        <div className="flex items-center justify-between pb-4 border-b border-neutral-200 mb-5">
-          <h3 className="text-lg font-bold tracking-tight uppercase font-mono">{title}</h3>
-          <button
-            onClick={onClose}
-            className="text-neutral-500 hover:text-black transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-        <div>{children}</div>
-      </div>
-    </div>
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      className={`fixed inset-0 m-auto w-[calc(100%_-_2rem)] ${maxWidth} max-h-[calc(100dvh_-_2rem)] overflow-y-auto overscroll-contain rounded-xl border border-neutral-200 bg-white p-5 text-black shadow-2xl backdrop:bg-black/55 sm:p-6`}
+    >
+      {isOpen && (
+        <>
+          <div className="mb-5 flex items-center justify-between gap-3 border-b border-neutral-200 pb-4">
+            <h2 id={titleId} className="text-xl font-bold tracking-tight">{title}</h2>
+            <button
+              onClick={onClose}
+              type="button"
+              aria-label="Close dialog"
+              className="grid size-11 shrink-0 place-items-center rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-black transition-colors"
+            >
+              <X className="w-5 h-5" aria-hidden="true" />
+            </button>
+          </div>
+          <div>{children}</div>
+        </>
+      )}
+    </dialog>
   );
 };

@@ -1,3 +1,6 @@
+# Stores a user-scoped notification, read state and optional ticket reference. notification_service.py
+# creates and reads these rows for ticket workflows.
+
 from datetime import datetime
 from typing import TYPE_CHECKING
 
@@ -11,6 +14,7 @@ if TYPE_CHECKING:
     from app.models.user import User
 
 
+# ORM model for 'notifications' storing user-scoped in-app alerts and read state.
 class Notification(Base):
     __tablename__ = "notifications"
 
@@ -47,5 +51,6 @@ class Notification(Base):
         Index("idx_notifications_created_at", "created_at"),
     )
 
+    # Debug string representation showing notification id, recipient user, type, and read flag.
     def __repr__(self) -> str:
         return f"<Notification(id={self.id}, user_id={self.user_id}, type='{self.notification_type}', is_read={self.is_read})>"

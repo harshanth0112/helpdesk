@@ -1,3 +1,6 @@
+# Exercises ticket creation, filters, sorting, status changes, assignment and retention against a test
+# database.
+
 """
 backend/tests/test_tickets_crud.py - Comprehensive Tests for Phase 6 Secure Ticket CRUD APIs.
 

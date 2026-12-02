@@ -1,3 +1,6 @@
+# Pydantic contracts for tickets, comments, categories and administrative operations. Shape validation
+# here complements role and lifecycle checks in routes and services.
+
 """
 app/schemas/ticket.py - Comprehensive schemas for Ticket CRUD, pagination, filtering, and history.
 """
@@ -11,11 +14,13 @@ from pydantic import BaseModel, Field, field_validator
 # Comment Schemas
 # ---------------------------------------------------------------------------
 
+# Input contract for POST /api/v1/tickets/{id}/comments.
 class CommentCreate(BaseModel):
     comment_text: str = Field(..., min_length=1)
     is_internal: bool = False
 
 
+# Output contract serializing a Comment row.
 class CommentResponse(BaseModel):
     id: int
     ticket_id: int
@@ -31,22 +36,27 @@ class CommentResponse(BaseModel):
 # Ticket Request Schemas
 # ---------------------------------------------------------------------------
 
+# Input contract for creating a ticket via POST /api/v1/tickets or chatbot confirmation.
 class TicketCreate(BaseModel):
+    # Validates incoming JSON when creating a new ticket
     title: str = Field(..., min_length=3, max_length=255)
     description: str = Field(..., min_length=5)
     category_id: int
     priority: str = Field(default="medium")
     tagged_user_ids: list[int] | None = Field(default=None)
 
+    # Normalize priority to lowercase and validate against allowed levels.
     @field_validator("priority")
     @classmethod
     def validate_priority(cls, v: str) -> str:
+        # Normalize priority to lowercase and reject invalid values
         allowed = {"low", "medium", "high", "critical"}
         if v.lower() not in allowed:
             raise ValueError(f"Priority must be one of: {', '.join(allowed)}")
         return v.lower()
 
 
+# Input contract for PUT /api/v1/tickets/{id} updating title, description, and optional category.
 class TicketPutUpdate(BaseModel):
     """Full ticket update schema for PUT /api/v1/tickets/{id}"""
     title: str = Field(..., min_length=3, max_length=255)
@@ -54,10 +64,12 @@ class TicketPutUpdate(BaseModel):
     category_id: int | None = None
 
 
+# Input contract for PATCH /api/v1/tickets/{id}/status.
 class TicketStatusUpdate(BaseModel):
     status: str
     resolution_notes: str | None = None
 
+    # Normalize status to lowercase and reject unknown workflow states.
     @field_validator("status")
     @classmethod
     def validate_status(cls, v: str) -> str:
@@ -67,9 +79,11 @@ class TicketStatusUpdate(BaseModel):
         return v.lower()
 
 
+# Input contract for PATCH /api/v1/tickets/{id}/priority (Admin-only).
 class TicketPriorityUpdate(BaseModel):
     priority: str
 
+    # Normalize priority to lowercase and validate against allowed values.
     @field_validator("priority")
     @classmethod
     def validate_priority(cls, v: str) -> str:
@@ -79,6 +93,7 @@ class TicketPriorityUpdate(BaseModel):
         return v.lower()
 
 
+# Input contract for PATCH /api/v1/tickets/{id}/assign (None unassigns the ticket).
 class TicketAssignUpdate(BaseModel):
     assigned_to: int | None = None  # None means unassign
 
@@ -87,6 +102,7 @@ class TicketAssignUpdate(BaseModel):
 # Ticket Response Schemas & Pagination
 # ---------------------------------------------------------------------------
 
+# Output contract serializing a Ticket row.
 class TicketResponse(BaseModel):
     id: int
     ticket_number: str
@@ -106,6 +122,7 @@ class TicketResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+# Output contract serializing an AuditLog entry for GET /api/v1/tickets/{id}/history.
 class TicketHistoryResponse(BaseModel):
     id: int
     ticket_id: int
@@ -118,6 +135,7 @@ class TicketHistoryResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+# Output contract wrapping a page of TicketResponse items and pagination totals.
 class PaginatedTicketResponse(BaseModel):
     items: list[TicketResponse]
     total: int
@@ -130,9 +148,11 @@ class PaginatedTicketResponse(BaseModel):
 # User Administration Schemas
 # ---------------------------------------------------------------------------
 
+# Input contract for PATCH /api/v1/admin/users/{id}/role.
 class UserRoleUpdate(BaseModel):
     role: str
 
+    # Normalize and validate the target role against allowed RBAC roles.
     @field_validator("role")
     @classmethod
     def validate_role(cls, v: str) -> str:
@@ -142,9 +162,11 @@ class UserRoleUpdate(BaseModel):
         return v.lower()
 
 
+# Input contract for PATCH /api/v1/admin/users/{id}/approve.
 class UserApproveRequest(BaseModel):
     role: str
 
+    # Normalize and validate the initial role assigned during user approval.
     @field_validator("role")
     @classmethod
     def validate_approval_role(cls, v: str) -> str:
@@ -154,13 +176,16 @@ class UserApproveRequest(BaseModel):
         return v.lower()
 
 
+# Input contract for PATCH /api/v1/admin/users/{id}/reject.
 class UserRejectRequest(BaseModel):
     rejection_reason: str | None = Field(None, max_length=500)
 
 
+# Input contract for PATCH /api/v1/admin/users/{id}/status (suspend or reactivate).
 class UserStatusUpdate(BaseModel):
     action: str
 
+    # Normalize and validate status action as 'suspend' or 'reactivate'.
     @field_validator("action")
     @classmethod
     def validate_action(cls, v: str) -> str:
@@ -174,18 +199,21 @@ class UserStatusUpdate(BaseModel):
 # Category Schemas
 # ---------------------------------------------------------------------------
 
+# Input contract for POST /api/v1/admin/categories.
 class CategoryCreate(BaseModel):
     name: str = Field(..., min_length=2, max_length=100)
     description: str | None = None
     is_active: bool = True
 
 
+# Input contract for PATCH /api/v1/admin/categories/{id}.
 class CategoryUpdate(BaseModel):
     name: str | None = Field(None, min_length=2, max_length=100)
     description: str | None = None
     is_active: bool | None = None
 
 
+# Output contract serializing a Category row.
 class CategoryResponse(BaseModel):
     id: int
     name: str
@@ -201,10 +229,12 @@ class CategoryResponse(BaseModel):
 # Soft Delete & Recycle Bin Schemas (Phase 15)
 # ---------------------------------------------------------------------------
 
+# Optional reason body accepted by soft-delete endpoints.
 class SoftDeleteRequest(BaseModel):
     deletion_reason: str | None = Field(None, max_length=500)
 
 
+# Output contract serializing an Attachment metadata row.
 class AttachmentResponse(BaseModel):
     id: int
     ticket_id: int
@@ -217,6 +247,7 @@ class AttachmentResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+# Normalized item shape returned for any entity tab in the Admin Recycle Bin.
 class RecycleBinItemResponse(BaseModel):
     id: int
     entity: str
@@ -232,6 +263,7 @@ class RecycleBinItemResponse(BaseModel):
     deletion_reason: str | None = None
 
 
+# Paginated wrapper for GET /api/v1/admin/recycle-bin/{entity}.
 class PaginatedRecycleBinResponse(BaseModel):
     entity: str
     items: list[RecycleBinItemResponse]
@@ -241,6 +273,7 @@ class PaginatedRecycleBinResponse(BaseModel):
     total_pages: int
 
 
+# Confirmation payload returned after restoring a soft-deleted record.
 class RestoreResponse(BaseModel):
     status: str
     entity: str

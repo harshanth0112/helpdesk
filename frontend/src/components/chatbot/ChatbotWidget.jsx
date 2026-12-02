@@ -1,8 +1,12 @@
+// Owns visibility of the floating chatbot, using authentication state from the app to decide when
+// to render the launcher and window.
+
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import { ChatbotWindow } from './ChatbotWindow';
 import { ChatbotIcon } from './ChatbotIcon';
 
+// Floating launcher button rendered by DashboardLayout that toggles ChatbotWindow open/closed.
 export const ChatbotWidget = () => {
   const [isOpen, setIsOpen] = useState(false);
 

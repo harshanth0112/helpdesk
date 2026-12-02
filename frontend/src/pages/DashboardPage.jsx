@@ -1,9 +1,11 @@
+// Authenticated landing page loads role-relevant ticket metrics and recent work.
+
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import { TicketTable } from '../components/TicketTable';
-import { PageHeader, StatCard, TableSkeleton, EmptyState } from '../components/UIComponents';
+import { PageHeader, StatCard, TableSkeleton, EmptyState, ErrorState } from '../components/UIComponents';
 import {
   PlusCircle,
   ArrowRight,
@@ -27,10 +29,13 @@ import {
   Cell,
 } from 'recharts';
 
+// Role-aware workspace dashboard rendering KPI stat cards, Recharts graphs, and recent tickets.
 export const DashboardPage = () => {
   const { user } = useAuth();
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [stats, setStats] = useState({
     total: 0,
     open: 0,
@@ -45,15 +50,18 @@ export const DashboardPage = () => {
   });
 
   useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
     const loadDashboardData = async () => {
       try {
-        setLoading(true);
-        // Load role-scoped DB stats and recent tickets concurrently
+        // Step 1: Load role-scoped DB stats and the 5 most recent tickets in parallel
         const [statsRes, ticketsRes] = await Promise.all([
-          api.get('/tickets/stats/dashboard'),
-          api.get('/tickets', { params: { page: 1, page_size: 5 } }),
+          api.get('/tickets/stats/dashboard', { signal }),
+          api.get('/tickets', { signal, params: { page: 1, page_size: 5 } }),
         ]);
+        if (signal.aborted) return;
 
+        // Step 2: Map backend KPI counts into local component state for charts & stat cards
         const statsData = statsRes.data;
         setStats({
           total: statsData.total || 0,
@@ -70,13 +78,14 @@ export const DashboardPage = () => {
 
         setTickets(ticketsRes.data.items || []);
       } catch {
-        // Fallback for dashboard
+        if (!signal.aborted) setLoadFailed(true);
       } finally {
-        setLoading(false);
+        if (!signal.aborted) setLoading(false);
       }
     };
     loadDashboardData();
-  }, []);
+    return () => controller.abort();
+  }, [retry]);
 
   // Format data for Recharts
   const statusData = [
@@ -92,7 +101,7 @@ export const DashboardPage = () => {
     return (
       <div className="space-y-8 animate-fade-in">
         <div className="h-14 bg-neutral-100 animate-pulse" />
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="h-28 bg-neutral-100 border border-neutral-200 animate-pulse" />
           ))}
@@ -104,13 +113,30 @@ export const DashboardPage = () => {
 
   const role = user?.role || 'employee';
 
+  if (loadFailed) {
+    return (
+      <>
+        <PageHeader title="Dashboard" />
+        <ErrorState
+          title="Couldn’t load the dashboard"
+          message="We couldn’t retrieve ticket counts or recent requests. Try again."
+          onRetry={() => {
+            setLoadFailed(false);
+            setLoading(true);
+            setRetry((attempt) => attempt + 1);
+          }}
+        />
+      </>
+    );
+  }
+
   return (
     <div className="space-y-8 animate-fade-in font-sans">
       {/* Header */}
       <PageHeader
         category={`${role.toUpperCase()} WORKSPACE`}
         title={`Welcome, ${user?.first_name || 'Team Member'}`}
-        description="System operational. Real-time overview of ticket queues, service requests, and workspace health."
+        description="See ticket counts by status and recent requests visible to your account."
         actions={
           role === 'employee' ? (
             <Link
@@ -162,7 +188,7 @@ export const DashboardPage = () => {
           <span className="text-xs font-mono uppercase tracking-widest text-neutral-500 block">
             System Operations & Tickets
           </span>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-4">
             <StatCard label="Total Tickets" value={stats.total} icon={Ticket} subtext="Global ticket ledger" />
             <StatCard label="Open Queues" value={stats.open} icon={HelpCircle} subtext="Unresolved / queued" />
             <StatCard label="In Progress" value={stats.inProgress} icon={Clock} subtext="Under active technician review" />
@@ -172,7 +198,7 @@ export const DashboardPage = () => {
           <span className="text-xs font-mono uppercase tracking-widest text-neutral-500 block pt-2">
             User Lifecycle & Directory
           </span>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-4">
             <StatCard label="Total Users" value={stats.totalUsers || stats.approvedUsers + stats.pendingUsers} icon={Users} subtext="Registered accounts" />
             <StatCard label="Pending Approval" value={stats.pendingUsers} icon={Clock} subtext="Awaiting verification" />
             <StatCard label="Approved Users" value={stats.approvedUsers || stats.totalUsers - stats.pendingUsers} icon={CheckCircle2} subtext="Active access" />
@@ -180,7 +206,7 @@ export const DashboardPage = () => {
           </div>
         </div>
       ) : role === 'technician' ? (
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 md:gap-6">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-4">
           <StatCard label="Total Tickets" value={stats.total} icon={Ticket} subtext="Global directory" />
           <StatCard label="Assigned to Me" value={stats.assignedToMe} icon={Wrench} subtext="Your direct workload" />
           <StatCard label="In Progress" value={stats.inProgress} icon={Clock} subtext="Active diagnostics" />
@@ -189,7 +215,7 @@ export const DashboardPage = () => {
         </div>
       ) : (
         /* Employee Dashboard Stats */
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 md:gap-6">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-4">
           <StatCard label="Total Tickets" value={stats.total} icon={Ticket} subtext="Global visibility" />
           <StatCard label="Open Tickets" value={stats.open} icon={HelpCircle} subtext="Awaiting assignment" />
           <StatCard label="In Progress" value={stats.inProgress} icon={Clock} subtext="Being worked on" />
@@ -200,7 +226,7 @@ export const DashboardPage = () => {
 
       {/* Visual Analytics Split Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 border border-neutral-200 bg-white p-6">
+        <div className="workspace-panel lg:col-span-2 p-4 sm:p-6">
           <div className="flex items-center justify-between mb-4 pb-2 border-b border-neutral-100">
             <span className="text-xs font-mono uppercase tracking-widest text-neutral-500 font-bold">
               Ticket Status Distribution
@@ -229,7 +255,7 @@ export const DashboardPage = () => {
           </div>
         </div>
 
-        <div className="border border-neutral-200 bg-white p-6 flex flex-col justify-between">
+        <div className="workspace-panel p-4 sm:p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4 pb-2 border-b border-neutral-100">
               <span className="text-xs font-mono uppercase tracking-widest text-neutral-500 font-bold">
@@ -296,14 +322,14 @@ export const DashboardPage = () => {
       </div>
 
       {/* Recent Tickets Section */}
-      <div className="border border-neutral-200 bg-white p-6 space-y-4">
+      <div className="workspace-panel p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-neutral-200">
           <div>
             <span className="text-xs font-mono uppercase tracking-widest text-neutral-500 font-bold block">
               Recent Workspace Activity
             </span>
             <p className="text-xs text-neutral-600 mt-0.5">
-              The latest support requests submitted across all organizational departments.
+              Open a request to see its history.
             </p>
           </div>
           <Link
@@ -324,7 +350,7 @@ export const DashboardPage = () => {
         {tickets.length === 0 ? (
           <EmptyState
             title="No Tickets Recorded"
-            message="There are no active or historical tickets present in the database."
+            message="Recent requests will appear here."
           />
         ) : (
           <TicketTable tickets={tickets} />

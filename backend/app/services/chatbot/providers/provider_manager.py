@@ -1,3 +1,6 @@
+# Chooses a generation provider and handles eligible failover. ChatbotService passes instructions,
+# history and optional tool data, then receives normalized text or tool requests.
+
 from __future__ import annotations
 
 import logging
@@ -21,6 +24,7 @@ from app.services.chatbot.providers.base_provider import (
 logger = logging.getLogger(__name__)
 
 
+# Routes generation calls across configured AI providers (Gemini -> Groq failover).
 class ProviderManager:
     """Route text generation through the configured provider order.
 
@@ -29,6 +33,7 @@ class ProviderManager:
     tool-result follow-up when possible.
     """
 
+    # Initialize Gemini and Groq adapters (or injected test doubles) and active provider state.
     def __init__(
         self,
         gemini_provider: TextGenerationProvider | None = None,
@@ -49,6 +54,7 @@ class ProviderManager:
         self._settings = settings_obj
         self._active_provider: str | None = None
 
+    # Generate an initial reply/tool request and filter returned tool_calls against TOOLS_DECLARATION.
     def generate_chat_response(
         self,
         system_instruction: str,
@@ -68,6 +74,7 @@ class ProviderManager:
             return self._validate_generation_response(result, tools_declaration or [])
         return {"text": TEMPORARY_UNAVAILABLE_MESSAGE, "tool_calls": []}
 
+    # Send tool output back to the active provider (when possible) for the final natural-language reply.
     def generate_with_tool_result(
         self,
         system_instruction: str,
@@ -94,6 +101,8 @@ class ProviderManager:
         )
         return result if isinstance(result, str) else TEMPORARY_UNAVAILABLE_MESSAGE
 
+    # Build an ordered list of configured adapters. A follow-up can prioritize the provider that
+    # handled initial generation.
     def _provider_order(self, *, prefer_active: bool = False) -> list[tuple[str, TextGenerationProvider]]:
         configured = {
             name: provider
@@ -110,6 +119,8 @@ class ProviderManager:
             names.insert(0, self._active_provider)
         return [(name, configured[name]) for name in names]
 
+    # Execute the provider call in priority order, failing over to the next configured provider
+    # (e.g., Gemini -> Groq) only on quota, configuration, or transient errors.
     def _run(
         self,
         method_name: str,
@@ -167,6 +178,7 @@ class ProviderManager:
         logger.error("[AI] All configured text providers failed")
         return self._fallback(expected)
 
+    # Verify the provider returned the expected string or {text, tool_calls} mapping shape.
     @staticmethod
     def _valid_result(result: Any, expected: str) -> bool:
         if expected == "text":
@@ -175,6 +187,7 @@ class ProviderManager:
             return False
         return isinstance(result.get("tool_calls", []), list)
 
+    # Drop any tool_calls whose name is not in TOOLS_DECLARATION or whose args is not a dict.
     @staticmethod
     def _validate_generation_response(
         result: dict[str, Any],
@@ -203,6 +216,7 @@ class ProviderManager:
             validated["_model_content"] = result["_model_content"]
         return validated
 
+    # Return a safe user-facing fallback message when all providers fail or reject the request.
     @staticmethod
     def _fallback(expected: str, rejected: bool = False) -> Any:
         message = REQUEST_REJECTED_MESSAGE if rejected else TEMPORARY_UNAVAILABLE_MESSAGE

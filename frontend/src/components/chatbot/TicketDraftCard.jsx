@@ -1,12 +1,17 @@
+// Displays an assistant-proposed ticket, loads category options and submits draft details through
+// onConfirmTicket after the user confirms.
+
 import React, { useState } from 'react';
 import { CheckCircle2, AlertCircle, Send, Loader2 } from 'lucide-react';
 
+// Interactive preview card letting the user review and confirm an AI-prepared ticket draft.
 export const TicketDraftCard = ({ draft, onConfirmTicket }) => {
   const [submitting, setSubmitting] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [createdInfo, setCreatedInfo] = useState(null);
   const [error, setError] = useState(null);
 
+  // Pass the draft to ChatbotWindow for submission to routes/chatbot.py.
   const handleConfirm = async () => {
     setSubmitting(true);
     setError(null);

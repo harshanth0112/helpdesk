@@ -1,3 +1,6 @@
+# Render deploys the backend from this blueprint. Startup applies pending Alembic revisions before
+# Uvicorn starts, and /health serves the platform health check.
+
 services:
   - type: web
     name: smart-helpdesk-backend

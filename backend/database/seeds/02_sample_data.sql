@@ -1,3 +1,6 @@
+-- Fixtures for the standalone SQL demonstration. The script clears existing rows before inserting
+-- linked sample records.
+
 -- ============================================================================
 -- SMART IT HELPDESK MANAGEMENT SYSTEM - SAMPLE DEVELOPMENT DATA (PHASE 2)
 -- Script: 02_sample_data.sql

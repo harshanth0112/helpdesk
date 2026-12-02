@@ -1,3 +1,6 @@
+# Manual entry point for indexing the configured knowledge PDF. Delegates extraction, embedding and
+# PostgreSQL writes to indexing_service.py.
+
 """
 index_pdf.py — Standalone script to index the Knowledge Base PDF into PostgreSQL.
 Run this after setting GEMINI_API_KEY in .env to get vector embeddings.

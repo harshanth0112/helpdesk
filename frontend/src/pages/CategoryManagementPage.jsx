@@ -1,9 +1,13 @@
+// Admin category screen calls routes/admin.py to list, create, edit and archive categories.
+
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
 import { useToast } from '../context/ToastContext';
 import { LoadingState } from '../components/TableControls';
 import { FolderTree, Plus, CheckCircle2, XCircle, Edit2, Trash2 } from 'lucide-react';
+import { Modal } from '../components/Modal';
 
+// Admin page for managing ticket categories (create, edit, activate/deactivate, soft-delete).
 export const CategoryManagementPage = () => {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -19,6 +23,7 @@ export const CategoryManagementPage = () => {
 
   const { success, error } = useToast();
 
+  // Load all non-deleted support categories from GET /admin/categories.
   const fetchCategories = async () => {
     try {
       setLoading(true);
@@ -35,12 +40,14 @@ export const CategoryManagementPage = () => {
     fetchCategories();
   }, []);
 
+  // Open the modal in create mode with blank default form values.
   const handleOpenCreateModal = () => {
     setEditingCategory(null);
     setFormData({ name: '', description: '', is_active: true });
     setIsModalOpen(true);
   };
 
+  // Open the modal in edit mode pre-filled with the selected category's fields.
   const handleOpenEditModal = (cat) => {
     setEditingCategory(cat);
     setFormData({
@@ -51,6 +58,7 @@ export const CategoryManagementPage = () => {
     setIsModalOpen(true);
   };
 
+  // Use the dialog state to choose category creation or update.
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name.trim()) return;
@@ -72,6 +80,7 @@ export const CategoryManagementPage = () => {
     }
   };
 
+  // Toggle a category's active/inactive availability via PATCH /admin/categories/{id}.
   const handleToggleStatus = async (cat) => {
     try {
       await api.patch(`/admin/categories/${cat.id}`, { is_active: !cat.is_active });
@@ -82,6 +91,7 @@ export const CategoryManagementPage = () => {
     }
   };
 
+  // Request a soft delete with the optional reason.
   const handleConfirmDelete = async () => {
     if (!deleteModalCategory) return;
     setDeleting(true);
@@ -110,12 +120,12 @@ export const CategoryManagementPage = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-neutral-200">
         <div>
           <span className="text-xs font-mono uppercase tracking-widest text-neutral-500">System Administration</span>
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight uppercase mt-1 flex items-center gap-2">
+          <h1 className="workspace-title flex items-center gap-2">
             <FolderTree className="w-7 h-7 text-neutral-800" />
             <span>Support Categories</span>
           </h1>
           <p className="text-xs text-neutral-600 mt-1">
-            Configure ticketing classification domains and service routing categories.
+            Manage the categories people choose when submitting a ticket.
           </p>
         </div>
         <button
@@ -128,8 +138,8 @@ export const CategoryManagementPage = () => {
       </div>
 
       {/* Categories Table */}
-      <div className="overflow-x-auto border border-neutral-200 bg-white">
-        <table className="w-full text-left text-xs border-collapse">
+      <div className="workspace-panel overflow-x-auto">
+        <table className="workspace-table w-full text-left text-xs border-collapse">
           <thead>
             <tr className="bg-neutral-50 border-b border-neutral-200 font-mono uppercase tracking-wider text-neutral-600">
               <th className="p-3.5 font-semibold w-16">ID</th>
@@ -202,136 +212,108 @@ export const CategoryManagementPage = () => {
       </div>
 
       {/* Delete Confirmation Modal */}
-      {deleteModalCategory && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-fade-in">
-          <div className="bg-white border border-neutral-300 max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex items-start gap-3">
-              <div className="p-2 border border-red-200 bg-red-50 text-red-700 shrink-0">
-                <Trash2 className="w-5 h-5" />
-              </div>
-              <div>
-                <h2 className="text-sm font-mono uppercase font-bold tracking-wider text-black">
-                  Soft Delete Category
-                </h2>
-                <p className="text-xs text-neutral-600 mt-1">
-                  Are you sure you want to soft delete category "{deleteModalCategory.name}"?
-                  It will be moved to the Recycle Bin and hidden from ticket forms.
-                </p>
-              </div>
-            </div>
+      <Modal isOpen={Boolean(deleteModalCategory)} onClose={() => !deleting && setDeleteModalCategory(null)} title="Delete Category">
+        <div className="space-y-4">
+          <p className="text-sm text-neutral-600">
+            Move “{deleteModalCategory?.name}” to the Recycle Bin? It will be hidden from ticket forms.
+          </p>
 
-            <div>
-              <label className="block text-xs font-mono uppercase text-neutral-700 mb-1">
-                Reason for deletion (optional)
-              </label>
-              <textarea
-                rows={2}
-                value={deleteReason}
-                onChange={(e) => setDeleteReason(e.target.value)}
-                placeholder="Optional audit reason..."
-                className="w-full p-2 border border-neutral-300 focus:border-black focus:outline-hidden text-xs rounded-none"
-              />
-            </div>
+          <div>
+            <label htmlFor="category-delete-reason" className="block text-xs font-mono uppercase text-neutral-700 mb-1">
+              Reason for deletion (optional)
+            </label>
+            <textarea id="category-delete-reason"
+              rows={2}
+              value={deleteReason}
+              onChange={(e) => setDeleteReason(e.target.value)}
+              placeholder="Optional audit reason..."
+              className="w-full p-2 border border-neutral-300 focus:border-black focus:outline-hidden text-xs rounded-none"
+            />
+          </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-neutral-200">
-              <button
-                type="button"
-                onClick={() => setDeleteModalCategory(null)}
-                disabled={deleting}
-                className="px-4 py-2 border border-neutral-300 text-xs font-mono uppercase hover:bg-neutral-100 transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmDelete}
-                disabled={deleting}
-                className="px-4 py-2 bg-red-600 text-white text-xs font-mono uppercase font-semibold hover:bg-red-700 transition-colors disabled:opacity-50"
-              >
-                {deleting ? 'Deleting...' : 'Confirm Soft Delete'}
-              </button>
-            </div>
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-neutral-200">
+            <button
+              type="button"
+              onClick={() => setDeleteModalCategory(null)}
+              disabled={deleting}
+              className="px-4 py-2 border border-neutral-300 text-xs font-mono uppercase hover:bg-neutral-100 transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirmDelete}
+              disabled={deleting}
+              className="px-4 py-2 bg-red-600 text-white text-xs font-mono uppercase font-semibold hover:bg-red-700 transition-colors disabled:opacity-50"
+            >
+              {deleting ? 'Deleting...' : 'Confirm Soft Delete'}
+            </button>
           </div>
         </div>
-      )}
+      </Modal>
 
-      {/* Modal for Create / Edit */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-fade-in">
-          <div className="bg-white border border-neutral-300 max-w-md w-full p-6 space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
-              <h2 className="text-sm font-mono uppercase font-bold tracking-wider text-black">
-                {editingCategory ? 'Edit Category' : 'Create New Category'}
-              </h2>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="text-neutral-400 hover:text-black font-mono text-sm"
-              >
-                ✕
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-mono uppercase text-neutral-700 mb-1">
-                  Category Name <span className="text-red-600">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="e.g. Identity & Permissions"
-                  className="w-full p-2.5 border border-neutral-300 focus:border-black focus:outline-hidden text-xs rounded-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-mono uppercase text-neutral-700 mb-1">
-                  Description
-                </label>
-                <textarea
-                  rows={3}
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  placeholder="Summary of issues covered by this domain..."
-                  className="w-full p-2.5 border border-neutral-300 focus:border-black focus:outline-hidden text-xs rounded-none"
-                />
-              </div>
-
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  id="category_is_active"
-                  checked={formData.is_active}
-                  onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-                  className="rounded-none border-neutral-300"
-                />
-                <label htmlFor="category_is_active" className="text-xs font-mono text-neutral-700 cursor-pointer">
-                  Category is Active and available for new tickets
-                </label>
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-neutral-200">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border border-neutral-300 text-xs font-mono uppercase hover:bg-neutral-100 transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="px-4 py-2 bg-black text-white text-xs font-mono uppercase font-semibold hover:bg-neutral-800 transition-colors disabled:opacity-50"
-                >
-                  {saving ? 'Saving...' : editingCategory ? 'Save Changes' : 'Create Category'}
-                </button>
-              </div>
-            </form>
+      <Modal isOpen={isModalOpen} onClose={() => !saving && setIsModalOpen(false)} title={editingCategory ? 'Edit Category' : 'Create Category'}>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label htmlFor="category-name" className="block text-xs font-mono uppercase text-neutral-700 mb-1">
+              Category Name <span className="text-red-600">*</span>
+            </label>
+            <input id="category-name" name="name"
+              type="text"
+              required
+              value={formData.name}
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              placeholder="e.g. Identity & Permissions"
+              className="w-full p-2.5 border border-neutral-300 focus:border-black focus:outline-hidden text-xs rounded-none"
+            />
           </div>
-        </div>
-      )}
+
+          <div>
+            <label htmlFor="category-management-description" className="block text-xs font-mono uppercase text-neutral-700 mb-1">
+              Description
+            </label>
+            <textarea
+              id="category-management-description"
+              name="description"
+              rows={3}
+              value={formData.description}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              placeholder="Summary of issues covered by this domain..."
+              className="w-full p-2.5 border border-neutral-300 focus:border-black focus:outline-hidden text-xs rounded-none"
+            />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="category_is_active"
+              checked={formData.is_active}
+              onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
+              className="rounded-none border-neutral-300"
+            />
+            <label htmlFor="category_is_active" className="text-xs font-mono text-neutral-700 cursor-pointer">
+              Category is Active and available for new tickets
+            </label>
+          </div>
+
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-neutral-200">
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(false)}
+              className="px-4 py-2 border border-neutral-300 text-xs font-mono uppercase hover:bg-neutral-100 transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="px-4 py-2 bg-black text-white text-xs font-mono uppercase font-semibold hover:bg-neutral-800 transition-colors disabled:opacity-50"
+            >
+              {saving ? 'Saving...' : editingCategory ? 'Save Changes' : 'Create Category'}
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };

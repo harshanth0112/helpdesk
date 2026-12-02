@@ -1,15 +1,20 @@
+// Submits the account email to the password-reset request endpoint and shows its response without
+// needing to know whether an account exists.
+
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useToast } from '../context/ToastContext';
 import api from '../services/api';
 import { ArrowRight, ArrowLeft, Mail } from 'lucide-react';
 
+// Account recovery page requesting a password-reset email via POST /auth/forgot-password.
 export const ForgotPasswordPage = () => {
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const { error, success } = useToast();
 
+  // Submit email to /auth/forgot-password and show generic confirmation regardless of account existence.
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
@@ -25,8 +30,8 @@ export const ForgotPasswordPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white text-black flex items-center justify-center p-6">
-      <div className="max-w-md w-full border border-neutral-300 p-8 shadow-xs">
+    <main className="auth-stage">
+      <div className="auth-panel">
         <Link to="/login" className="inline-flex items-center gap-1.5 text-xs font-mono uppercase text-neutral-500 hover:text-black mb-6">
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Sign In</span>
@@ -34,7 +39,7 @@ export const ForgotPasswordPage = () => {
 
         <div className="mb-6">
           <span className="text-xs font-mono uppercase tracking-widest text-neutral-500">Account Recovery</span>
-          <h1 className="text-xl font-bold tracking-tight uppercase mt-1">Forgot Password</h1>
+          <h1 className="auth-title">Forgot Password</h1>
           <p className="text-xs text-neutral-600 mt-1">
             Enter your corporate email address. If registered, a password reset link will be sent directly to your inbox.
           </p>
@@ -68,10 +73,14 @@ export const ForgotPasswordPage = () => {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-mono uppercase tracking-wider text-neutral-700 mb-1">
+              <label htmlFor="forgot-password-email" className="block text-xs font-mono uppercase tracking-wider text-neutral-700 mb-1">
                 Email Address
               </label>
               <input
+                id="forgot-password-email"
+                name="email"
+                autoComplete="email"
+                spellCheck={false}
                 type="email"
                 required
                 value={email}
@@ -92,6 +101,6 @@ export const ForgotPasswordPage = () => {
           </form>
         )}
       </div>
-    </div>
+    </main>
   );
 };

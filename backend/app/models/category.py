@@ -1,3 +1,6 @@
+# Maps ticket categories used in ticket forms and admin settings. The soft-delete marker lets normal
+# queries hide archived categories while retaining relationships.
+
 from datetime import datetime
 from typing import TYPE_CHECKING
 
@@ -10,6 +13,7 @@ if TYPE_CHECKING:
     from app.models.ticket import Ticket
 
 
+# ORM model for 'categories' defining ticket classification groups and soft-delete state.
 class Category(Base, TimestampMixin):
     __tablename__ = "categories"
 
@@ -36,5 +40,6 @@ class Category(Base, TimestampMixin):
         Index("idx_categories_is_active", "is_active"),
     )
 
+    # Debug string representation showing category id and name.
     def __repr__(self) -> str:
         return f"<Category(id={self.id}, name='{self.name}')>"

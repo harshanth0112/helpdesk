@@ -1,9 +1,12 @@
+// Public sign-in form calls AuthContext.login and navigates when authentication succeeds.
+
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { ArrowRight, Eye, EyeOff, AlertCircle, Loader2 } from 'lucide-react';
 
+// Public sign-in page authenticating users through AuthContext.login and routing by role.
 export const LoginPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -15,15 +18,18 @@ export const LoginPage = () => {
   const { error, success } = useToast();
   const navigate = useNavigate();
 
+  // Submit email/password to AuthContext.login and surface 401/403 status notices.
   const handleSubmit = async (e) => {
+    // Step 1: Prevent browser form reload and show loading spinner
     e.preventDefault();
     setSubmitting(true);
     setStatusNotice(null);
 
     try {
+      // Step 2: Authenticate via AuthContext (stores JWT + refresh token and loads /auth/me)
       const userData = await login(email, password);
       success('Authentication successful.');
-      // Direct user based on their specific role
+      // Step 3: Route user to their role-specific dashboard
       if (userData?.role === 'admin') {
         navigate('/admin/dashboard');
       } else if (userData?.role === 'technician') {
@@ -87,35 +93,33 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-white text-black antialiased">
+    <div className="min-h-dvh flex flex-col lg:flex-row bg-white text-black antialiased">
       {/* Left Column: Bold Editorial Branding */}
-      <div className="w-full md:w-1/2 bg-[#0A0A0A] text-white p-8 md:p-16 flex flex-col justify-between border-b md:border-b-0 md:border-r border-neutral-900">
+      <div className="editorial-grid w-full lg:w-1/2 bg-[#0A0A0A] text-white p-5 sm:p-8 lg:p-16 flex flex-col justify-between border-b md:border-b-0 md:border-r border-neutral-900">
         <div>
-          <div className="flex items-center gap-3 mb-12">
-            <img src="/logo.png" alt="Smart Helpdesk Logo" className="w-7 h-7 object-contain invert" />
+          <div className="flex items-center gap-3 lg:mb-12">
+            <img src="/logo.png" alt="" width="28" height="28" className="w-7 h-7 object-contain invert" />
             <span className="font-mono text-sm tracking-widest uppercase font-bold">SMART HELPDESK</span>
           </div>
-          <h1 className="text-4xl md:text-6xl font-black tracking-tighter uppercase leading-none mb-6">
+          <p className="hidden lg:block text-4xl md:text-6xl font-black tracking-tighter uppercase leading-none mb-6">
             IT SUPPORT,
             <br />
             SIMPLIFIED.
-          </h1>
-          <p className="text-neutral-400 text-sm md:text-base max-w-md font-normal leading-relaxed">
+          </p>
+          <p className="hidden lg:block text-neutral-400 text-sm md:text-base max-w-md font-normal leading-relaxed">
             Enterprise-grade resolution tracking, role-based workflows, and full audit accountability.
           </p>
         </div>
 
-        <div className="mt-12 pt-8 border-t border-neutral-800 text-xs font-mono text-neutral-500 uppercase tracking-wider flex justify-between">
+        <div className="hidden lg:flex mt-12 pt-8 border-t border-neutral-800 text-xs font-mono text-neutral-500 uppercase tracking-wider justify-between">
           <span>Enterprise Workspace</span>
-          <span>Security Protocol 4.0</span>
         </div>
       </div>
 
       {/* Right Column: Minimalist Login Form */}
-      <div className="w-full md:w-1/2 p-8 md:p-16 flex flex-col justify-center max-w-lg mx-auto">
+      <main className="w-full lg:w-1/2 p-5 py-10 sm:p-8 lg:p-12 flex flex-col justify-center max-w-lg mx-auto">
         <div className="mb-8">
-          <span className="text-xs font-mono uppercase tracking-widest text-neutral-500">Sign In</span>
-          <h2 className="text-2xl font-bold tracking-tight uppercase mt-1">Access Workspace</h2>
+          <h1 className="auth-title">Sign In</h1>
         </div>
 
         {statusNotice && (
@@ -143,7 +147,7 @@ export const LoginPage = () => {
               Corporate Email Address
             </label>
             <input
-              id="login-email"
+              id="login-email" name="email" autoComplete="username" spellCheck={false}
               type="email"
               required
               value={email}
@@ -164,7 +168,7 @@ export const LoginPage = () => {
             </div>
             <div className="relative">
               <input
-                id="login-password"
+                id="login-password" name="password" autoComplete="current-password"
                 type={showPassword ? 'text' : 'password'}
                 required
                 value={password}
@@ -210,7 +214,7 @@ export const LoginPage = () => {
             </Link>
           </p>
         </div>
-      </div>
+      </main>
     </div>
   );
 };

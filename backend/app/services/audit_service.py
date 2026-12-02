@@ -1,3 +1,6 @@
+# Records domain events and returns filtered audit pages to routes/admin.py. Payload sanitization
+# removes configured sensitive fields before structured details are stored.
+
 """
 app/services/audit_service.py - Production-Oriented Enterprise Audit Logging Service.
 
@@ -30,10 +33,12 @@ SENSITIVE_FIELD_NAMES = {
 }
 
 
+# Recursively redact passwords, tokens, and secrets before persisting audit payloads.
 def sanitize_payload(payload: dict[str, Any] | None) -> dict[str, Any] | None:
     """Recursively redact any sensitive credentials from audit entries."""
     if not payload:
         return None
+    # Replace any password/token/secret field with "[REDACTED]" before saving to DB
     cleaned = {}
     for key, value in payload.items():
         if any(sensitive in key.lower() for sensitive in SENSITIVE_FIELD_NAMES):
@@ -45,6 +50,7 @@ def sanitize_payload(payload: dict[str, Any] | None) -> dict[str, Any] | None:
     return cleaned
 
 
+# Persist an immutable AuditLog entry with sanitized old/new values and request metadata.
 def record_audit_event(
     db: Session,
     action: str,
@@ -81,6 +87,7 @@ def record_audit_event(
     return audit
 
 
+# Query paginated audit logs filtered by action, entity type, and timestamp range.
 def get_audit_logs_paginated(
     db: Session,
     page: int = 1,

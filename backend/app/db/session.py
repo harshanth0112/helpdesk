@@ -1,3 +1,6 @@
+# Creates the SQLAlchemy engine and session factory used by API requests and maintenance code. Request
+# handlers depend on get_db for session cleanup.
+
 import logging
 from typing import Generator
 
@@ -7,6 +10,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.config import settings
 
 
+# Silence SQLAlchemy SQL/parameter logging in production so sensitive data is never leaked.
 def configure_database_logging() -> None:
     """
     Ensure SQLAlchemy engine query and parameter value logging is disabled in production
@@ -24,7 +28,6 @@ configure_database_logging()
 _pool_size = 2 if settings.is_production else 10
 _max_overflow = 3 if settings.is_production else 20
 
-# Engine configuration with connection pooling
 engine = create_engine(
     settings.sync_database_url,
     pool_pre_ping=True,         # Detect dead sockets before lending a connection
@@ -35,7 +38,6 @@ engine = create_engine(
     echo=False if settings.is_production else settings.DEBUG,  # Never log SQL or parameter values in production
 )
 
-# Session factory configured with autocommit=False, autoflush=False
 SessionLocal = sessionmaker(
     bind=engine,
     autocommit=False,
@@ -44,11 +46,13 @@ SessionLocal = sessionmaker(
 )
 
 
+# FastAPI dependency yielding a per-request SQLAlchemy Session with rollback on error.
 def get_db() -> Generator[Session, None, None]:
     """
     FastAPI dependency that provides a transactional database session per request.
     Ensures safe transaction cleanup, rollback on exception, and session closure.
     """
+    # FastAPI shares this session for the request and closes it after the handler.
     db = SessionLocal()
     try:
         yield db

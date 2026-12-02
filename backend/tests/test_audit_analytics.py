@@ -1,3 +1,6 @@
+# Tests audit redaction, access and filtering alongside ticket analytics. Database fixtures provide
+# known users, ticket activity and expected aggregates.
+
 """
 backend/tests/test_audit_analytics.py - Unit & Integration tests for Phase 11.
 

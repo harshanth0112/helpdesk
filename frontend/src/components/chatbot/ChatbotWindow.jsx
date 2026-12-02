@@ -1,3 +1,5 @@
+// Owns active conversation, message history and in-flight UI state.
+
 import React, { useState, useEffect, useRef } from 'react';
 import { ChatbotHeader } from './ChatbotHeader';
 import { ChatSidebar } from './ChatSidebar';
@@ -9,6 +11,7 @@ import { chatbotService } from '../../services/chatbotService';
 import { AlertTriangle } from 'lucide-react';
 import { ChatbotIcon } from './ChatbotIcon';
 
+// Main chat window managing conversations, message history, and ticket confirmation.
 export const ChatbotWindow = ({ onClose }) => {
   const [conversations, setConversations] = useState([]);
   const [activeConversationId, setActiveConversationId] = useState(null);
@@ -20,6 +23,7 @@ export const ChatbotWindow = ({ onClose }) => {
   const [error, setError] = useState(null);
   const messagesEndRef = useRef(null);
 
+  // Smooth-scroll the message pane to the newest message or typing indicator.
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -28,11 +32,11 @@ export const ChatbotWindow = ({ onClose }) => {
     scrollToBottom();
   }, [messages, sending]);
 
-  // Load conversation list on mount
   useEffect(() => {
     loadConversations();
   }, []);
 
+  // Select the first conversation returned by the API, or create one for a new user.
   const loadConversations = async () => {
     setLoading(true);
     setError(null);
@@ -51,13 +55,13 @@ export const ChatbotWindow = ({ onClose }) => {
     }
   };
 
+  // Load message history for the selected conversation and collapse mobile sidebar.
   const selectConversation = async (convId) => {
     setActiveConversationId(convId);
     setError(null);
     try {
       const details = await chatbotService.getConversationDetails(convId);
       setMessages(details.messages || []);
-      // Close sidebar on mobile after selecting
       if (window.innerWidth < 640) {
         setSidebarOpen(false);
       }
@@ -66,6 +70,7 @@ export const ChatbotWindow = ({ onClose }) => {
     }
   };
 
+  // Create a fresh backend conversation and switch the active chat view to it.
   const handleNewChat = async () => {
     setError(null);
     try {
@@ -81,6 +86,7 @@ export const ChatbotWindow = ({ onClose }) => {
     }
   };
 
+  // Pick a replacement only when deleting the active conversation.
   const handleDeleteConversation = async (convId) => {
     try {
       await chatbotService.deleteConversation(convId);
@@ -98,10 +104,12 @@ export const ChatbotWindow = ({ onClose }) => {
     }
   };
 
+  // Submit a user message (from ChatInput or SuggestedQuestions) to chatbotService.sendMessage.
   const handleSendMessage = async (textToSend) => {
     const content = textToSend || input;
     if (!content.trim() || sending) return;
 
+    // Create a conversation on the backend first if the user sends a message before one is selected.
     let targetConvId = activeConversationId;
     if (!targetConvId) {
       try {
@@ -115,7 +123,7 @@ export const ChatbotWindow = ({ onClose }) => {
       }
     }
 
-    // Add optimistic user message to UI
+    // Show the user message while chatbotService.js waits for the API.
     const tempUserMsg = {
       id: Date.now(),
       role: 'user',
@@ -128,6 +136,7 @@ export const ChatbotWindow = ({ onClose }) => {
     setError(null);
 
     try {
+      // Pass citations and draft data from routes/chatbot.py to ChatMessage.
       const response = await chatbotService.sendMessage(targetConvId, content.trim());
       setMessages((prev) => [
         ...prev,
@@ -147,11 +156,11 @@ export const ChatbotWindow = ({ onClose }) => {
     }
   };
 
+  // Forward confirmed ticket draft data from TicketDraftCard to POST /chatbot/tickets/confirm.
   const handleConfirmTicket = (draftData) => chatbotService.confirmTicket(draftData);
 
   return (
     <div className="flex flex-col h-[560px] max-h-[85vh] w-[95vw] sm:w-[480px] bg-neutral-100 rounded-lg shadow-2xl border border-neutral-300 overflow-hidden text-neutral-900 font-sans z-50">
-      {/* Header */}
       <ChatbotHeader
         onClose={onClose}
         onNewChat={handleNewChat}
@@ -173,7 +182,6 @@ export const ChatbotWindow = ({ onClose }) => {
           </div>
         )}
 
-        {/* Chat Content Pane */}
         <div className="flex-1 flex flex-col bg-white overflow-hidden">
           {/* Welcome Screen & Suggested questions when no messages */}
           {messages.length === 0 && !loading && (
@@ -193,7 +201,6 @@ export const ChatbotWindow = ({ onClose }) => {
             </div>
           )}
 
-          {/* Active Messages List */}
           {messages.length > 0 && (
             <div className="flex-1 overflow-y-auto p-4 space-y-2 bg-neutral-50/40">
               {messages.map((msg) => (
@@ -209,7 +216,6 @@ export const ChatbotWindow = ({ onClose }) => {
             </div>
           )}
 
-          {/* Error Banner */}
           {error && (
             <div className="p-2.5 bg-red-50 border-t border-red-200 text-red-800 text-xs flex items-center justify-between">
               <div className="flex items-center gap-1.5 truncate">
@@ -225,7 +231,6 @@ export const ChatbotWindow = ({ onClose }) => {
             </div>
           )}
 
-          {/* Text Input */}
           <ChatInput
             input={input}
             setInput={setInput}

@@ -1,3 +1,6 @@
+# Maps ticket comments, including internal visibility and deletion metadata. tickets.py applies access
+# rules before using these rows in responses.
+
 from datetime import datetime
 from typing import TYPE_CHECKING
 
@@ -19,6 +22,7 @@ if TYPE_CHECKING:
     from app.models.user import User
 
 
+# ORM model for 'comments' storing public replies, internal staff notes, and soft-delete fields.
 class Comment(Base, TimestampMixin):
     __tablename__ = "comments"
 
@@ -60,5 +64,6 @@ class Comment(Base, TimestampMixin):
         Index("idx_comments_created_at", "ticket_id", "created_at"),
     )
 
+    # Debug string representation showing comment id, ticket id, and author user id.
     def __repr__(self) -> str:
         return f"<Comment(id={self.id}, ticket_id={self.ticket_id}, user_id={self.user_id})>"

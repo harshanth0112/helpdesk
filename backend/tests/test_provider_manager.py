@@ -1,3 +1,6 @@
+# Uses provider doubles to verify generation failover and the context required for follow-up after an
+# approved tool call.
+
 from types import SimpleNamespace
 
 from app.services.chatbot.gemini_key_manager import (

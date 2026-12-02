@@ -1,3 +1,6 @@
+# Translates chat turns and allowlisted tool declarations to Groq chat completions. ProviderManager
+# uses normalized responses and errors to keep provider-specific details out of the HTTP layer.
+
 from __future__ import annotations
 
 import json
@@ -15,18 +18,22 @@ from app.services.chatbot.providers.base_provider import (
 logger = logging.getLogger(__name__)
 
 
+# Raised when GROQ_API_KEY or GROQ_MODEL is missing or rejected (401/403).
 class GroqConfigurationError(RuntimeError):
     """Groq API key or model configuration is missing or invalid."""
 
 
+# Raised when Groq returns 429, 5xx, or network timeouts after retries.
 class GroqUnavailableError(RuntimeError):
     """Groq API is temporarily unavailable, rate limited, or encountered server errors."""
 
 
+# Raised when Groq rejects the payload as malformed (400/422).
 class GroqRequestError(RuntimeError):
     """Groq rejected the request due to malformed payload or client error."""
 
 
+# Groq SDK fallback adapter implementing TextGenerationProvider.
 class GroqTextProvider(TextGenerationProvider):
     """
     Groq text-generation fallback provider using the official groq Python SDK.
@@ -40,6 +47,7 @@ class GroqTextProvider(TextGenerationProvider):
 
     name = "groq"
 
+    # Store settings and optional injected Groq client/timing hooks for testing.
     def __init__(
         self,
         settings_obj: Any = settings,
@@ -56,29 +64,36 @@ class GroqTextProvider(TextGenerationProvider):
         self._jitter = jitter_fn
         self._monotonic = monotonic_fn
 
+    # Read configured GROQ_API_KEY from settings.
     @property
     def api_key(self) -> str:
         return str(getattr(self._settings, "GROQ_API_KEY", "") or "").strip()
 
+    # Read configured GROQ_MODEL name from settings.
     @property
     def model(self) -> str:
         return str(getattr(self._settings, "GROQ_MODEL", "") or "").strip()
 
+    # Read per-request HTTP timeout for Groq API calls.
     @property
     def timeout_seconds(self) -> float:
         return float(getattr(self._settings, "GROQ_TIMEOUT_SECONDS", 20))
 
+    # Read bounded retry count for transient 429/5xx Groq errors.
     @property
     def max_retries(self) -> int:
         return max(0, int(getattr(self._settings, "AI_MAX_RETRIES", 2)))
 
+    # Read maximum output tokens allowed per assistant turn.
     @property
     def max_tokens(self) -> int:
         return int(getattr(self._settings, "CHATBOT_MAX_OUTPUT_TOKENS", 1024))
 
+    # Return True when both GROQ_API_KEY and GROQ_MODEL are configured.
     def is_configured(self) -> bool:
         return bool(self.api_key and self.model)
 
+    # Return injected test client or construct a Groq SDK client with retries disabled (handled locally).
     def _get_client(self) -> Any:
         if self._client is not None:
             return self._client
@@ -96,6 +111,8 @@ class GroqTextProvider(TextGenerationProvider):
             max_retries=0,
         )
 
+    # Map application history and tool definitions to Groq chat-completion messages. Return normalized
+    # text and parsed calls.
     def generate_chat_response(
         self,
         system_instruction: str,
@@ -109,7 +126,7 @@ class GroqTextProvider(TextGenerationProvider):
                 raise GroqConfigurationError("Groq provider is not configured with API key and model.")
             return {"text": TEMPORARY_UNAVAILABLE_MESSAGE, "tool_calls": []}
 
-        # Format messages for OpenAI/Groq compatible chat completions
+        # Build OpenAI-compatible message list: system prompt first, then user/assistant turns.
         groq_messages: list[dict[str, Any]] = []
         if system_instruction:
             groq_messages.append({"role": "system", "content": system_instruction})
@@ -118,7 +135,7 @@ class GroqTextProvider(TextGenerationProvider):
             role = "user" if msg.get("role") == "user" else "assistant"
             groq_messages.append({"role": role, "content": msg.get("content", "")})
 
-        # Format tools if provided
+        # Wrap ToolRegistry.TOOLS_DECLARATION schemas into Groq's function-tool structure.
         tools = None
         if tools_declaration:
             tools = []
@@ -153,6 +170,8 @@ class GroqTextProvider(TextGenerationProvider):
             logger.warning("[AI] Groq chat generation returned a sanitized failure.")
             return {"text": TEMPORARY_UNAVAILABLE_MESSAGE, "tool_calls": []}
 
+    # Represent the tool call and associated result as linked chat-completion messages so Groq can
+    # answer from the backend result.
     def generate_with_tool_result(
         self,
         system_instruction: str,
@@ -177,7 +196,8 @@ class GroqTextProvider(TextGenerationProvider):
             role = "user" if msg.get("role") == "user" else "assistant"
             groq_messages.append({"role": role, "content": msg.get("content", "")})
 
-        # Add assistant tool call step
+        # Replay the assistant's tool call and the backend's JSON result with a matching call_id
+        # so Groq can synthesize a natural-language answer from the tool output.
         call_id = f"call_{tool_name}"
         groq_messages.append(
             {
@@ -196,7 +216,6 @@ class GroqTextProvider(TextGenerationProvider):
             }
         )
 
-        # Add tool response step
         groq_messages.append(
             {
                 "role": "tool",
@@ -223,6 +242,8 @@ class GroqTextProvider(TextGenerationProvider):
             logger.warning("[AI] Groq tool follow-up returned a sanitized failure.")
             return TEMPORARY_UNAVAILABLE_MESSAGE
 
+    # Run the SDK call with a bounded retry budget for recoverable failures and expose a normalized
+    # provider error to ProviderManager.
     def _execute_with_retry(self, operation: Callable[[Any], Any]) -> Any:
         client = self._get_client()
         max_retries = self.max_retries
@@ -263,6 +284,7 @@ class GroqTextProvider(TextGenerationProvider):
                 logger.error("[AI] Groq request failed after %d attempts status=%s", attempt + 1, status)
                 raise GroqUnavailableError("Groq service is temporarily unavailable.") from None
 
+    # Compute capped exponential backoff with jitter, honoring Retry-After when present.
     def _compute_retry_delay(self, attempt: int, retry_after: float | None, max_backoff: float) -> float:
         if retry_after is not None and retry_after > 0:
             return min(retry_after, max_backoff)
@@ -270,11 +292,11 @@ class GroqTextProvider(TextGenerationProvider):
         jitter = self._jitter(0.0, base) if base > 0 else 0.0
         return max(jitter, 0.5)
 
+    # Extract HTTP status code and Retry-After header seconds from a Groq SDK exception.
     @staticmethod
     def _extract_error_details(error: Exception) -> tuple[int | None, float | None]:
         status = getattr(error, "status_code", None)
         if status is None:
-            # Check for response status code
             response = getattr(error, "response", None)
             if response is not None:
                 status = getattr(response, "status_code", None)
@@ -291,6 +313,7 @@ class GroqTextProvider(TextGenerationProvider):
                     pass
         return status, retry_after
 
+    # Convert Groq chat completion choices into {"text": str, "tool_calls": [...]} for ProviderManager.
     @staticmethod
     def _normalize_chat_response(raw_response: Any) -> dict[str, Any]:
         choices = getattr(raw_response, "choices", [])

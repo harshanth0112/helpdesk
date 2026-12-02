@@ -1,12 +1,14 @@
+// Renders user and assistant turns as text.
+
 import React from 'react';
 import { User, BookOpen } from 'lucide-react';
 import { TicketDraftCard } from './TicketDraftCard';
 import { ChatbotIcon } from './ChatbotIcon';
 
+// Render provider output as text. Source badges use the page numbers from the API.
 export const ChatMessage = ({ message, onConfirmTicket }) => {
   const isUser = message.role === 'user';
 
-  // Format timestamp safely
   const formatTime = (ts) => {
     if (!ts) return '';
     try {
@@ -35,12 +37,12 @@ export const ChatMessage = ({ message, onConfirmTicket }) => {
           {message.content}
         </div>
 
-        {/* If ticket draft is attached */}
+        {/* Render interactive confirmation card when the AI prepares a ticket draft via prepare_ticket_draft */}
         {message.ticket_draft && (
           <TicketDraftCard draft={message.ticket_draft} onConfirmTicket={onConfirmTicket} />
         )}
 
-        {/* Knowledge base sources cited */}
+        {/* Display Knowledge Base page citations returned by Hybrid RAG */}
         {!isUser && message.sources && message.sources.length > 0 && (
           <div className="flex flex-wrap gap-1.5 pt-1">
             {message.sources.map((src, i) => (

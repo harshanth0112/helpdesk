@@ -1,3 +1,6 @@
+# Gemini embedding and PostgreSQL cosine-search adapter. Indexing supplies document strings and hybrid
+# retrieval supplies a query, then joins returned rows with BM25 results.
+
 """
 vector_service.py — Gemini gemini-embedding-2 vector retrieval via pgvector.
 
@@ -47,6 +50,7 @@ logger = logging.getLogger(__name__)
 # Input text formatters
 # ---------------------------------------------------------------------------
 
+# Format a document chunk with its title so gemini-embedding-2 encodes document-indexing intent.
 def format_document_input(section_title: str, content: str) -> str:
     """
     Format a document chunk for gemini-embedding-2 indexing.
@@ -58,6 +62,7 @@ def format_document_input(section_title: str, content: str) -> str:
     return f"title: {title} | text: {body}"
 
 
+# Format a user search query so gemini-embedding-2 encodes query-retrieval intent.
 def format_query_input(query: str) -> str:
     """
     Format a user query for gemini-embedding-2 retrieval search.
@@ -88,6 +93,7 @@ def _client_for_key(
         ),
     )
 
+# Call Gemini embed_content via gemini_key_manager and validate 768-dim output vectors.
 def _call_embed_content(texts: list[str]) -> list[list[float]] | None:
     """
     Internal: call embed_content with ONLY output_dimensionality in the config.
@@ -121,6 +127,8 @@ def _call_embed_content(texts: list[str]) -> list[list[float]] | None:
         )
 
         embeddings: list[list[float]] = []
+        # Keep vector order aligned with input text order. Reject a malformed response before indexing
+        # can associate vectors with the wrong chunk.
         for idx, emb in enumerate(response.embeddings):
             vec = list(emb.values)
             if len(vec) != dim:
@@ -150,6 +158,7 @@ def _call_embed_content(texts: list[str]) -> list[list[float]] | None:
 # Public embedding API
 # ---------------------------------------------------------------------------
 
+# Embed a batch of chunk dicts (title + content) for PostgreSQL/pgvector indexing.
 def embed_documents(
     chunks: list[dict[str, Any]],
 ) -> list[list[float]] | None:
@@ -176,6 +185,7 @@ def embed_documents(
     return _call_embed_content(formatted)
 
 
+# Embed plain text strings for indexing_service.py using document-input formatting.
 def embed_texts(
     texts: list[str],
     task_type: str = "RETRIEVAL_DOCUMENT",  # kept for call-site compat; ignored for gemini-embedding-2
@@ -194,11 +204,11 @@ def embed_texts(
         logger.warning("embed_texts called with empty text list.")
         return None
 
-    # Apply document-side formatting so embeddings are retrieval-compatible
     formatted = [format_document_input(section_title="", content=t) for t in texts]
     return _call_embed_content(formatted)
 
 
+# Embed a single user query string for cosine similarity search in vector_search.
 def embed_query(query: str) -> list[float] | None:
     """
     Embed a single user query string for similarity search.
@@ -223,6 +233,7 @@ def embed_query(query: str) -> list[float] | None:
 # pgvector cosine similarity search
 # ---------------------------------------------------------------------------
 
+# Run parameterized pgvector cosine similarity search against knowledge_chunks.
 def vector_search(
     db: Session,
     query_embedding: list[float],
@@ -260,8 +271,7 @@ def vector_search(
         )
         return []
 
-    # Build the pgvector literal.  Format: '[0.1,0.2,...,0.n]'
-    # This is used as a CAST(:vec AS vector) parameter — safe from SQL injection.
+    # Serialize the embedding for the bound pgvector query parameter.
     vec_literal = "[" + ",".join(f"{v:.8f}" for v in query_embedding) + "]"
 
     # pgvector cosine distance operator <=> returns 1 - cosine_similarity.
@@ -295,6 +305,7 @@ def vector_search(
         params["doc_hash"] = document_hash
 
     try:
+        # Return similarity plus citation metadata; the stored vectors themselves stay in PostgreSQL.
         rows = db.execute(sql, params).fetchall()
     except Exception as exc:
         logger.error("Vector search SQL error (%s)", type(exc).__name__)

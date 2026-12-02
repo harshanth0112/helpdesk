@@ -1,105 +1,78 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ShieldCheck, Zap, Lock } from 'lucide-react';
+import { LockKeyhole } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
+const currentYear = new Date().getFullYear();
+const dashboards = {
+  employee: '/employee/dashboard',
+  technician: '/technician/dashboard',
+  admin: '/admin/dashboard',
+};
+
+// Public landing page introducing the Smart Helpdesk platform with links to /login and /register.
 export const HomePage = () => {
+  const { user, loading } = useAuth();
+  const accessPath = user ? dashboards[user.role] ?? '/dashboard' : loading ? '/dashboard' : '/login';
+  const accessLabel = user ? 'Open Dashboard' : loading ? 'Open Helpdesk' : 'Sign in to Helpdesk';
+
   return (
-    <div className="min-h-screen bg-white text-black selection:bg-black selection:text-white flex flex-col justify-between">
-      {/* Navigation Header */}
-      <header className="border-b border-neutral-200 px-6 md:px-12 py-5 flex items-center justify-between bg-white sticky top-0 z-40">
-        <div className="flex items-center gap-2.5">
-          <img src="/logo.png" alt="Smart Helpdesk Logo" className="w-6 h-6 object-contain" />
-          <span className="font-mono text-sm tracking-widest uppercase font-bold">SMART HELPDESK</span>
+    <div className="relative isolate flex min-h-dvh flex-col bg-white text-neutral-950">
+      <div
+        aria-hidden="true"
+        className="editorial-grid pointer-events-none absolute inset-y-0 left-0 -z-10 hidden w-1/2 bg-neutral-950 lg:block"
+      />
+      <header className="grid sm:grid-cols-[1fr_auto] lg:grid-cols-2">
+        <div className="flex items-center gap-3 bg-neutral-950 px-6 pt-7 text-white sm:px-10 lg:bg-transparent lg:px-12 lg:pt-12 xl:px-16 xl:pt-16">
+          <img src="/logo.png" alt="" width="28" height="28" className="size-7 shrink-0 object-contain invert" />
+          <span className="font-mono text-xs font-bold tracking-[0.16em] uppercase">Smart Helpdesk</span>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="hidden items-center justify-end sm:flex sm:bg-neutral-950 sm:pt-7 sm:pr-10 lg:bg-transparent lg:px-12 lg:pt-8 xl:px-16">
           <Link
-            to="/login"
-            className="text-xs font-mono uppercase tracking-wider text-neutral-700 hover:text-black transition-colors"
+            to={accessPath}
+            className="inline-flex min-h-11 items-center border border-white/30 px-4 font-mono text-xs font-semibold tracking-wider text-white uppercase transition-colors hover:bg-white/10 focus-visible:outline-white lg:border-neutral-200 lg:text-neutral-950 lg:hover:bg-neutral-100 lg:focus-visible:outline-neutral-950"
           >
-            Sign In
-          </Link>
-          <Link
-            to="/register"
-            className="px-4 py-2 bg-black text-white text-xs font-mono uppercase tracking-wider font-semibold hover:bg-neutral-800 transition-colors"
-          >
-            Get Started
+            {user ? 'Dashboard' : loading ? 'Helpdesk' : 'Sign in'}
           </Link>
         </div>
       </header>
 
-      {/* Hero Section (ui.md Section 12) */}
-      <main className="flex-1">
-        <section className="px-6 md:px-12 py-20 md:py-32 max-w-6xl mx-auto border-b border-neutral-200">
-          <div className="inline-block px-3 py-1 bg-neutral-100 text-neutral-800 text-xs font-mono uppercase tracking-widest mb-6">
-            Enterprise ITSM Platform
-          </div>
-          <h1 className="text-5xl md:text-8xl font-black uppercase tracking-tighter leading-none mb-8">
-            IT SUPPORT,
-            <br />
-            SIMPLIFIED.
-          </h1>
-          <p className="text-base md:text-xl text-neutral-600 max-w-2xl font-normal leading-relaxed mb-10">
-            A bold, high-performance IT helpdesk management suite engineered for modern enterprises. Role-scoped visibility, cryptographically secure audit trails, and automated queue dispatch.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4">
-            <Link
-              to="/register"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-black text-white text-xs font-mono uppercase tracking-widest font-semibold hover:bg-neutral-800 transition-colors"
+      <main className="grid flex-1 grid-rows-[auto_1fr] lg:grid-cols-2 lg:grid-rows-1">
+        <section
+          aria-labelledby="helpdesk-title"
+          className="relative isolate bg-neutral-950 px-6 pt-10 pb-12 text-white sm:px-10 sm:pt-14 sm:pb-16 lg:bg-transparent lg:px-12 lg:pt-14 xl:px-16"
+        >
+          <div aria-hidden="true" className="editorial-grid pointer-events-none absolute inset-0 -z-10 lg:hidden" />
+          <div className="max-w-xl">
+            <h1
+              id="helpdesk-title"
+              className="text-[clamp(2.5rem,5.7vw,4.5rem)] leading-none font-black tracking-[-0.055em] uppercase lg:text-[clamp(2.75rem,4.55vw,5rem)]"
             >
-              <span>Deploy Workspace</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              to="/login"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 border border-neutral-300 text-xs font-mono uppercase tracking-widest text-neutral-800 hover:bg-neutral-100 transition-colors"
-            >
-              <span>Employee Portal</span>
-            </Link>
+              IT Support,<br />
+              Simplified.
+            </h1>
+            <p className="mt-6 inline-flex items-center gap-2.5 text-sm text-neutral-300 sm:mt-7">
+              <LockKeyhole className="size-4 shrink-0" aria-hidden="true" />
+              Authorized users only
+            </p>
           </div>
         </section>
 
-        {/* Feature Grid */}
-        <section className="px-6 md:px-12 py-20 max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="border border-neutral-200 p-8 space-y-4">
-            <ShieldCheck className="w-7 h-7 text-black" />
-            <h3 className="text-base font-bold uppercase font-mono tracking-tight">Role-Based Access</h3>
-            <p className="text-xs text-neutral-600 leading-relaxed">
-              Strict RBAC enforcement across Employee, Technician, and Admin domains preventing IDOR and privilege escalation.
-            </p>
+        <div className="grid place-items-center px-6 py-10 sm:px-10 lg:px-12 xl:px-16">
+          <div className="w-full max-w-[26rem] border-y border-neutral-200 py-6 sm:py-8">
+            <Link
+              to={accessPath}
+              className="inline-flex min-h-13 w-full items-center justify-center bg-black px-5 py-3 text-center font-mono text-sm font-semibold tracking-wider text-white uppercase transition-colors hover:bg-neutral-800 active:bg-neutral-700"
+            >
+              {accessLabel}
+            </Link>
           </div>
-
-          <div className="border border-neutral-200 p-8 space-y-4">
-            <Zap className="w-7 h-7 text-black" />
-            <h3 className="text-base font-bold uppercase font-mono tracking-tight">State Engine</h3>
-            <p className="text-xs text-neutral-600 leading-relaxed">
-              Finite ticket state transitions from ingestion to resolution with resolution summaries and audit logging.
-            </p>
-          </div>
-
-          <div className="border border-neutral-200 p-8 space-y-4">
-            <Lock className="w-7 h-7 text-black" />
-            <h3 className="text-base font-bold uppercase font-mono tracking-tight">Argon2id Security</h3>
-            <p className="text-xs text-neutral-600 leading-relaxed">
-              OWASP-compliant password hashing, JWT refresh token rotation with reuse detection, and login rate limiting.
-            </p>
-          </div>
-        </section>
+        </div>
       </main>
 
-      {/* Dark Footer */}
-      <footer className="bg-[#0A0A0A] text-white px-6 md:px-12 py-12 border-t border-neutral-900">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <div className="w-3 h-3 bg-white" />
-              <span className="font-mono text-xs uppercase tracking-widest font-bold">SMART IT HELPDESK</span>
-            </div>
-            <p className="text-[11px] font-mono text-neutral-500 uppercase">
-              Production Release Phase 7
-            </p>
-          </div>
-          <div className="text-xs font-mono text-neutral-500">
-            © {new Date().getFullYear()} Enterprise Systems Inc. All rights reserved.
+      <footer className="grid lg:grid-cols-2">
+        <div className="bg-neutral-950 px-6 text-neutral-300 sm:px-10 lg:bg-transparent lg:px-12 xl:px-16">
+          <div className="border-t border-white/15 py-5 font-mono text-xs sm:py-6 lg:py-8 xl:pb-12">
+            © {currentYear} Smart IT Helpdesk
           </div>
         </div>
       </footer>

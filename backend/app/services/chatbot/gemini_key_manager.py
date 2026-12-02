@@ -1,3 +1,6 @@
+# Shared Gemini key and request manager for generation and embeddings. It tracks rate budgets, retry
+# and failover state, and reports key identifiers in diagnostics.
+
 """Shared Gemini key selection, retry, failover, and request-budget controls."""
 
 from __future__ import annotations
@@ -21,36 +24,44 @@ logger = logging.getLogger(__name__)
 T = TypeVar("T")
 
 
+# Raised when all Gemini keys fail with transient errors or no usable key exists.
 class GeminiUnavailableError(RuntimeError):
     """Gemini is temporarily unavailable or has no usable configured key."""
 
 
+# Raised when Gemini reports a project-level quota exhaustion (shared across all keys).
 class GeminiProjectQuotaError(GeminiUnavailableError):
     """A project-level quota is exhausted; other keys share that quota."""
 
 
+# Raised when Gemini API keys are missing or fail authentication (401/403).
 class GeminiConfigurationError(GeminiUnavailableError):
     """Gemini credentials or server configuration need operator attention."""
 
 
+# Raised when Gemini rejects a malformed request (4xx non-auth/non-429) that should not retry.
 class GeminiRequestError(RuntimeError):
     """Gemini rejected a request that should not be retried."""
 
 
+# Raised when per-user or global RPM request budgets are exceeded; carries retry_after seconds.
 class GeminiRateLimitError(RuntimeError):
     """An application-level request budget has been reached."""
 
+    # Store message and non-negative retry_after seconds for HTTP 429 Retry-After headers.
     def __init__(self, message: str, retry_after: float) -> None:
         super().__init__(message)
         self.retry_after = max(0.0, retry_after)
 
 
+# Immutable holder for a named Gemini API key (replaces raw key in logs with identifier).
 @dataclass(frozen=True)
 class ConfiguredGeminiKey:
     identifier: str
     api_key: str = field(repr=False)
 
 
+# Normalized classification of a Gemini SDK exception used by execute() for retry/failover decisions.
 @dataclass(frozen=True)
 class _ErrorInfo:
     category: str
@@ -60,9 +71,11 @@ class _ErrorInfo:
     retry_after: float | None = None
 
 
+# Thread-safe singleton managing Gemini key rotation, retries, failover, and RPM rate budgets.
 class GeminiKeyManager:
     """Thread-safe manager shared by Gemini generation and embedding calls."""
 
+    # Initialize thread lock, per-key metrics, rolling request windows, and load configured keys.
     def __init__(
         self,
         settings_obj: Any = settings,
@@ -85,6 +98,7 @@ class GeminiKeyManager:
         self._user_requests: dict[str, deque[float]] = defaultdict(deque)
         self.reload(keys)
 
+    # Deduplicate and load GEMINI_API_KEY_1..3 + legacy GEMINI_API_KEY, resetting state and metrics.
     def reload(self, keys: list[tuple[str, str]] | None = None) -> None:
         """Reload keys from the application settings, keeping first duplicates."""
         configured = keys if keys is not None else self._configured_values()
@@ -114,6 +128,7 @@ class GeminiKeyManager:
                 for key in unique
             }
 
+    # Collect numbered and legacy Gemini API keys from settings in priority order.
     def _configured_values(self) -> list[tuple[str, str]]:
         values = [
             (f"KEY_{index}", getattr(self._settings, f"GEMINI_API_KEY_{index}", ""))
@@ -123,16 +138,19 @@ class GeminiKeyManager:
         values.append(("KEY_LEGACY", getattr(self._settings, "GEMINI_API_KEY", "")))
         return values
 
+    # Return total number of deduplicated Gemini API keys loaded.
     @property
     def configured_key_count(self) -> int:
         with self._lock:
             return len(self._keys)
 
+    # Return tuple of safe key identifiers (e.g. ("KEY_1", "KEY_2")).
     @property
     def key_identifiers(self) -> tuple[str, ...]:
         with self._lock:
             return tuple(key.identifier for key in self._keys)
 
+    # Return the next available key identifier starting from _current_index.
     @property
     def current_key_identifier(self) -> str | None:
         with self._lock:
@@ -147,11 +165,13 @@ class GeminiKeyManager:
                     return key.identifier
             return None
 
+    # Return a copy of per-key request, retry, failover, and latency counters.
     def metrics_snapshot(self) -> dict[str, dict[str, Any]]:
         """Return aggregate metrics containing identifiers and counts only."""
         with self._lock:
             return {key: values.copy() for key, values in self._metrics.items()}
 
+    # Return a cached SDK client for the given key, creating it once via factory if needed.
     def get_client(
         self,
         key: ConfiguredGeminiKey,
@@ -165,6 +185,8 @@ class GeminiKeyManager:
                 self._clients[key.identifier] = client
             return client
 
+    # Charge the authenticated user budget before processing a chat turn. The route translates a
+    # budget failure into a Retry-After response.
     def check_user_request(self, user_id: Any) -> None:
         """Enforce the existing per-user chatbot rate setting."""
         limit, window = self._parse_rate(self._settings.CHATBOT_RATE_LIMIT_USER)
@@ -180,6 +202,8 @@ class GeminiKeyManager:
                 )
             bucket.append(now)
 
+    # Run a supplied Gemini request against configured clients. This shared path handles recoverable
+    # failures for embeddings and text generation and propagates normalized errors.
     def execute(
         self,
         operation: str,
@@ -211,6 +235,7 @@ class GeminiKeyManager:
                 first = 0
         else:
             first = 0
+        # Rotate keys starting from _current_index so traffic distributes evenly and failed keys fail over.
         ordered = keys[first:] + keys[:first]
         if not failover_enabled:
             ordered = ordered[:1]
@@ -257,6 +282,7 @@ class GeminiKeyManager:
                             "Gemini rejected the request. Check the request parameters and configured model."
                         ) from None
                     if info.project_scoped_quota:
+                        # Project-level quota is shared across all keys, so failing over to another key won't help.
                         self._log_final(operation, key.identifier, "project_quota", retries_total, failovers, started, False)
                         raise GeminiProjectQuotaError(
                             "Gemini project quota is temporarily exhausted. Please try again later."
@@ -293,6 +319,8 @@ class GeminiKeyManager:
             "Gemini is temporarily unavailable. Please try again shortly."
         ) from None
 
+    # Account for outbound Gemini calls in a shared rolling budget, including work that makes multiple
+    # provider requests.
     def _reserve_api_request(self) -> None:
         limit = max(1, int(self._settings.GEMINI_MAX_REQUESTS_PER_MINUTE))
         window = 60.0
@@ -306,11 +334,13 @@ class GeminiKeyManager:
                 )
             self._api_requests.append(now)
 
+    # Drop timestamps older than window seconds from a sliding-window deque.
     @staticmethod
     def _prune(bucket: deque[float], now: float, window: float) -> None:
         while bucket and now - bucket[0] >= window:
             bucket.popleft()
 
+    # Parse rate-limit strings like "20/minute" into (count, window_seconds).
     @staticmethod
     def _parse_rate(value: str) -> tuple[int, float]:
         match = re.fullmatch(r"\s*(\d+)\s*/\s*(second|minute|hour|day)s?\s*", str(value), re.I)
@@ -324,6 +354,7 @@ class GeminiKeyManager:
         }[match.group(2).lower()]
         return int(match.group(1)), duration
 
+    # Compute jittered exponential backoff, or abort if Retry-After exceeds GEMINI_MAX_BACKOFF_SECONDS.
     def _retry_delay(self, retry_index: int, retry_after: float | None) -> float | None:
         maximum = max(0.0, float(self._settings.GEMINI_MAX_BACKOFF_SECONDS))
         base = min(maximum, 0.5 * (2 ** retry_index))
@@ -333,6 +364,8 @@ class GeminiKeyManager:
         return max(jitter, retry_after or 0.0)
 
     @staticmethod
+    # Reduce SDK exceptions to retry and failover signals so callers can handle rate, credential and
+    # request failures consistently.
     def _classify_error(error: Exception) -> _ErrorInfo:
         status = GeminiKeyManager._status_code(error)
         retry_after = GeminiKeyManager._retry_after(error)
@@ -364,6 +397,7 @@ class GeminiKeyManager:
             return _ErrorInfo("network_error", retryable=True, retry_after=retry_after)
         return _ErrorInfo("provider_error")
 
+    # Extract an HTTP status code (100-599) from an exception or its nested response object.
     @staticmethod
     def _status_code(error: Exception) -> int | None:
         values = [getattr(error, "status_code", None), getattr(error, "code", None)]
@@ -379,6 +413,7 @@ class GeminiKeyManager:
                 return numeric
         return None
 
+    # Parse numeric or HTTP-date Retry-After header from an error response.
     @staticmethod
     def _retry_after(error: Exception) -> float | None:
         response = getattr(error, "response", None)
@@ -401,6 +436,7 @@ class GeminiKeyManager:
             except (TypeError, ValueError, OverflowError):
                 return None
 
+    # Detect project-wide quota exhaustion in error details so failover does not retry sibling keys.
     @staticmethod
     def _project_quota(error: Exception) -> bool:
         details = getattr(error, "details", None)
@@ -412,6 +448,7 @@ class GeminiKeyManager:
             or ("project" in evidence and "quota" in evidence)
         )
 
+    # Increment per-key request, success/failure, and elapsed duration counters.
     def _record(
         self,
         key_id: str,
@@ -427,17 +464,21 @@ class GeminiKeyManager:
             metric["successes"] += int(success)
             metric["duration_ms"] += duration_ms
 
+    # Increment retry counter for a key.
     def _record_retry(self, key_id: str) -> None:
         with self._lock:
             self._metrics[key_id]["retries"] += 1
 
+    # Increment failover counter when switching away from a key.
     def _record_failover(self, key_id: str) -> None:
         with self._lock:
             self._metrics[key_id]["failovers"] += 1
 
+    # Return elapsed milliseconds since a monotonic start timestamp.
     def _elapsed_ms(self, started: float) -> float:
         return round((self._monotonic() - started) * 1000, 1)
 
+    # Emit structured completion log with key identifier (never the secret) and outcome.
     def _log_final(
         self,
         operation: str,

@@ -1,3 +1,5 @@
+// Admin screen for account approval, role updates, suspension and archival.
+
 import React, { useState, useEffect, useMemo } from 'react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -20,6 +22,7 @@ import {
   Trash2,
 } from 'lucide-react';
 
+// Admin directory page for reviewing pending registrations, editing roles, suspending, and soft-deleting users.
 export const UserManagementPage = () => {
   const { user: currentAdmin } = useAuth();
   const [activeTab, setActiveTab] = useState('pending'); // 'pending' | 'all' | 'active' | 'suspended'
@@ -60,6 +63,7 @@ export const UserManagementPage = () => {
   const [saving, setSaving] = useState(false);
   const { success, error } = useToast();
 
+  // Submit user soft-delete request with optional audit reason to DELETE /admin/users/{id}.
   const handleConfirmDelete = async (e) => {
     e.preventDefault();
     if (!deleteTarget) return;
@@ -80,12 +84,15 @@ export const UserManagementPage = () => {
     }
   };
 
+  // Open the soft-delete confirmation modal for the selected user account.
   const handleOpenDeleteModal = (u) => {
     setDeleteTarget(u);
     setDeleteReason('');
     setIsDeleteModalOpen(true);
   };
 
+  // Combine the account and pending-approval responses from the admin router for the management
+  // view.
   const fetchAllData = async () => {
     try {
       setLoading(true);
@@ -161,6 +168,7 @@ export const UserManagementPage = () => {
     return filteredData.slice(start, start + pageSize);
   }, [filteredData, page]);
 
+  // Toggle asc/desc sorting on a user table column and reset to page 1.
   const handleSort = (field) => {
     if (sortField === field) {
       setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
@@ -171,12 +179,14 @@ export const UserManagementPage = () => {
     setPage(1);
   };
 
+  // Open the role-edit modal pre-populated with the user's current role.
   const handleOpenRoleModal = (u) => {
     setSelectedUser(u);
     setNewRole(u.role);
     setIsRoleModalOpen(true);
   };
 
+  // Persist the updated role via PATCH /admin/users/{id}/role and refresh the directory.
   const handleSaveRole = async (e) => {
     e.preventDefault();
     setSaving(true);
@@ -192,12 +202,14 @@ export const UserManagementPage = () => {
     }
   };
 
+  // Open the registration-rejection modal for a pending applicant.
   const handleOpenRejectModal = (u) => {
     setRejectTarget(u);
     setRejectionReason('');
     setIsRejectModalOpen(true);
   };
 
+  // Submit registration rejection with optional reason to PATCH /admin/users/{id}/reject.
   const handleConfirmReject = async (e) => {
     e.preventDefault();
     setSaving(true);
@@ -215,6 +227,7 @@ export const UserManagementPage = () => {
     }
   };
 
+  // Route the confirmed account action to approval or status endpoints.
   const handleConfirmSensitiveAction = async () => {
     if (!confirmAction) return;
     setSaving(true);
@@ -245,12 +258,25 @@ export const UserManagementPage = () => {
     }
   };
 
+  const sortableHeading = (field, label) => (
+    <th
+      scope="col"
+      className="px-3.5 py-2"
+      aria-sort={sortField === field ? (sortOrder === 'asc' ? 'ascending' : 'descending') : undefined}
+    >
+      <button type="button" onClick={() => handleSort(field)} className="inline-flex min-h-10 items-center gap-2 rounded px-1 hover:bg-neutral-200">
+        {label}
+        <ArrowUpDown className="size-3" aria-hidden="true" />
+      </button>
+    </th>
+  );
+
   return (
     <div className="space-y-6 animate-fade-in font-sans">
       <PageHeader
         category="Administration"
         title="User & Access Governance"
-        description="Review pending employee onboarding requests, assign enterprise roles, and audit account lifecycle states."
+        description="Review registration requests, manage roles, and check account status."
       />
 
       {/* Tabs */}
@@ -331,6 +357,7 @@ export const UserManagementPage = () => {
           <Search className="w-4 h-4 absolute left-3 top-2.5 text-neutral-400" />
           <input
             type="text"
+            aria-label="Search users"
             value={searchTerm}
             onChange={(e) => {
               setSearchTerm(e.target.value);
@@ -345,6 +372,7 @@ export const UserManagementPage = () => {
           <div className="flex items-center gap-2">
             <Filter className="w-3.5 h-3.5 text-neutral-500" />
             <select
+              aria-label="Filter by role"
               value={roleFilter}
               onChange={(e) => {
                 setRoleFilter(e.target.value);
@@ -381,38 +409,14 @@ export const UserManagementPage = () => {
         />
       ) : activeTab === 'pending' ? (
         /* Pending Registrations Table */
-        <div className="border border-neutral-200 overflow-x-auto bg-white">
-          <table className="w-full text-left text-xs border-collapse">
+        <div className="workspace-panel overflow-x-auto">
+          <table className="workspace-table w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-neutral-50 border-b border-neutral-200 font-mono uppercase tracking-wider text-neutral-600">
-                <th
-                  className="p-3.5 cursor-pointer hover:text-black transition-colors"
-                  onClick={() => handleSort('id')}
-                >
-                  <div className="flex items-center gap-1">
-                    <span>ID</span>
-                    <ArrowUpDown className="w-3 h-3" />
-                  </div>
-                </th>
-                <th
-                  className="p-3.5 cursor-pointer hover:text-black transition-colors"
-                  onClick={() => handleSort('first_name')}
-                >
-                  <div className="flex items-center gap-1">
-                    <span>Applicant</span>
-                    <ArrowUpDown className="w-3 h-3" />
-                  </div>
-                </th>
+                {sortableHeading('id', 'ID')}
+                {sortableHeading('first_name', 'Applicant')}
                 <th className="p-3.5">Department & Phone</th>
-                <th
-                  className="p-3.5 cursor-pointer hover:text-black transition-colors"
-                  onClick={() => handleSort('created_at')}
-                >
-                  <div className="flex items-center gap-1">
-                    <span>Requested</span>
-                    <ArrowUpDown className="w-3 h-3" />
-                  </div>
-                </th>
+                {sortableHeading('created_at', 'Requested')}
                 <th className="p-3.5">Assign Role</th>
                 <th className="p-3.5 text-right">Review Actions</th>
               </tr>
@@ -434,6 +438,7 @@ export const UserManagementPage = () => {
                   </td>
                   <td className="p-3.5">
                     <select
+                      aria-label={`Role for ${u.first_name} ${u.last_name}`}
                       value={approvalRoles[u.id] || 'employee'}
                       onChange={(e) =>
                         setApprovalRoles((prev) => ({ ...prev, [u.id]: e.target.value }))
@@ -479,40 +484,16 @@ export const UserManagementPage = () => {
         </div>
       ) : (
         /* All Users / Active / Suspended Table */
-        <div className="border border-neutral-200 overflow-x-auto bg-white">
-          <table className="w-full text-left text-xs border-collapse">
+        <div className="workspace-panel overflow-x-auto">
+          <table className="workspace-table w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-neutral-50 border-b border-neutral-200 font-mono uppercase tracking-wider text-neutral-600">
-                <th
-                  className="p-3.5 cursor-pointer hover:text-black transition-colors"
-                  onClick={() => handleSort('id')}
-                >
-                  <div className="flex items-center gap-1">
-                    <span>ID</span>
-                    <ArrowUpDown className="w-3 h-3" />
-                  </div>
-                </th>
-                <th
-                  className="p-3.5 cursor-pointer hover:text-black transition-colors"
-                  onClick={() => handleSort('first_name')}
-                >
-                  <div className="flex items-center gap-1">
-                    <span>User Information</span>
-                    <ArrowUpDown className="w-3 h-3" />
-                  </div>
-                </th>
+                {sortableHeading('id', 'ID')}
+                {sortableHeading('first_name', 'User Information')}
                 <th className="p-3.5">Department</th>
                 <th className="p-3.5">Account Status</th>
                 <th className="p-3.5">Role</th>
-                <th
-                  className="p-3.5 cursor-pointer hover:text-black transition-colors"
-                  onClick={() => handleSort('created_at')}
-                >
-                  <div className="flex items-center gap-1">
-                    <span>Registered</span>
-                    <ArrowUpDown className="w-3 h-3" />
-                  </div>
-                </th>
+                {sortableHeading('created_at', 'Registered')}
                 <th className="p-3.5 text-right">Actions</th>
               </tr>
             </thead>
@@ -598,8 +579,10 @@ export const UserManagementPage = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-mono uppercase text-neutral-700 mb-1">Assign Role</label>
+            <label htmlFor="user-management-role" className="block text-xs font-mono uppercase text-neutral-700 mb-1">Assign Role</label>
             <select
+              id="user-management-role"
+              name="role"
               value={newRole}
               onChange={(e) => setNewRole(e.target.value)}
               className="w-full p-2.5 border border-neutral-300 text-xs font-mono rounded-none uppercase focus:outline-none focus:border-black"
@@ -640,10 +623,12 @@ export const UserManagementPage = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-mono uppercase text-neutral-700 mb-1">
+            <label htmlFor="user-management-rejection-reason" className="block text-xs font-mono uppercase text-neutral-700 mb-1">
               Rejection Reason (Optional)
             </label>
             <textarea
+              id="user-management-rejection-reason"
+              name="rejection-reason"
               rows={3}
               value={rejectionReason}
               onChange={(e) => setRejectionReason(e.target.value)}
@@ -687,10 +672,12 @@ export const UserManagementPage = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-mono uppercase text-neutral-700 mb-1">
+            <label htmlFor="user-management-delete-reason" className="block text-xs font-mono uppercase text-neutral-700 mb-1">
               Reason for Deletion (Optional)
             </label>
             <textarea
+              id="user-management-delete-reason"
+              name="delete-reason"
               rows={3}
               value={deleteReason}
               onChange={(e) => setDeleteReason(e.target.value)}

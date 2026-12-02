@@ -1,3 +1,6 @@
+# Shared settings for FastAPI, SQLAlchemy, mail and the AI adapters. Pydantic reads runtime
+# configuration and validates production secrets before consumers initialize.
+
 from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -5,6 +8,7 @@ DEV_DB_PASSWORD = "helpdesk_secure_pass_phase2"
 DEV_JWT_SECRET_KEY = "change-this-to-a-long-random-secret-min-32-chars-dev-only"
 
 
+# Central Pydantic settings object loaded from environment variables and .env.
 class Settings(BaseSettings):
     PROJECT_NAME: str = "Smart IT Helpdesk Management System"
     ENVIRONMENT: str = "development"
@@ -83,6 +87,7 @@ class Settings(BaseSettings):
     CHATBOT_CHUNK_OVERLAP: int = 50       # Overlap between consecutive chunks
     CHATBOT_KNOWLEDGE_BASE_ENABLED: bool = True
 
+    # Normalize string environment values (e.g. "release", "false") into a boolean DEBUG flag.
     @field_validator("DEBUG", mode="before")
     def parse_debug(cls, v):
         if isinstance(v, str):
@@ -93,20 +98,25 @@ class Settings(BaseSettings):
                 return True
         return v
 
+    # Parse comma-separated ALLOWED_ORIGINS env strings into a clean list for CORSMiddleware.
     @field_validator("ALLOWED_ORIGINS", mode="before")
     def parse_allowed_origins(cls, v):
         if isinstance(v, str):
             return [origin.strip() for origin in v.split(",") if origin.strip()]
         return v
 
+    # Block startup in production if default dev secrets or missing DB credentials are used.
     @model_validator(mode="after")
     def validate_production_secrets(self):
+        # Skip strict secret checks during local development
         if not self.is_production:
             return self
 
+        # In production, refuse to boot with the default dev JWT key or a short key
         if self.JWT_SECRET_KEY == DEV_JWT_SECRET_KEY or len(self.JWT_SECRET_KEY) < 32:
             raise ValueError("Production requires a non-default JWT_SECRET_KEY of at least 32 characters.")
 
+        # In production, require either DATABASE_URL or a non-default DB password
         if not self.DATABASE_URL and (
             not self.DB_PASSWORD or self.DB_PASSWORD == DEV_DB_PASSWORD
         ):
@@ -114,6 +124,7 @@ class Settings(BaseSettings):
 
         return self
 
+    # Normalize DATABASE_URL to postgresql+psycopg:// for SQLAlchemy (db/session.py) and Alembic.
     @property
     def sync_database_url(self) -> str:
         """
@@ -138,6 +149,7 @@ class Settings(BaseSettings):
             f"@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
         )
 
+    # True when ENVIRONMENT is set to "production"; gates docs, logging, and secret checks.
     @property
     def is_production(self) -> bool:
         return self.ENVIRONMENT.lower() == "production"

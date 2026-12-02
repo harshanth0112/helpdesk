@@ -1,3 +1,6 @@
+# Runs a fixed query set against the hybrid retrieval pipeline and reports ranked knowledge passages
+# for inspection.
+
 """
 Phase 16 Hybrid RAG Evaluation Script.
 
@@ -22,6 +25,7 @@ QUERIES = [
     ("F: Unrelated",        "What is the best recipe for chocolate cake"),
 ]
 
+# Run the 6 benchmark queries through KnowledgeService.search and print RRF rankings.
 def main():
     print(f"\n{'='*72}")
     print("PHASE 16 — HYBRID RAG RETRIEVAL EVALUATION")

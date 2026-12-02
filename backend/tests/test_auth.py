@@ -1,3 +1,6 @@
+# Exercises registration, approval-aware login, JWT checks, refresh rotation, logout and password reset
+# through isolated FastAPI dependencies.
+
 """
 backend/tests/test_auth.py — Comprehensive Phase 4 auth test suite.
 

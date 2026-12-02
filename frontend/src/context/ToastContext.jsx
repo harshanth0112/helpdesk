@@ -1,15 +1,20 @@
+// Provides transient status messages to pages and layouts.
+
 import React, { createContext, useContext, useState } from 'react';
 import { X, CheckCircle2, AlertCircle, Info, AlertTriangle } from 'lucide-react';
 
 const ToastContext = createContext(null);
 
+// Context provider rendering and auto-dismissing global toast notifications.
 export const ToastProvider = ({ children }) => {
   const [toasts, setToasts] = useState([]);
 
+  // Remove a toast notification by ID.
   const removeToast = (id) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
+  // Queue a toast message and schedule automatic dismissal after duration ms.
   const addToast = (message, type = 'info', duration = 4000) => {
     const id = Date.now() + Math.random();
     setToasts((prev) => [...prev, { id, message, type }]);
@@ -21,6 +26,7 @@ export const ToastProvider = ({ children }) => {
     }
   };
 
+  // Convenience helpers for typed toast notifications.
   const success = (msg) => addToast(msg, 'success');
   const error = (msg) => addToast(msg, 'error');
   const warning = (msg) => addToast(msg, 'warning');
@@ -60,6 +66,7 @@ export const ToastProvider = ({ children }) => {
   );
 };
 
+// Hook exposing { addToast, success, error, warning, info } to pages and components.
 export const useToast = () => {
   const context = useContext(ToastContext);
   if (!context) {

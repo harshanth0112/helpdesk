@@ -1,3 +1,6 @@
+// Loads a ticket by route ID and coordinates comments, history, attachments and permitted updates
+// through routes/tickets.py.
+
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -18,6 +21,7 @@ import {
   Trash2,
 } from 'lucide-react';
 
+// Detailed ticket view displaying description, attachments, comments, audit timeline, and role actions.
 export const TicketDetailsPage = () => {
   const { ticketId } = useParams();
   const navigate = useNavigate();
@@ -31,12 +35,10 @@ export const TicketDetailsPage = () => {
   const [loading, setLoading] = useState(true);
   const [errorState, setErrorState] = useState(false);
 
-  // Comment input state
   const [commentText, setCommentText] = useState('');
   const [isInternal, setIsInternal] = useState(false);
   const [submittingComment, setSubmittingComment] = useState(false);
 
-  // Attachment upload state
   const [uploading, setUploading] = useState(false);
 
   // Technician / Admin status controls
@@ -45,17 +47,16 @@ export const TicketDetailsPage = () => {
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [isConfirmStatusModalOpen, setIsConfirmStatusModalOpen] = useState(false);
 
-  // Admin assignment state
   const [assigneeId, setAssigneeId] = useState('');
   const [technicians, setTechnicians] = useState([]);
 
-  // Soft Delete modals state
   const [deleteTicketModal, setDeleteTicketModal] = useState(false);
   const [deleteCommentModal, setDeleteCommentModal] = useState(null);
   const [deleteAttachmentModal, setDeleteAttachmentModal] = useState(null);
   const [deleteReason, setDeleteReason] = useState('');
   const [deleting, setDeleting] = useState(false);
 
+  // Load ticket data in parallel. Attachments and audit history can fail independently.
   const fetchTicketData = async () => {
     try {
       setLoading(true);
@@ -89,6 +90,7 @@ export const TicketDetailsPage = () => {
     fetchTicketData();
   }, [ticketId]);
 
+  // Post a public reply or internal staff note to POST /tickets/{id}/comments and refresh.
   const handleAddComment = async (e) => {
     e.preventDefault();
     if (!commentText.trim()) return;
@@ -109,6 +111,7 @@ export const TicketDetailsPage = () => {
     }
   };
 
+  // Validate file extension/size and upload multipart form data to POST /tickets/{id}/attachments.
   const handleFileUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -141,6 +144,7 @@ export const TicketDetailsPage = () => {
     }
   };
 
+  // Fetch the file as an authenticated blob and trigger a browser download via a temporary URL.
   const handleDownloadAttachment = async (att) => {
     try {
       const res = await api.get(`/tickets/attachments/${att.id}/download`, {
@@ -158,6 +162,7 @@ export const TicketDetailsPage = () => {
     }
   };
 
+  // Admin-only soft delete moving the ticket to the Recycle Bin via DELETE /tickets/{id}.
   const handleDeleteTicket = async () => {
     setDeleting(true);
     try {
@@ -174,6 +179,7 @@ export const TicketDetailsPage = () => {
     }
   };
 
+  // Admin-only soft delete moving the selected comment to the Recycle Bin.
   const handleDeleteComment = async () => {
     if (!deleteCommentModal) return;
     setDeleting(true);
@@ -192,6 +198,7 @@ export const TicketDetailsPage = () => {
     }
   };
 
+  // Admin-only soft delete moving the selected attachment metadata to the Recycle Bin.
   const handleDeleteAttachment = async () => {
     if (!deleteAttachmentModal) return;
     setDeleting(true);
@@ -210,6 +217,7 @@ export const TicketDetailsPage = () => {
     }
   };
 
+  // ticket_service.py checks the transition and records the change.
   const handleUpdateStatus = async () => {
     setUpdatingStatus(true);
     try {
@@ -227,6 +235,7 @@ export const TicketDetailsPage = () => {
     }
   };
 
+  // Refresh the ticket after assignment so the page shows the state saved by the API.
   const handleAssign = async () => {
     try {
       await api.patch(`/tickets/${ticketId}/assign`, {
@@ -244,7 +253,7 @@ export const TicketDetailsPage = () => {
       <div className="space-y-6 animate-fade-in">
         <div className="h-12 bg-neutral-100 animate-pulse" />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-4">
+          <div className="xl:col-span-2 space-y-4">
             <div className="h-40 bg-neutral-100 border border-neutral-200 animate-pulse" />
             <div className="h-60 bg-neutral-100 border border-neutral-200 animate-pulse" />
           </div>
@@ -286,11 +295,11 @@ export const TicketDetailsPage = () => {
         }
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 xl:gap-8">
         {/* Left 2 Columns: Description, Attachments, Comments, Audit Timeline */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="xl:col-span-2 space-y-6">
           {/* Ticket Description */}
-          <div className="border border-neutral-200 p-6 bg-white space-y-3">
+          <div className="workspace-panel p-4 sm:p-6 space-y-3">
             <span className="text-[11px] font-mono uppercase tracking-widest text-neutral-500 font-bold block">
               Problem Description
             </span>
@@ -309,7 +318,7 @@ export const TicketDetailsPage = () => {
           </div>
 
           {/* Attachments Section */}
-          <div className="border border-neutral-200 p-6 bg-white space-y-4">
+          <div className="workspace-panel p-4 sm:p-6 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-neutral-200">
               <span className="text-xs font-mono uppercase tracking-widest text-neutral-700 font-bold flex items-center gap-2">
                 <Paperclip className="w-4 h-4" />
@@ -378,7 +387,7 @@ export const TicketDetailsPage = () => {
           </div>
 
           {/* Comments & Activity Section */}
-          <div className="border border-neutral-200 p-6 bg-white space-y-6">
+          <div className="workspace-panel p-4 sm:p-6 space-y-6">
             <div className="flex items-center justify-between pb-3 border-b border-neutral-200">
               <span className="text-xs font-mono uppercase tracking-widest text-neutral-700 font-bold flex items-center gap-2">
                 <MessageSquare className="w-4 h-4" />
@@ -437,6 +446,7 @@ export const TicketDetailsPage = () => {
               <textarea
                 required
                 rows={3}
+                aria-label="Write a comment"
                 value={commentText}
                 onChange={(e) => setCommentText(e.target.value)}
                 placeholder="Write an update, provide technical details, or ask a question..."
@@ -469,7 +479,7 @@ export const TicketDetailsPage = () => {
           </div>
 
           {/* Audit Timeline */}
-          <div className="border border-neutral-200 p-6 bg-white space-y-4">
+          <div className="workspace-panel p-4 sm:p-6 space-y-4">
             <span className="text-xs font-mono uppercase tracking-widest text-neutral-500 font-bold flex items-center gap-2 pb-3 border-b border-neutral-200">
               <Clock className="w-4 h-4" />
               <span>Event Audit Timeline ({history.length} updates)</span>
@@ -524,11 +534,11 @@ export const TicketDetailsPage = () => {
             </div>
           </div>
 
-          {/* Workflow Action Panel: Role-Permitted Status Transitions */}
+          {/* Workflow Action Panel: Admins see all controls; technicians see assigned tickets; employees can only close resolved own tickets */}
           {(user?.role === 'admin' ||
             (user?.role === 'technician' && ticket.assigned_to === user?.id) ||
             (user?.role === 'employee' && ticket.requester_id === user?.id && ticket.status === 'resolved')) && (
-            <div className="border border-neutral-200 p-6 bg-white space-y-4">
+            <div className="workspace-panel p-4 sm:p-6 space-y-4">
               <h3 className="text-xs font-mono uppercase tracking-widest text-neutral-700 font-bold border-b border-neutral-200 pb-2">
                 Workflow Actions
               </h3>
@@ -571,10 +581,12 @@ export const TicketDetailsPage = () => {
 
                 {(newStatus === 'resolved' || newStatus === 'closed') && (
                   <div>
-                    <label className="block text-[11px] font-mono uppercase text-neutral-600 mb-1">
+                    <label htmlFor="ticket-details-status" className="block text-[11px] font-mono uppercase text-neutral-600 mb-1">
                       Resolution Summary
                     </label>
                     <textarea
+                      id="ticket-details-status"
+                      name="status"
                       rows={2}
                       value={resolutionNotes}
                       onChange={(e) => setResolutionNotes(e.target.value)}
@@ -597,10 +609,12 @@ export const TicketDetailsPage = () => {
               {/* Admin Assignment Control */}
               {user?.role === 'admin' && (
                 <div className="pt-4 border-t border-neutral-200 space-y-3">
-                  <label className="block text-xs font-mono uppercase text-neutral-600">
+                  <label htmlFor="ticket-details-resolution" className="block text-xs font-mono uppercase text-neutral-600">
                     Assign Technician
                   </label>
                   <select
+                    id="ticket-details-resolution"
+                    name="resolution"
                     value={assigneeId}
                     onChange={(e) => setAssigneeId(e.target.value)}
                     className="w-full p-2.5 border border-neutral-300 text-xs font-mono rounded-none focus:outline-none focus:border-black"
@@ -731,8 +745,10 @@ export const TicketDetailsPage = () => {
             Move comment #{deleteCommentModal?.id} to the Recycle Bin?
           </p>
           <div>
-            <label className="block uppercase text-neutral-600 mb-1">Reason for Deletion (Optional)</label>
+            <label htmlFor="ticket-details-technician" className="block uppercase text-neutral-600 mb-1">Reason for Deletion (Optional)</label>
             <textarea
+              id="ticket-details-technician"
+              name="technician"
               rows={2}
               value={deleteReason}
               onChange={(e) => setDeleteReason(e.target.value)}
@@ -771,8 +787,10 @@ export const TicketDetailsPage = () => {
             Move attachment "{deleteAttachmentModal?.file_name}" to the Recycle Bin? The file is kept on server storage.
           </p>
           <div>
-            <label className="block uppercase text-neutral-600 mb-1">Reason for Deletion (Optional)</label>
+            <label htmlFor="ticket-details-ticket-delete-reason" className="block uppercase text-neutral-600 mb-1">Reason for Deletion (Optional)</label>
             <textarea
+              id="ticket-details-ticket-delete-reason"
+              name="ticket-delete-reason"
               rows={2}
               value={deleteReason}
               onChange={(e) => setDeleteReason(e.target.value)}

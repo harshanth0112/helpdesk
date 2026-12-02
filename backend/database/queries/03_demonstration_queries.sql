@@ -1,3 +1,6 @@
+-- Examples for the standalone schema and sample dataset. Some statements modify data, so the examples
+-- belong in a disposable database.
+
 -- ============================================================================
 -- SMART IT HELPDESK MANAGEMENT SYSTEM - DEMONSTRATION SQL QUERIES (PHASE 2)
 -- Script: 03_demonstration_queries.sql

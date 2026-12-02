@@ -1,6 +1,11 @@
+# Filters model text before persistence and display, and redacts recognized credential patterns from
+# chat input. ChatbotService applies these operations at their respective boundaries.
+
 import re
 
 
+# ChatbotService filters message input before retrieval and message persistence and strips disallowed
+# markup from model replies.
 class OutputValidator:
     """
     Sanitizes AI model output and user inputs to prevent:
@@ -15,6 +20,7 @@ class OutputValidator:
     BEARER_PATTERN = re.compile(r"Bearer\s+[a-zA-Z0-9_\-\.]{20,}", re.IGNORECASE)
     API_KEY_PATTERN = re.compile(r"(?:api[_-]?key|secret|password|pwd|token)\s*[:=]\s*['\"]?([a-zA-Z0-9_\-]{16,})['\"]?", re.IGNORECASE)
 
+    # Scrub JWTs, Bearer tokens, and API-key/password patterns from user input before AI calls.
     @classmethod
     def redact_sensitive_info(cls, text: str) -> str:
         """
@@ -23,11 +29,13 @@ class OutputValidator:
         if not text:
             return ""
 
+        # Step 1: Scrub JWTs, Bearer tokens, and API key/password patterns before sending to AI
         redacted = cls.JWT_PATTERN.sub("[REDACTED_JWT_TOKEN]", text)
         redacted = cls.BEARER_PATTERN.sub("Bearer [REDACTED_TOKEN]", redacted)
         redacted = cls.API_KEY_PATTERN.sub(r"\1: [REDACTED_SECRET]", redacted)
         return redacted
 
+    # Strip <script>, <iframe>, <object>, <embed>, and javascript:/data: URIs from AI replies.
     @classmethod
     def sanitize_output(cls, text: str) -> str:
         """

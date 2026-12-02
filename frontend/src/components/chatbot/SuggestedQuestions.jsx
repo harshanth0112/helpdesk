@@ -1,6 +1,7 @@
 import React from 'react';
 import { Sparkles, HelpCircle, Wifi, ShieldAlert, Monitor, LifeBuoy, FileText } from 'lucide-react';
 
+// Quick-start IT prompt buttons shown on an empty conversation's welcome screen.
 export const SuggestedQuestions = ({ onSelectQuestion }) => {
   const suggestions = [
     { text: 'My laptop is not connecting to Wi-Fi.', icon: Wifi },

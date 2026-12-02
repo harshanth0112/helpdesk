@@ -1,3 +1,6 @@
+# Aggregates ticket activity by a requested date range for routes/admin.py and the dashboard.
+# SQLAlchemy queries compute counts and timing summaries from persisted records.
+
 """
 app/services/analytics_service.py - Advanced Database Analytics & Performance Aggregation.
 
@@ -21,6 +24,7 @@ from app.models.ticket import Ticket
 from app.models.user import User
 
 
+# Aggregate ticket counts, category breakdowns, resolution hours, and technician workload for routes/admin.py.
 def get_system_analytics(
     db: Session,
     start_date: datetime | None = None,
@@ -33,13 +37,11 @@ def get_system_analytics(
     """
     query = db.query(Ticket).filter(Ticket.deleted_at.is_(None))
 
-    # Scoping for non-admins
     if role == "employee" and user_id:
         query = query.filter(Ticket.requester_id == user_id)
     elif role == "technician" and user_id:
         query = query.filter(Ticket.assigned_to == user_id)
 
-    # Date range filters
     if start_date:
         query = query.filter(Ticket.created_at >= start_date)
     if end_date:
@@ -51,7 +53,6 @@ def get_system_analytics(
     resolved = query.filter(Ticket.status.in_(["resolved", "closed"])).count()
     critical = query.filter(Ticket.priority == "critical").count()
 
-    # Priority distribution
     priorities = {
         "low": query.filter(Ticket.priority == "low").count(),
         "medium": query.filter(Ticket.priority == "medium").count(),
@@ -69,7 +70,7 @@ def get_system_analytics(
     )
     categories = [{"name": name, "count": count} for name, count in categories_raw]
 
-    # Average resolution time in hours
+    # Reuse the role and date filters when measuring resolved tickets.
     resolved_tickets = query.filter(Ticket.resolved_at.isnot(None)).all()
     total_hours = 0.0
     count_resolved = len(resolved_tickets)

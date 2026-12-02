@@ -1,3 +1,6 @@
+# Maintenance command for populating existing knowledge rows with Gemini embeddings. It checks its
+# target and validates vectors before database writes.
+
 """
 embed_chunks.py — Safely generate and store embeddings for all knowledge_chunks
                   that currently have NULL embeddings.
@@ -87,12 +90,14 @@ _PRODUCTION_HOST_MARKERS = ("rlwy.net", "railway.app", "render.com", "amazonaws.
 # Safety: classify the DATABASE_URL target
 # ---------------------------------------------------------------------------
 
+# Inspect DATABASE_URL host without logging credentials to flag production targets.
 def _classify_db_target() -> tuple[str, bool]:
     """
     Parse DATABASE_URL and return (display_host, is_production).
     Credentials are NEVER printed.
     """
     try:
+        # Parse host/port/db without exposing username or password in logs
         from urllib.parse import urlparse
         p = urlparse(settings.DATABASE_URL)
         host = p.hostname or ""
@@ -105,6 +110,7 @@ def _classify_db_target() -> tuple[str, bool]:
         return f"<parse error: {exc}>", True  # fail safe
 
 
+# Abort execution against production hosts unless --allow-production is explicitly passed.
 def _assert_safe_db(allow_production: bool) -> None:
     """
     Abort with a clear message if DATABASE_URL points to a production system,
@@ -137,6 +143,7 @@ def _assert_safe_db(allow_production: bool) -> None:
 # Validation
 # ---------------------------------------------------------------------------
 
+# Verify an embedding vector contains exactly expected_dim numeric values.
 def _validate_embedding(vec: list[float], expected_dim: int) -> bool:
     """Return True only if vec is a non-empty list of exactly expected_dim floats."""
     if not vec:
@@ -155,6 +162,7 @@ def _validate_embedding(vec: list[float], expected_dim: int) -> bool:
 # Embedding with retry
 # ---------------------------------------------------------------------------
 
+# Call Gemini embed_content for one batch with retry/backoff on 429 rate-limit errors.
 def _embed_batch_with_retry(
     client,
     formatted_texts: list[str],
@@ -218,6 +226,7 @@ def _embed_batch_with_retry(
 # Input text formatter (mirrors vector_service.format_document_input)
 # ---------------------------------------------------------------------------
 
+# Format chunk title and content to match vector_service.format_document_input.
 def _format_document_input(section_title: str, content: str) -> str:
     """
     Format a document chunk for gemini-embedding-2 indexing.
@@ -233,6 +242,7 @@ def _format_document_input(section_title: str, content: str) -> str:
 # Main
 # ---------------------------------------------------------------------------
 
+# Backfill NULL knowledge_chunks.embedding rows in batches and report final counts.
 def main() -> None:
     allow_production = "--allow-production" in sys.argv
 

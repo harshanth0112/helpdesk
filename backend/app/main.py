@@ -1,3 +1,6 @@
+# Uvicorn loads the FastAPI application and its auth, ticket, admin and chatbot routers. Middleware
+# applies browser origin rules, rate limits and response headers.
+
 """
 app/main.py — FastAPI application factory.
 
@@ -26,10 +29,7 @@ from app.routes.auth import router as auth_router
 from app.routes.chatbot import router as chatbot_router
 from app.routes.tickets import router as tickets_router
 
-# ---------------------------------------------------------------------------
-# Application
-# Docs/redoc are disabled in production to reduce attack surface.
-# ---------------------------------------------------------------------------
+# Hide interactive API documentation in production.
 app = FastAPI(
     title=settings.PROJECT_NAME,
     description=(
@@ -44,12 +44,9 @@ app = FastAPI(
 # Attach limiter to app state so SlowAPI can find it
 app.state.limiter = limiter
 
-# Global rate-limit exceeded handler (returns 429 JSON)
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
-# ---------------------------------------------------------------------------
-# Middleware
-# ---------------------------------------------------------------------------
+# HTTP middleware that attaches security headers to every API response.
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next):
     """
@@ -59,7 +56,9 @@ async def add_security_headers(request: Request, call_next):
     - Strict-Transport-Security: max-age=31536000; includeSubDomains
     - Referrer-Policy: strict-origin-when-cross-origin
     """
+    # Let the route handle the request first, then attach security headers to the response
     response = await call_next(request)
+    # Apply the same MIME, framing, HTTPS and referrer protections to every route response.
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
@@ -68,8 +67,11 @@ async def add_security_headers(request: Request, call_next):
     return response
 
 
+# FastAPI executes middlewares in reverse registration order, so CORSMiddleware runs
+# outermost (handling preflight OPTIONS requests before rate limiting or routing).
 app.add_middleware(SlowAPIMiddleware)
 
+# Allow only approved frontend URLs (e.g. localhost:5173) to call this API
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.ALLOWED_ORIGINS,
@@ -78,9 +80,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# ---------------------------------------------------------------------------
-# Routers
-# ---------------------------------------------------------------------------
+# Mount each router at the prefix declared in its route module:
+# /health + /api/v1 (api.py), /api/v1/auth/* (auth.py), /api/v1/tickets/* (tickets.py),
+# /api/v1/admin/* (admin.py), and /api/v1/chatbot/* (chatbot.py).
 app.include_router(api_router)
 app.include_router(auth_router)
 app.include_router(tickets_router)
@@ -88,9 +90,7 @@ app.include_router(admin_router)
 app.include_router(chatbot_router)
 
 
-# ---------------------------------------------------------------------------
-# Root
-# ---------------------------------------------------------------------------
+# Root endpoint returning basic API metadata and discovery URLs.
 @app.get("/", tags=["Root"])
 async def root():
     base = {

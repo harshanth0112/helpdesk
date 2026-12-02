@@ -1,3 +1,6 @@
+# Checks the chat message route error boundary using a replaced chatbot service. Resource errors retain
+# their public meaning and unexpected failures are sanitized.
+
 import pytest
 from fastapi import HTTPException
 
@@ -15,6 +18,8 @@ from app.schemas.chatbot import SendMessageRequest
          "An unexpected error occurred while processing your message."),
     ],
 )
+# Exercise the HTTP error boundary with a replacement service so database indexing and live provider
+# calls cannot influence the result.
 def test_chatbot_errors_preserve_not_found_and_sanitize_unexpected_failures(
     monkeypatch, caplog, error, status, detail
 ):

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 
 /**
  * Optional difference-blend cursor for desktop devices with a fine pointer.
@@ -7,9 +7,7 @@ import React, { useEffect, useState } from 'react';
  * - Scales smoothly over interactive elements.
  */
 export const CustomCursor = () => {
-  const [position, setPosition] = useState({ x: -100, y: -100 });
-  const [isHovered, setIsHovered] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
+  const cursorRef = useRef(null);
 
   useEffect(() => {
     // Check for fine pointer (mouse) and no reduced motion preference
@@ -18,48 +16,41 @@ export const CustomCursor = () => {
 
     if (!hasFinePointer || prefersReducedMotion) return;
 
-    const handleMouseMove = (e) => {
-      setIsVisible(true);
-      setPosition({ x: e.clientX, y: e.clientY });
+    const cursor = cursorRef.current;
+    if (!cursor) return;
+    let frameId;
 
-      const target = e.target;
-      if (
-        target.closest('button') ||
-        target.closest('a') ||
-        target.closest('input') ||
-        target.closest('select') ||
-        target.closest('textarea') ||
-        target.closest('[role="button"]')
-      ) {
-        setIsHovered(true);
-      } else {
-        setIsHovered(false);
-      }
+    const handleMouseMove = (event) => {
+      cancelAnimationFrame(frameId);
+      frameId = requestAnimationFrame(() => {
+        const target = event.target;
+        const isInteractive = Boolean(
+          target.closest('button, a, [role="button"], input:not([type="text"]), select')
+        );
+        cursor.style.opacity = '1';
+        cursor.style.transform = `translate3d(${event.clientX - 14}px, ${event.clientY - 14}px, 0) scale(${isInteractive ? 2.2 : 1})`;
+      });
     };
 
-    const handleMouseLeave = () => setIsVisible(false);
+    const handleMouseLeave = () => {
+      cursor.style.opacity = '0';
+    };
 
     window.addEventListener('mousemove', handleMouseMove);
     document.addEventListener('mouseleave', handleMouseLeave);
 
     return () => {
+      cancelAnimationFrame(frameId);
       window.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseleave', handleMouseLeave);
     };
   }, []);
 
-  if (!isVisible) return null;
-
   return (
     <div
-      className="fixed pointer-events-none z-50 rounded-full bg-white mix-blend-difference transition-transform duration-150 ease-out"
-      style={{
-        width: '28px',
-        height: '28px',
-        left: `${position.x - 14}px`,
-        top: `${position.y - 14}px`,
-        transform: isHovered ? 'scale(2.2)' : 'scale(1)',
-      }}
+      ref={cursorRef}
+      aria-hidden="true"
+      className="fixed left-0 top-0 pointer-events-none z-[100] h-7 w-7 rounded-full bg-white mix-blend-difference opacity-0 transition-[opacity,transform] duration-150 ease-out will-change-transform"
     />
   );
 };

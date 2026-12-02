@@ -1,6 +1,9 @@
+// Controlled composer used by ChatbotWindow.
+
 import React, { useRef, useEffect } from 'react';
 import { Send } from 'lucide-react';
 
+// Auto-resizing message composer handling Enter-to-send and 2000-char limit.
 export const ChatInput = ({ input, setInput, onSend, disabled }) => {
   const textareaRef = useRef(null);
 
@@ -12,6 +15,7 @@ export const ChatInput = ({ input, setInput, onSend, disabled }) => {
     }
   }, [input]);
 
+  // Submit on Enter (without Shift) so users can still insert newlines with Shift+Enter.
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();

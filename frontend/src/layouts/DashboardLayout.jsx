@@ -1,3 +1,5 @@
+// Wraps authenticated screens with navigation and account controls.
+
 import React, { useState } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -20,18 +22,20 @@ import { useAuth } from '../context/AuthContext';
 import { RoleBadge } from '../components/Badges';
 import { ChatbotWidget } from '../components/chatbot/ChatbotWidget';
 
+// Shared authenticated shell with role-based sidebar navigation and floating ChatbotWidget.
 export const DashboardLayout = ({ children }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  // Revoke session via AuthContext.logout and redirect to /login.
   const handleLogout = async () => {
     await logout();
     navigate('/login');
   };
 
-  // Build role-aware navigation links
+  // Derive navigation from the current account role.
   const getNavLinks = () => {
     const role = user?.role || 'employee';
 
@@ -70,7 +74,13 @@ export const DashboardLayout = ({ children }) => {
   const navLinks = getNavLinks();
 
   return (
-    <div className="min-h-screen bg-neutral-50/50 text-black flex flex-col md:flex-row antialiased selection:bg-black selection:text-white">
+    <div className="min-h-screen bg-[#f7f7f5] text-black flex flex-col md:flex-row antialiased selection:bg-black selection:text-white">
+      <a
+        href="#workspace-content"
+        className="sr-only focus:not-sr-only fixed left-4 top-4 z-[70] bg-black px-4 py-3 text-xs font-mono uppercase tracking-widest text-white"
+      >
+        Skip to workspace
+      </a>
       {/* Mobile Topbar */}
       <header className="md:hidden flex items-center justify-between p-4 border-b border-neutral-200 bg-white sticky top-0 z-40">
         <div className="flex items-center gap-2.5">
@@ -82,6 +92,7 @@ export const DashboardLayout = ({ children }) => {
           className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 border border-neutral-300 text-neutral-800 hover:text-black focus:outline-none focus:ring-2 focus:ring-black"
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={mobileOpen}
+          aria-controls="workspace-navigation"
         >
           {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
@@ -91,20 +102,21 @@ export const DashboardLayout = ({ children }) => {
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 bg-black/40 z-45 md:hidden"
+          className="fixed inset-0 bg-black/45 z-[45] backdrop-blur-[2px] md:hidden"
           aria-hidden="true"
         />
       )}
 
       {/* Sidebar Navigation: pinned to viewport height with internal scroll so the User Profile & Logout always stay visible in screen */}
       <aside
+        id="workspace-navigation"
         aria-label="Main Navigation"
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-neutral-200 flex flex-col justify-between h-screen md:sticky md:top-0 transform transition-transform duration-300 ease-in-out md:translate-x-0 ${
-          mobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
+        className={`fixed inset-y-0 left-0 z-50 w-[17rem] bg-white border-r border-black/10 flex flex-col justify-between h-screen md:sticky md:top-0 transform transition-transform duration-300 ease-in-out md:translate-x-0 ${
+          mobileOpen ? 'visible translate-x-0 shadow-2xl' : 'invisible -translate-x-full md:visible'
         }`}
       >
         {/* Brand Header */}
-        <div className="p-5 border-b border-neutral-200 flex items-center justify-between shrink-0 bg-white">
+        <div className="p-5 border-b border-black/10 flex items-center justify-between shrink-0 bg-white">
           <div>
             <div className="flex items-center gap-2.5 mb-1">
               <img src="/logo.png" alt="Smart Helpdesk Logo" className="w-5 h-5 object-contain" />
@@ -112,8 +124,8 @@ export const DashboardLayout = ({ children }) => {
                 SMART HELPDESK
               </span>
             </div>
-            <p className="text-[10px] font-mono text-neutral-500 uppercase tracking-wider">
-              IT Enterprise Suite
+            <p className="text-[10px] font-mono text-neutral-500 uppercase tracking-[0.16em]">
+              Support operations
             </p>
           </div>
           {mobileOpen && (
@@ -128,7 +140,10 @@ export const DashboardLayout = ({ children }) => {
         </div>
 
         {/* Scrollable Nav Links Area */}
-        <nav className="p-3 space-y-1 overflow-y-auto flex-1">
+        <nav className="p-3 space-y-1 overflow-y-auto flex-1" aria-label="Workspace sections">
+          <p className="px-3 pb-2 pt-3 text-[9px] font-mono font-semibold uppercase tracking-[0.2em] text-neutral-400">
+            Workspace
+          </p>
           {navLinks.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
@@ -137,10 +152,10 @@ export const DashboardLayout = ({ children }) => {
                 key={item.path}
                 to={item.path}
                 onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-3 px-3 py-2 text-xs font-mono uppercase tracking-wider transition-all duration-200 border ${
+                className={`group flex min-h-11 items-center gap-3 px-3 py-2 text-[11px] font-mono uppercase tracking-[0.12em] transition-all duration-200 border ${
                   isActive
                     ? 'bg-black text-white border-black font-semibold shadow-xs'
-                    : 'text-neutral-700 border-transparent hover:bg-neutral-100 hover:text-black'
+                    : 'text-neutral-600 border-transparent hover:border-neutral-200 hover:bg-neutral-50 hover:text-black'
                 } focus:outline-none focus:ring-1 focus:ring-black`}
               >
                 <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -151,7 +166,7 @@ export const DashboardLayout = ({ children }) => {
         </nav>
 
         {/* Sticky User Profile & Logout Footer - Always securely fit inside screen */}
-        <div className="p-4 border-t border-neutral-200 bg-neutral-50/80 shrink-0">
+        <div className="p-4 border-t border-black/10 bg-[#f7f7f5] shrink-0">
           <div className="flex items-center gap-2.5 mb-2.5">
             <div className="w-8 h-8 shrink-0 bg-black text-white flex items-center justify-center font-mono text-xs font-bold">
               {user?.first_name ? user.first_name[0].toUpperCase() : 'U'}
@@ -181,8 +196,10 @@ export const DashboardLayout = ({ children }) => {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 p-6 md:p-10 max-w-7xl mx-auto w-full overflow-x-hidden min-w-0">
+      <main id="workspace-content" tabIndex={-1} className="flex-1 w-full min-w-0 px-4 py-7 sm:px-7 md:px-8 md:py-10 xl:px-12">
+        <div className="mx-auto max-w-[1480px]">
         {children}
+        </div>
       </main>
 
       {/* Floating IT Helpdesk Chatbot Widget */}

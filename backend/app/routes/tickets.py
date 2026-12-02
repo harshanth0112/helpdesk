@@ -1,3 +1,6 @@
+# Ticket endpoints used by the dashboard and ticket pages. Handlers validate requests, resolve user and
+# session dependencies, and delegate writes to ticket, attachment or archive services.
+
 """
 app/routes/tickets.py - Comprehensive Secure Ticket CRUD and Workflow APIs.
 """
@@ -50,6 +53,7 @@ from app.services.email_service import dispatch_email
 router = APIRouter(prefix="/api/v1/tickets", tags=["Tickets"])
 
 
+# Compute role-scoped ticket counts and priority breakdowns for DashboardPage.
 @router.get("/stats/dashboard")
 def get_dashboard_stats(
     current_user: User = Depends(get_current_user),
@@ -62,12 +66,15 @@ def get_dashboard_stats(
     - Technician: queries scoped to assigned_to == user.id
     - Admin: queries across all tickets in database
     """
+    # Exclude soft-deleted tickets, then scope by the caller's role
     query = db.query(Ticket).filter(Ticket.deleted_at.is_(None))
+    # Scope dashboard totals to tickets the current role is responsible for.
     if current_user.role == "employee":
         query = query.filter(Ticket.requester_id == current_user.id)
     elif current_user.role == "technician":
         query = query.filter(Ticket.assigned_to == current_user.id)
 
+    # Count tickets grouped by workflow bucket
     total = query.count()
     open_count = query.filter(Ticket.status.in_(["open", "assigned"])).count()
     in_progress_count = query.filter(Ticket.status.in_(["in_progress", "pending"])).count()
@@ -79,6 +86,7 @@ def get_dashboard_stats(
     high_prio = query.filter(Ticket.priority == "high").count()
     critical_prio = query.filter(Ticket.priority == "critical").count()
 
+    # Only admins see the count of pending user registrations on their dashboard
     pending_users = 0
     if current_user.role == "admin":
         pending_users = db.query(User).filter(User.approval_status == "pending", User.deleted_at.is_(None)).count()
@@ -98,6 +106,7 @@ def get_dashboard_stats(
     }
 
 
+# Create a new helpdesk ticket via ticket_service.create_ticket.
 @router.post("", response_model=TicketResponse, status_code=status.HTTP_201_CREATED)
 def create_ticket(
     payload: TicketCreate,
@@ -108,6 +117,7 @@ def create_ticket(
     return ticket_service.create_ticket(db, payload, current_user)
 
 
+# Return paginated, filtered, and sorted tickets via ticket_service.list_tickets_paginated.
 @router.get("", response_model=PaginatedTicketResponse)
 def list_tickets(
     page: int = Query(1, ge=1, description="Page number"),
@@ -127,6 +137,7 @@ def list_tickets(
     List tickets with server-side pagination, search, filtering, and sorting.
     Global visibility: all active/approved users can view all tickets.
     """
+    # ticket_service.py supplies rows and totals for the frontend pagination controls.
     items, total, total_pages = ticket_service.list_tickets_paginated(
         db=db,
         user=current_user,
@@ -150,6 +161,7 @@ def list_tickets(
     )
 
 
+# List active, non-deleted categories for ticket creation and filter dropdowns.
 @router.get("/categories", response_model=list[CategoryResponse])
 def list_active_categories(
     current_user: User = Depends(get_current_user),
@@ -164,6 +176,7 @@ def list_active_categories(
     )
 
 
+# List active, approved users so CreateTicketPage can populate the colleague-tagging dropdown.
 @router.get("/team-members")
 def get_team_members(
     current_user: User = Depends(get_current_user),
@@ -192,6 +205,7 @@ def get_team_members(
     ]
 
 
+# Fetch a single ticket by ID via ticket_service.get_ticket_by_id.
 @router.get("/{ticket_id}", response_model=TicketResponse)
 def get_ticket(
     ticket_id: int,
@@ -202,6 +216,7 @@ def get_ticket(
     return ticket_service.get_ticket_by_id(db, ticket_id, current_user)
 
 
+# Update ticket title, description, or category via ticket_service.put_update_ticket.
 @router.put("/{ticket_id}", response_model=TicketResponse)
 def put_update_ticket(
     ticket_id: int,
@@ -213,6 +228,7 @@ def put_update_ticket(
     return ticket_service.put_update_ticket(db, ticket_id, payload, current_user)
 
 
+# Backwards-compatible PATCH dispatcher routing assignment, status, priority, or text updates.
 @router.patch("/{ticket_id}", response_model=TicketResponse)
 def patch_ticket_general(
     ticket_id: int,
@@ -230,6 +246,7 @@ def patch_ticket_general(
     # 1. Ownership & existence check must always happen first to guarantee 404 on IDOR
     ticket = ticket_service.get_ticket_by_id(db, ticket_id, current_user)
 
+    # 2. If assigning a technician, run assignment logic (and optional status update)
     if "assigned_to" in payload:
         ticket = ticket_service.assign_ticket(
             db, ticket_id, TicketAssignUpdate(assigned_to=payload["assigned_to"]), current_user
@@ -239,17 +256,19 @@ def patch_ticket_general(
                 db, ticket_id, TicketStatusUpdate(status=payload["status"]), current_user
             )
         return ticket
+    # 3. If updating status, block technicians from sneaking priority changes into the same call
     if "status" in payload:
         if current_user.role == "technician" and "priority" in payload:
             raise PermissionDeniedError("Technicians cannot change priority.")
         return ticket_service.update_ticket_status(
             db, ticket_id, TicketStatusUpdate(status=payload["status"], resolution_notes=payload.get("resolution_notes")), current_user
         )
+    # 4. If updating priority, delegate to admin-only priority service
     if "priority" in payload:
         return ticket_service.update_ticket_priority(
             db, ticket_id, TicketPriorityUpdate(priority=payload["priority"]), current_user
         )
-    # Title / description update
+    # 5. Otherwise fall back to title / description update
     new_title = payload.get("title", ticket.title)
     new_desc = payload.get("description", ticket.description)
     return ticket_service.put_update_ticket(
@@ -257,6 +276,7 @@ def patch_ticket_general(
     )
 
 
+# Admin-only soft delete moving a ticket to the Recycle Bin via soft_delete_service.
 @router.delete("/{ticket_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_ticket(
     ticket_id: int,
@@ -279,6 +299,7 @@ def delete_ticket(
     )
 
 
+# Transition ticket status via ticket_service.update_ticket_status and email the requester.
 @router.patch("/{ticket_id}/status", response_model=TicketResponse)
 def patch_status(
     ticket_id: int,
@@ -306,6 +327,7 @@ def patch_status(
     return ticket
 
 
+# Admin-only priority update delegated to ticket_service.update_ticket_priority.
 @router.patch("/{ticket_id}/priority", response_model=TicketResponse)
 def patch_priority(
     ticket_id: int,
@@ -317,6 +339,7 @@ def patch_priority(
     return ticket_service.update_ticket_priority(db, ticket_id, payload, current_user)
 
 
+# Admin-only technician assignment via ticket_service.assign_ticket with background email notice.
 @router.patch("/{ticket_id}/assign", response_model=TicketResponse)
 def patch_assign(
     ticket_id: int,
@@ -345,6 +368,7 @@ def patch_assign(
     return ticket
 
 
+# Return the audit trail for an accessible ticket via ticket_service.get_ticket_history.
 @router.get("/{ticket_id}/history", response_model=list[TicketHistoryResponse])
 def get_ticket_history(
     ticket_id: int,
@@ -359,6 +383,7 @@ def get_ticket_history(
 # Comments endpoints
 # ---------------------------------------------------------------------------
 
+# Post a public or internal comment on a ticket after role-based permission checks.
 @router.post("/{ticket_id}/comments", response_model=CommentResponse, status_code=status.HTTP_201_CREATED)
 def add_comment(
     ticket_id: int,
@@ -367,6 +392,7 @@ def add_comment(
     db: Session = Depends(get_db),
 ):
     """Add a comment to an accessible ticket."""
+    # Verify ticket exists and caller has permission (employees cannot post internal notes)
     ticket = ticket_service.get_ticket_by_id(db, ticket_id, current_user)
     check_ticket_comment_permission(current_user, ticket, is_internal=payload.is_internal)
 
@@ -382,6 +408,7 @@ def add_comment(
     return comment
 
 
+# List non-deleted ticket comments, hiding internal staff notes from employees.
 @router.get("/{ticket_id}/comments", response_model=list[CommentResponse])
 def get_comments(
     ticket_id: int,
@@ -395,12 +422,14 @@ def get_comments(
         Comment.ticket_id == ticket.id,
         Comment.deleted_at.is_(None),
     )
+    # Hide internal technician/admin notes from regular employees
     if current_user.role == "employee":
         query = query.filter(Comment.is_internal.is_(False))
 
     return query.order_by(Comment.created_at.asc()).all()
 
 
+# Admin-only soft delete moving a comment to the Recycle Bin via soft_delete_service.
 @router.delete("/{ticket_id}/comments/{comment_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_comment(
     ticket_id: int,
@@ -428,6 +457,7 @@ def delete_comment(
 # Attachments endpoints (Module 3)
 # ---------------------------------------------------------------------------
 
+# Validate and store an uploaded ticket attachment via attachment_service.save_attachment.
 @router.post("/{ticket_id}/attachments", status_code=status.HTTP_201_CREATED)
 async def upload_attachment(
     ticket_id: int,
@@ -436,6 +466,7 @@ async def upload_attachment(
     db: Session = Depends(get_db),
 ):
     """Secure attachment upload with MIME and extension allowlist verification."""
+    # attachment_service.py validates the upload before storing bytes and metadata.
     attachment = await attachment_service.save_attachment(db, ticket_id, file, current_user)
     return {
         "id": attachment.id,
@@ -447,6 +478,7 @@ async def upload_attachment(
     }
 
 
+# List active, non-deleted attachments for an accessible ticket.
 @router.get("/{ticket_id}/attachments", response_model=list[AttachmentResponse])
 def list_attachments(
     ticket_id: int,
@@ -463,6 +495,7 @@ def list_attachments(
     )
 
 
+# Admin-only soft delete of an attachment record (file on disk is kept for restore).
 @router.delete("/{ticket_id}/attachments/{attachment_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_attachment(
     ticket_id: int,
@@ -487,6 +520,7 @@ def delete_attachment(
     )
 
 
+# Stream an attachment file after access and path-traversal checks in attachment_service.
 @router.get("/attachments/{attachment_id}/download")
 def download_attachment(
     attachment_id: int,
@@ -506,6 +540,7 @@ def download_attachment(
 # Notifications endpoints (Module 5)
 # ---------------------------------------------------------------------------
 
+# Return recent in-app notifications for the current user via notification_service.
 @router.get("/user/notifications")
 def get_my_notifications(
     unread_only: bool = False,
@@ -528,6 +563,7 @@ def get_my_notifications(
     ]
 
 
+# Mark a user-owned notification as read via notification_service.mark_notification_as_read.
 @router.patch("/user/notifications/{notification_id}/read")
 def mark_read(
     notification_id: int,

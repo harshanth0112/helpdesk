@@ -1,3 +1,6 @@
+# Maps a ticket attachment to its stored file metadata. attachment_service.py manages bytes on disk and
+# resolves downloads after access checks.
+
 from datetime import datetime
 from typing import TYPE_CHECKING
 
@@ -21,6 +24,7 @@ if TYPE_CHECKING:
     from app.models.user import User
 
 
+# ORM model for 'attachments' storing ticket file metadata, disk path, and soft-delete fields.
 class Attachment(Base):
     __tablename__ = "attachments"
 
@@ -71,5 +75,6 @@ class Attachment(Base):
         Index("idx_attachments_uploaded_by", "uploaded_by"),
     )
 
+    # Debug string representation showing attachment id, file name, and byte size.
     def __repr__(self) -> str:
         return f"<Attachment(id={self.id}, file_name='{self.file_name}', size={self.file_size_bytes})>"

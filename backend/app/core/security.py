@@ -1,3 +1,6 @@
+# Authentication helpers used by auth_service.py and dependencies.py. Password hashes, signed access
+# tokens and opaque token digests are different representations with different lifecycles.
+
 """
 app/core/security.py — Low-level cryptographic helpers.
 
@@ -31,11 +34,13 @@ from app.config import settings
 # Password hashing — Argon2
 # ---------------------------------------------------------------------------
 
+# Hash a plaintext password with Argon2 before storing it in the users table.
 def get_password_hash(plain: str) -> str:
     """Return an Argon2 hash of *plain*.  Never store the plaintext."""
     return argon2.hash(plain)
 
 
+# Verify a plaintext password against a stored Argon2 hash in constant time.
 def verify_password(plain: str, hashed: str) -> bool:
     """
     Constant-time comparison of *plain* against *hashed*.
@@ -52,6 +57,7 @@ def verify_password(plain: str, hashed: str) -> bool:
 # JWT access tokens
 # ---------------------------------------------------------------------------
 
+# Sign a short-lived JWT access token with HS256 and iat/exp claims.
 def generate_jwt_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
     """
     Encode *data* into a signed JWT.
@@ -59,18 +65,22 @@ def generate_jwt_access_token(data: dict, expires_delta: timedelta | None = None
     The ``exp`` claim is always set; if *expires_delta* is omitted the value from
     settings is used.  The ``iat`` (issued-at) claim is added for auditability.
     """
+    # Default access token lifetime is 15 minutes from config.py
     if expires_delta is None:
         expires_delta = timedelta(minutes=settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES)
 
     now = datetime.now(UTC)
+    # Build token claims: user data + issued-at (iat) + expiration (exp)
     payload = {
         **data,
         "iat": now,
         "exp": now + expires_delta,
     }
+    # Sign the JWT using our secret key so nobody can tamper with it
     return jwt.encode(payload, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
 
 
+# Decode and verify a JWT signature and expiration; called by core/dependencies.py.
 def decode_jwt_token(token: str) -> dict:
     """
     Decode and verify *token*.  Raises ``jwt.InvalidTokenError`` if the token is
@@ -83,6 +93,7 @@ def decode_jwt_token(token: str) -> dict:
 # Opaque token helpers — refresh tokens & password-reset tokens
 # ---------------------------------------------------------------------------
 
+# Generate a 256-bit URL-safe random token for refresh or password-reset flows.
 def generate_secure_token() -> str:
     """
     Return a 256-bit URL-safe random token string.
@@ -91,6 +102,7 @@ def generate_secure_token() -> str:
     return secrets.token_urlsafe(32)
 
 
+# Return the SHA-256 hex digest of an opaque token for safe database lookup/storage.
 def hash_token(raw_token: str) -> str:
     """
     Return the SHA-256 hex digest of *raw_token*.

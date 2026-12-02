@@ -1,3 +1,6 @@
+# Checks that access tokens issued under the expected algorithm remain readable and that verification
+# follows the configured algorithm.
+
 import jwt
 import pytest
 from app.config import settings

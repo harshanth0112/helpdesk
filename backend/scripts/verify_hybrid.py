@@ -1,3 +1,6 @@
+# Diagnostic command checks stored embeddings, query embeddings, vector search and ranked hybrid
+# results against the configured database.
+
 """
 verify_hybrid.py — End-to-end Hybrid RAG verification script (Phase 16.1).
 
@@ -52,6 +55,7 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # Evaluation queries (same 6 from Phase 16 spec)
 # ---------------------------------------------------------------------------
+# 6 test queries: 5 real IT issues + 1 unrelated "noise" question to test filtering
 EVAL_QUERIES = [
     ("A", "My Wi-Fi is connected but I cannot access the internet"),
     ("B", "VPN connection keeps dropping and I cannot connect"),
@@ -68,6 +72,7 @@ WARN_SYMBOL = "⚠"
 results_summary: list[dict] = []
 
 
+# Print a formatted section banner in the verification log output.
 def section(title: str) -> None:
     logger.info("")
     logger.info("=" * 60)
@@ -82,6 +87,7 @@ def section(title: str) -> None:
 _PRODUCTION_HOST_MARKERS = ("rlwy.net", "railway.app", "render.com",
                              "amazonaws.com", "neon.tech", "supabase.co")
 
+# Log the target database host (without credentials) and warn if it is production.
 def _display_db_target() -> None:
     """Print the DB host (no credentials) and warn if it appears to be production."""
     try:
@@ -109,10 +115,12 @@ def _display_db_target() -> None:
 # ---------------------------------------------------------------------------
 def check_null_embeddings(db) -> bool:
     from sqlalchemy import text
+    # Workflow: count total chunks vs chunks missing an embedding vector
     total  = db.execute(text("SELECT COUNT(*) FROM knowledge_chunks")).scalar()
     nulls  = db.execute(text("SELECT COUNT(*) FROM knowledge_chunks WHERE embedding IS NULL")).scalar()
     logger.info("Total chunks : %d", total)
     logger.info("NULL embeds  : %d", nulls)
+    # Fail early if any chunk has not been embedded yet
     if nulls > 0:
         logger.error(
             "%s %d chunk(s) still have NULL embeddings. "
@@ -181,10 +189,12 @@ def check_vector_search(db, vec: list[float]) -> bool:
 def run_hybrid_eval(db) -> None:
     from app.services.chatbot.knowledge_service import knowledge_service
 
+    # Workflow: run all 6 eval queries through full Hybrid RAG (BM25 + pgvector + RRF)
     for query_id, query in EVAL_QUERIES:
         logger.info("")
         logger.info("--- Query %s: '%s'", query_id, query)
 
+        # 1. Execute hybrid search and unpack candidate counts + final RRF chunks
         result = knowledge_service.search(query=query, db=db)
         mode        = result.get("retrieval_mode", "unknown")
         bm25_cands  = result.get("bm25_candidates", 0)

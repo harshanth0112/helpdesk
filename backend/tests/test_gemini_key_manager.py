@@ -1,3 +1,6 @@
+# Uses injectable timing and fake provider responses to test key selection, rate limits, bounded
+# retries and safe diagnostics.
+
 import logging
 from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace

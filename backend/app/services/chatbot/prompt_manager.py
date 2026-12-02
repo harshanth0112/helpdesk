@@ -1,12 +1,18 @@
+# Supplies fixed assistant instructions and serializes ranked passages for ChatbotService. Reference
+# content is framed as untrusted input and carries source metadata.
+
 from typing import Any
 
 
+# Builds the system prompt and formats Hybrid RAG passages with citation metadata.
 class PromptManager:
     """
     Manages system instructions, hybrid RAG context injection, and strict OWASP-aligned
     boundaries for the IT Helpdesk Assistant.
     """
 
+    # ProviderManager receives these instructions and the reference block. ToolRegistry enforces
+    # permissions in backend code.
     SYSTEM_INSTRUCTION = """You are the official Smart IT Helpdesk Assistant, a professional, friendly, and concise IT support engineer.
 
 Your role:
@@ -34,10 +40,12 @@ CRITICAL SECURITY & SAFETY RULES:
 - Do NOT claim a ticket has been created until you receive confirmation from the backend tool. When preparing a ticket, explicitly tell the user that a draft is ready and ask for their confirmation before final creation.
 """
 
+    # Return the static OWASP-hardened system instruction for the IT Helpdesk Assistant.
     @classmethod
     def get_system_instruction(cls) -> str:
         return cls.SYSTEM_INSTRUCTION
 
+    # Serialize top RRF-ranked chunks into a labeled, read-only reference block with page citations.
     @classmethod
     def format_rag_context(cls, chunks: list[dict[str, Any]], retrieval_mode: str = "hybrid") -> str:
         """
@@ -60,6 +68,7 @@ CRITICAL SECURITY & SAFETY RULES:
             f"[Retrieval mode: {mode_label}]",
             "",
         ]
+        # Carry title, section, pages and fused rank score into each reference passage.
         for i, chunk in enumerate(chunks, 1):
             title   = chunk.get("section_title", "Unknown Section")
             section = chunk.get("section_name", "")

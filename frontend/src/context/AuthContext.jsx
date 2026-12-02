@@ -1,12 +1,16 @@
+// Provides current user and session actions to pages and route guards.
+
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import api from '../services/api';
 
 const AuthContext = createContext(null);
 
+// Context provider managing authenticated user state, token storage, login, and logout.
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // Restore the profile through routes/auth.py before the route guard decides where to navigate.
   const fetchCurrentUser = async () => {
     const token = sessionStorage.getItem('access_token');
     if (!token) {
@@ -18,6 +22,7 @@ export const AuthProvider = ({ children }) => {
       const res = await api.get('/auth/me');
       setUser(res.data);
     } catch {
+      // The token is no longer usable; clear both tokens to avoid stale sessions.
       sessionStorage.removeItem('access_token');
       sessionStorage.removeItem('refresh_token');
       setUser(null);
@@ -30,16 +35,19 @@ export const AuthProvider = ({ children }) => {
     fetchCurrentUser();
   }, []);
 
+  // Exchange credentials at /auth/login, store tokens in sessionStorage, and load /auth/me.
   const login = async (email, password) => {
     const res = await api.post('/auth/login', { email, password });
     const { access_token, refresh_token } = res.data;
     sessionStorage.setItem('access_token', access_token);
     sessionStorage.setItem('refresh_token', refresh_token);
+    // Fetch the profile after login so the route guard sees the same user shape as on reload.
     const meRes = await api.get('/auth/me');
     setUser(meRes.data);
     return meRes.data;
   };
 
+  // Clear local sign-in state even if server revocation fails.
   const logout = async () => {
     const refreshToken = sessionStorage.getItem('refresh_token');
     try {
@@ -47,7 +55,6 @@ export const AuthProvider = ({ children }) => {
         await api.post('/auth/logout', { refresh_token: refreshToken });
       }
     } catch {
-      // Proceed with local logout regardless
     } finally {
       sessionStorage.removeItem('access_token');
       sessionStorage.removeItem('refresh_token');
@@ -62,6 +69,7 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
+// Hook exposing { user, loading, login, logout, refreshUser } to any child component.
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {

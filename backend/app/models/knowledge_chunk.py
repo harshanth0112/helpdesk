@@ -1,3 +1,6 @@
+# Maps an indexed PDF passage to its document fingerprint, chunk position, citation metadata and
+# optional pgvector embedding. Indexing writes these rows and retrieval reads them.
+
 """
 KnowledgeChunk model — stores chunked PDF content and its pre-computed
 Gemini text-embedding-004 vector for pgvector similarity search.
@@ -17,7 +20,9 @@ from app.db.base import Base
 EMBEDDING_DIM = settings.GEMINI_EMBEDDING_DIMENSIONS   # 768 for text-embedding-004
 
 
+# ORM model for 'knowledge_chunks' storing PDF passages, page citations, and 768-dim vectors.
 class KnowledgeChunk(Base):
+    # Stores each PDF paragraph + its 768-dim Gemini embedding for pgvector search
     __tablename__ = "knowledge_chunks"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)

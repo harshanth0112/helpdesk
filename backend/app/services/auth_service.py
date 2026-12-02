@@ -1,3 +1,6 @@
+# Implements account lookup, credential checks and refresh/reset token lifecycles for routes/auth.py.
+# Raw tokens are returned at issuance and database lookups use digests.
+
 """
 app/services/auth_service.py — Business logic for all authentication flows.
 
@@ -48,9 +51,11 @@ MAX_FAILED_ATTEMPTS: int = 5
 LOCKOUT_MINUTES: int = 15
 
 
+# Exception carrying audit metadata when credentials are valid but account status blocks login.
 class AccountStatusError(Exception):
     """Raised when credentials are valid but account is pending, rejected, or suspended."""
 
+    # Store human message, audit action name, and user_id for routes/auth.py logging.
     def __init__(self, message: str, audit_action: str, user_id: int):
         super().__init__(message)
         self.audit_action = audit_action
@@ -61,6 +66,7 @@ class AccountStatusError(Exception):
 # Registration
 # ---------------------------------------------------------------------------
 
+# Create a new employee User row in pending approval state with an Argon2 password hash.
 def register_user(db: Session, data: RegisterRequest) -> User:
     """
     Create a new *employee* account with approval_status='pending'.
@@ -95,6 +101,7 @@ def register_user(db: Session, data: RegisterRequest) -> User:
 # Authentication (with brute-force protection & approval check)
 # ---------------------------------------------------------------------------
 
+# Verify email/password with brute-force lockout, then enforce approval and active status.
 def authenticate_user(db: Session, email: str, password: str) -> User:
     """
     Verify credentials, check approval/active status, and return the authenticated User.
@@ -107,13 +114,13 @@ def authenticate_user(db: Session, email: str, password: str) -> User:
 
     user: User | None = db.query(User).filter(User.email == email.lower()).first()
     if user is None or user.deleted_at is not None:
-        # Perform a dummy hash to maintain consistent timing
+        # Run a dummy Argon2 verify so response time matches a real user lookup (prevents timing enumeration)
         verify_password(password, "$argon2id$v=19$m=65536,t=3,p=4$dummy$dummy")
         raise ValueError(_GENERIC_MSG)
 
-    # Check lockout
     now = datetime.now(UTC)
     if user.locked_until:
+        # Normalize naive timestamps (e.g., from SQLite) to UTC before comparing
         locked_until_aware = user.locked_until
         if locked_until_aware.tzinfo is None:
             locked_until_aware = locked_until_aware.replace(tzinfo=UTC)
@@ -168,6 +175,7 @@ def authenticate_user(db: Session, email: str, password: str) -> User:
 # Token pair creation
 # ---------------------------------------------------------------------------
 
+# Issue a signed JWT access token and persist a SHA-256-hashed opaque refresh token.
 def create_token_pair(
     db: Session,
     user: User,
@@ -215,6 +223,7 @@ def create_token_pair(
 # Refresh-token rotation
 # ---------------------------------------------------------------------------
 
+# Validate and revoke a single-use refresh token (revoking all user tokens on reuse) and issue a new pair.
 def rotate_refresh_token(
     db: Session,
     raw_token: str,
@@ -252,7 +261,6 @@ def rotate_refresh_token(
         db.commit()
         raise ValueError(_GENERIC_MSG)
 
-    # Check expiry
     now = datetime.now(UTC)
     expires_at_aware = db_token.expires_at
     if expires_at_aware.tzinfo is None:
@@ -260,12 +268,10 @@ def rotate_refresh_token(
     if expires_at_aware < now:
         raise ValueError(_GENERIC_MSG)
 
-    # Revoke the consumed token
     db_token.is_revoked = True
     db_token.revoked_at = now
     db.commit()
 
-    # Load user and issue a new pair
     user: User | None = db.get(User, db_token.user_id)
     if (
         user is None
@@ -282,6 +288,7 @@ def rotate_refresh_token(
 # Logout / revocation
 # ---------------------------------------------------------------------------
 
+# Mark the matching refresh token digest as revoked on logout.
 def revoke_refresh_token(db: Session, raw_token: str) -> None:
     """
     Mark a specific refresh token as revoked (logout).
@@ -303,6 +310,7 @@ def revoke_refresh_token(db: Session, raw_token: str) -> None:
 # Password reset
 # ---------------------------------------------------------------------------
 
+# Store a hashed 30-minute reset token for an active user and return the raw token for email delivery.
 def initiate_password_reset(db: Session, email: str) -> str | None:
     """
     Generate a password-reset token for *email*.
@@ -335,6 +343,8 @@ def initiate_password_reset(db: Session, email: str) -> str | None:
     return raw_token
 
 
+# Resolve the submitted token by digest, consume it with the password update, and revoke outstanding
+# refresh tokens. The route returns generic completion feedback.
 def complete_password_reset(db: Session, raw_token: str, new_password: str) -> None:
     """
     Validate *raw_token* and update the user's password.

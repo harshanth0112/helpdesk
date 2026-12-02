@@ -1,3 +1,6 @@
+# Exercises email validation, template contracts and webhook failures with mocked HTTP behavior. No
+# real email dispatch is needed for the assertions.
+
 """
 tests/test_email_service.py — Unit tests for email_service.py
 

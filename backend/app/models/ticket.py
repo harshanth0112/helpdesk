@@ -1,3 +1,6 @@
+# Maps a helpdesk case and its user, category and child-record relationships. Ticket and recycle-bin
+# services apply mutations and lifecycle rules.
+
 from datetime import datetime
 from typing import TYPE_CHECKING, Optional
 
@@ -22,7 +25,9 @@ if TYPE_CHECKING:
     from app.models.user import User
 
 
+# ORM model for the 'tickets' table linking requesters, assignees, categories, comments, and logs.
 class Ticket(Base, TimestampMixin):
+    # SQLAlchemy ORM model for the 'tickets' table
     __tablename__ = "tickets"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
@@ -122,5 +127,6 @@ class Ticket(Base, TimestampMixin):
         Index("idx_tickets_composite_queue", "status", "priority", "assigned_to"),
     )
 
+    # Debug string representation showing ticket id, number, and status.
     def __repr__(self) -> str:
         return f"<Ticket(id={self.id}, ticket_number='{self.ticket_number}', status='{self.status}')>"

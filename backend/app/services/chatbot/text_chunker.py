@@ -1,19 +1,25 @@
+# Groups extracted page text into passages using document headings. Indexing turns each passage title,
+# parent section, content and source pages into a KnowledgeChunk row.
+
 import re
 from typing import Any
 
 
+# Splits page-level PDF text into section-aware chunks with title, section, and page metadata.
 class TextChunker:
     """
     Splits IT Helpdesk PDF text into meaningful, searchable topic-based chunks,
     preserving section titles, article headers, and source metadata.
     """
 
-    # Matches section headers like: "1. Account and Access Issues", "1.2 Multi-factor authentication (MFA) problem", "Section 3: Hardware", etc.
+    # Recognize numbered article headings and explicit Section headings.
     SECTION_PATTERN = re.compile(
         r"(?:^|\n)(?P<header>(?:\d+(?:\.\d+)*\s+[A-Z][^\n]+|Section\s+\d+[:\s][^\n]+))",
         re.MULTILINE
     )
 
+    # Turn page-number and text records into passages that indexing_service.py can store with their
+    # article title, parent section and source pages.
     def chunk_pages(self, pages: list[dict[str, Any]]) -> list[dict[str, Any]]:
         full_text_blocks = []
         for p in pages:
@@ -32,12 +38,12 @@ class TextChunker:
                 if not clean_line:
                     continue
 
-                # Check if this line looks like a major section or article header
+                # A heading can finish the previous passage, even across a page break.
                 match = self.SECTION_PATTERN.match(clean_line)
                 if match:
-                    # Flush previous chunk if non-empty
                     content_str = "\n".join(current_text).strip()
                     if content_str and len(content_str) > 50:
+                        # Keep unique page numbers so citations can point back to the PDF.
                         chunks.append({
                             "title": current_title,
                             "section": current_section,
@@ -48,7 +54,8 @@ class TextChunker:
                         current_pages = []
 
                     header = match.group("header").strip()
-                    # Identify if main section (e.g., "1. Account Issues") or sub-article ("1.1 Password Reset")
+                    # Top-level headings (e.g. "1 Network" or "Section 1") start a new parent section and title;
+                    # sub-headings (e.g. "1.1 Wi-Fi") update only the article title within that section.
                     if re.match(r"^\d+\s+[A-Za-z]", header) or header.startswith("Section"):
                         current_section = header
                         current_title = header
@@ -60,8 +67,8 @@ class TextChunker:
                     current_pages.append(page_num)
                     current_text.append(clean_line)
 
-        # Flush final chunk
         content_str = "\n".join(current_text).strip()
+        # The final passage has no following heading to trigger a save.
         if content_str and len(content_str) > 30:
             chunks.append({
                 "title": current_title,

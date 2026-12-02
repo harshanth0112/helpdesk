@@ -1,3 +1,7 @@
+# Authenticated endpoints used by frontend/src/services/chatbotService.js. Conversation operations
+# delegate to ConversationService, message generation to ChatbotService, and ticket confirmation to the
+# shared ticket service.
+
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -27,6 +31,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/chatbot", tags=["Chatbot"])
 
 
+# Return active, unexpired conversations owned by the authenticated user via ConversationService.
 @router.get("/conversations", response_model=list[ChatConversationResponse])
 def list_conversations(
     current_user: User = Depends(get_current_user),
@@ -40,6 +45,7 @@ def list_conversations(
     return service.list_conversations()
 
 
+# Create a new chat conversation with a 7-day retention window via ConversationService.
 @router.post("/conversations", response_model=ChatConversationResponse, status_code=status.HTTP_201_CREATED)
 def create_conversation(
     current_user: User = Depends(get_current_user),
@@ -52,6 +58,7 @@ def create_conversation(
     return service.create_conversation()
 
 
+# Fetch conversation details and message history after verifying ownership and expiry.
 @router.get("/conversations/{conversation_id}", response_model=ChatConversationDetailResponse)
 def get_conversation_details(
     conversation_id: int,
@@ -72,6 +79,7 @@ def get_conversation_details(
     return conv
 
 
+# Delete an owned conversation and its messages; returns 404 if missing or unauthorized.
 @router.delete("/conversations/{conversation_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_conversation(
     conversation_id: int,
@@ -90,6 +98,7 @@ def delete_conversation(
         )
 
 
+# Process a user chat turn through ChatbotService (Hybrid RAG + AI provider + tool calling).
 @router.post("/conversations/{conversation_id}/messages", response_model=SendMessageResponse)
 def send_message(
     conversation_id: int,
@@ -102,6 +111,7 @@ def send_message(
     Enforces rate limits, bounds conversation history, validates tools,
     performs RAG grounding, and sanitizes output.
     """
+    # Reject blank/whitespace-only messages before calling the AI
     if not payload.content.strip():
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -109,8 +119,10 @@ def send_message(
         )
 
     try:
+        # chatbot_service.py supplies reply text, sources and draft data for the browser.
         return ChatbotService(db, current_user).process_user_message(conversation_id, payload.content)
     except GeminiRateLimitError as exc:
+        # Tell the frontend how many seconds to wait before retrying (HTTP 429)
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail=str(exc),
@@ -126,6 +138,7 @@ def send_message(
         ) from None
 
 
+# Persist an AI-prepared ticket draft into a real Ticket after explicit user confirmation.
 @router.post("/tickets/confirm", response_model=ConfirmTicketResponse, status_code=status.HTTP_201_CREATED)
 def confirm_ticket_creation(
     payload: ConfirmTicketRequest,
@@ -137,7 +150,6 @@ def confirm_ticket_creation(
     Validates ownership, category existence, priority, and reuses the existing
     `ticket_service.create_ticket` logic and audit workflows.
     """
-    # 1. Validate category existence and active status
     cat = db.query(Category).filter(
         Category.id == payload.category_id,
         Category.deleted_at.is_(None)
@@ -148,12 +160,10 @@ def confirm_ticket_creation(
             detail="Invalid category ID selected."
         )
 
-    # 2. Append troubleshooting steps attempted to description if present
     full_description = payload.description
     if payload.troubleshooting_attempted:
         full_description += f"\n\n[Troubleshooting Steps Attempted with AI Assistant]:\n{payload.troubleshooting_attempted}"
 
-    # 3. Create ticket using existing core ticket service
     ticket_in = TicketCreate(
         title=payload.title,
         description=full_description,
@@ -161,6 +171,7 @@ def confirm_ticket_creation(
         priority=payload.priority
     )
 
+    # ticket_service.py saves the confirmed draft and returns its ticket number.
     created_ticket = ticket_service.create_ticket(db, ticket_in, current_user)
 
     return ConfirmTicketResponse(

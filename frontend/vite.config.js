@@ -1,3 +1,6 @@
+// Vite reads these plugins and dev-server settings to compile React JSX and Tailwind styles and
+// to serve or build the frontend.
+
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'

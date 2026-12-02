@@ -1,3 +1,6 @@
+# Exercises technician workload, assignment notifications and attachment validation and access through
+# the ticket API with test database fixtures.
+
 """
 backend/tests/test_advanced_features.py - Advanced Helpdesk Features Test Suite (Phase 9).
 

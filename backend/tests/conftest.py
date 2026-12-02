@@ -1,3 +1,6 @@
+# Autouse pytest fixture protects test isolation by clearing the application auth limiter only when the
+# backing storage is in memory.
+
 """Shared pytest isolation for module-level auth rate-limit state."""
 
 import pytest

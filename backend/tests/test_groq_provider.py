@@ -1,3 +1,6 @@
+# Injects fake Groq chat completions to verify normalized responses, retries and the tool-result
+# message protocol.
+
 from types import SimpleNamespace
 
 import pytest

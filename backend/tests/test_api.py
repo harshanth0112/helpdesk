@@ -1,3 +1,6 @@
+# Covers root, health and version endpoints. The database probe tests verify both connection status and
+# the public error shape.
+
 from app.db.session import get_db
 from app.main import app
 from fastapi.testclient import TestClient
@@ -45,6 +48,8 @@ def test_database_health_check_connected():
     assert response.json()["status"] == "connected"
 
 
+# Replace the database dependency with a failing session and assert that the response exposes a generic
+# failure.
 def test_database_health_check_hides_exception_details():
     def failed_database():
         class FailedDatabase:

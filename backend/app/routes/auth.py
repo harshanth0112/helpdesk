@@ -1,3 +1,6 @@
+# HTTP boundary for registration, login, refresh, logout and password changes. AuthContext and the
+# shared Axios client consume these endpoints. Auth services handle credentials and token state.
+
 """
 app/routes/auth.py Ã¢â‚¬â€ Authentication API endpoints.
 
@@ -48,9 +51,6 @@ from app.services import audit_service, auth_service
 from app.services.auth_service import AccountStatusError
 from app.services.email_service import dispatch_email
 
-# ---------------------------------------------------------------------------
-# Router setup
-# ---------------------------------------------------------------------------
 
 router = APIRouter(prefix="/api/v1/auth", tags=["Authentication"])
 
@@ -59,10 +59,9 @@ router = APIRouter(prefix="/api/v1/auth", tags=["Authentication"])
 limiter = Limiter(key_func=get_remote_address)
 
 
-# ---------------------------------------------------------------------------
 # POST /api/v1/auth/register
-# ---------------------------------------------------------------------------
 
+# Register a pending employee account via auth_service.register_user and queue welcome email.
 @router.post("/register", response_model=RegisterResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 def register(
@@ -79,6 +78,7 @@ def register(
     - Returns the created user profile with instructions (no tokens issued).
     """
     try:
+        # auth_service.py hashes the password and stores the pending account.
         user = auth_service.register_user(db, payload)
     except ValueError as exc:
         raise HTTPException(
@@ -86,7 +86,6 @@ def register(
             detail=str(exc),
         )
 
-    # Log user registration event
     audit_service.record_audit_event(
         db=db,
         action="user_registration",
@@ -103,7 +102,7 @@ def register(
         user_agent=request.headers.get("user-agent"),
     )
 
-    # Email: notify user that their registration is under review (fire-and-forget)
+    # Queue email_service.dispatch_email after preparing the template data.
     background_tasks.add_task(
         dispatch_email,
         user.email,
@@ -113,8 +112,8 @@ def register(
     return user
 
 
-# ---------------------------------------------------------------------------
 
+# Verify credentials via auth_service.authenticate_user, log audit event, and issue JWT + refresh pair.
 @router.post("/login", response_model=TokenResponse)
 @limiter.limit("5/minute")
 def login(
@@ -131,8 +130,10 @@ def login(
     user_agent = request.headers.get("user-agent")
 
     try:
+        # Verify email + password (raises AccountStatusError if pending/rejected/suspended)
         user = auth_service.authenticate_user(db, payload.email, payload.password)
     except AccountStatusError as exc:
+        # Log blocked login due to account status and return 403 Forbidden
         audit_service.record_audit_event(
             db=db,
             action=exc.audit_action,
@@ -164,7 +165,6 @@ def login(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    # Record successful login event
     audit_service.record_audit_event(
         db=db,
         action="login_success",
@@ -179,10 +179,9 @@ def login(
     return auth_service.create_token_pair(db, user, ip_address=ip, user_agent=user_agent)
 
 
-# ---------------------------------------------------------------------------
 # POST /api/v1/auth/refresh
-# ---------------------------------------------------------------------------
 
+# Rotate a single-use refresh token via auth_service.rotate_refresh_token and return new tokens.
 @router.post("/refresh", response_model=TokenResponse)
 @limiter.limit("20/minute")
 def refresh_token(
@@ -198,6 +197,7 @@ def refresh_token(
     user_agent = request.headers.get("user-agent")
 
     try:
+        # auth_service.py validates the stored digest and issues a replacement pair.
         return auth_service.rotate_refresh_token(
             db, payload.refresh_token, ip_address=ip, user_agent=user_agent
         )
@@ -209,10 +209,9 @@ def refresh_token(
         )
 
 
-# ---------------------------------------------------------------------------
 # POST /api/v1/auth/logout
-# ---------------------------------------------------------------------------
 
+# Revoke the submitted refresh token via auth_service.revoke_refresh_token (idempotent logout).
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 def logout(
     payload: LogoutRequest,
@@ -226,10 +225,9 @@ def logout(
     auth_service.revoke_refresh_token(db, payload.refresh_token)
 
 
-# ---------------------------------------------------------------------------
 # POST /api/v1/auth/forgot-password
-# ---------------------------------------------------------------------------
 
+# Generate a password reset token via auth_service and queue reset email without revealing account existence.
 @router.post("/forgot-password", status_code=status.HTTP_200_OK)
 @limiter.limit("3/minute")
 def forgot_password(
@@ -249,9 +247,9 @@ def forgot_password(
     """
     raw_token = auth_service.initiate_password_reset(db, payload.email)
 
-    # Dispatch password-reset email (fire-and-forget Ã¢â‚¬â€ anti-enumeration safe)
     if raw_token:
         reset_url = f"{settings.FRONTEND_URL}/reset-password?token={raw_token}"
+        # Queue email_service.dispatch_email after preparing the template data.
         background_tasks.add_task(
             dispatch_email,
             payload.email,
@@ -270,10 +268,9 @@ def forgot_password(
     return response
 
 
-# ---------------------------------------------------------------------------
 # POST /api/v1/auth/reset-password
-# ---------------------------------------------------------------------------
 
+# Validate the reset token and update the password via auth_service.complete_password_reset.
 @router.post("/reset-password", status_code=status.HTTP_200_OK)
 def reset_password(
     payload: ResetPasswordRequest,
@@ -290,20 +287,18 @@ def reset_password(
     return {"message": "Password has been reset successfully. Please log in."}
 
 
-# ---------------------------------------------------------------------------
 # GET /api/v1/auth/me
-# ---------------------------------------------------------------------------
 
+# Return the authenticated user's safe profile (resolved by core/dependencies.get_current_user).
 @router.get("/me", response_model=UserMeResponse)
 def me(current_user: User = Depends(get_current_user)):
     """Return the authenticated user's profile. Requires a valid JWT."""
     return current_user
 
 
-# ---------------------------------------------------------------------------
 # POST /api/v1/auth/change-password  (bonus Ã¢â‚¬â€ authenticated)
-# ---------------------------------------------------------------------------
 
+# Verify the current password and store a new Argon2 hash for the authenticated user.
 @router.post("/change-password", status_code=status.HTTP_200_OK)
 def change_password(
     payload: ChangePasswordRequest,

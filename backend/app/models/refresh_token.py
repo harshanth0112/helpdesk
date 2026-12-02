@@ -1,3 +1,6 @@
+# Stores a digest of the opaque refresh token and the lifecycle fields auth_service.py checks when
+# rotating or revoking a session.
+
 from datetime import datetime
 from typing import TYPE_CHECKING
 
@@ -10,6 +13,7 @@ if TYPE_CHECKING:
     from app.models.user import User
 
 
+# ORM model for 'refresh_tokens' storing SHA-256 session token digests and revocation state.
 class RefreshToken(Base):
     __tablename__ = "refresh_tokens"
 
@@ -41,5 +45,6 @@ class RefreshToken(Base):
         Index("idx_refresh_tokens_expires_at", "expires_at"),
     )
 
+    # Debug string representation showing refresh token id, user id, and revoked flag.
     def __repr__(self) -> str:
         return f"<RefreshToken(id={self.id}, user_id={self.user_id}, is_revoked={self.is_revoked})>"

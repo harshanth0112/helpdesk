@@ -1,3 +1,6 @@
+# Checks authorization and ticket visibility using test users with different roles against the real
+# route dependencies.
+
 """
 backend/tests/test_rbac.py — Comprehensive Phase 5 Role-Based Access Control test suite.
 

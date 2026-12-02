@@ -1,3 +1,6 @@
+# Stores the digest, expiry and usage state of a reset token. auth_service.py checks these fields when
+# redeeming the value sent to the user.
+
 from datetime import datetime
 from typing import TYPE_CHECKING
 
@@ -10,6 +13,7 @@ if TYPE_CHECKING:
     from app.models.user import User
 
 
+# ORM model for 'password_reset_tokens' storing SHA-256 token digests and single-use expiry.
 class PasswordResetToken(Base):
     __tablename__ = "password_reset_tokens"
 
@@ -40,5 +44,6 @@ class PasswordResetToken(Base):
         Index("idx_pwd_reset_expires_at", "expires_at"),
     )
 
+    # Debug string representation showing reset token id, user id, and used flag.
     def __repr__(self) -> str:
         return f"<PasswordResetToken(id={self.id}, user_id={self.user_id}, is_used={self.is_used})>"

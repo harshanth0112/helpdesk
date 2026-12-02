@@ -1,3 +1,6 @@
+# Shared database workflow for ticket routes and confirmed chatbot drafts. It validates relationships
+# and transitions, updates ticket rows, and creates audit or notification records as appropriate.
+
 """
 app/services/ticket_service.py - Core Service and Data Access for Tickets.
 
@@ -43,6 +46,7 @@ ALLOWED_SORT_FIELDS = {
 }
 
 
+# Stage a ticket audit row in the caller session. The calling workflow owns the commit.
 def log_audit(
     db: Session,
     ticket_id: int,
@@ -61,6 +65,8 @@ def log_audit(
     db.add(audit)
 
 
+# Persist TicketCreate input from the ticket route or chatbot confirmation, then return the refreshed
+# row after notification and audit work has been staged.
 def create_ticket(db: Session, payload: TicketCreate, user: User) -> Ticket:
     ticket_number = f"TICK-{uuid.uuid4().hex[:8].upper()}"
     ticket = Ticket(
@@ -74,9 +80,11 @@ def create_ticket(db: Session, payload: TicketCreate, user: User) -> Ticket:
         assigned_to=None,
     )
     db.add(ticket)
+    # Flush assigns ticket.id from the DB without committing the transaction yet
     db.flush()
 
     tagged_names = []
+    # Recheck browser-supplied user IDs before passing mentions to notification_service.py.
     if payload.tagged_user_ids:
         from app.models.comment import Comment
         from app.services.notification_service import create_notification
@@ -113,6 +121,8 @@ def create_ticket(db: Session, payload: TicketCreate, user: User) -> Ticket:
             )
             db.add(tag_comment)
 
+    # Commit the audit row and any pending writes. Mention notifications commit
+    # through notification_service.py as they are created.
     log_audit(
         db,
         ticket_id=ticket.id,
@@ -131,6 +141,8 @@ def create_ticket(db: Session, payload: TicketCreate, user: User) -> Ticket:
     return ticket
 
 
+# Resolve a visible ticket by ID. Missing and soft-deleted tickets return the same domain error, then
+# shared permissions verify the current account.
 def get_ticket_by_id(db: Session, ticket_id: int, user: User) -> Ticket:
     ticket = db.get(Ticket, ticket_id)
     if not ticket or ticket.deleted_at is not None:
@@ -139,6 +151,7 @@ def get_ticket_by_id(db: Session, ticket_id: int, user: User) -> Ticket:
     return ticket
 
 
+# Query non-deleted tickets with search, filters, allowlisted sorting, and bounded pagination.
 def list_tickets_paginated(
     db: Session,
     user: User,
@@ -164,12 +177,10 @@ def list_tickets_paginated(
 
     query = db.query(Ticket).filter(Ticket.deleted_at.is_(None))
 
-    # 1. Search query (title and description)
     if search and search.strip():
         term = f"%{search.strip()}%"
         query = query.filter(or_(Ticket.title.ilike(term), Ticket.description.ilike(term)))
 
-    # 2. Filters
     if status_filter:
         query = query.filter(Ticket.status == status_filter.lower())
     if priority_filter:
@@ -181,7 +192,7 @@ def list_tickets_paginated(
     if requester_id is not None:
         query = query.filter(Ticket.requester_id == requester_id)
 
-    # 3. Total count
+    # Count all matches before fetching one page for the ticket list.
     total = query.count()
 
     # 4. Sorting (allowlist validated to prevent SQL injection)
@@ -191,13 +202,13 @@ def list_tickets_paginated(
     else:
         query = query.order_by(desc(sort_col))
 
-    # 5. Pagination
     total_pages = math.ceil(total / page_size) if total > 0 else 1
     items = query.offset((page - 1) * page_size).limit(page_size).all()
 
     return items, total, total_pages
 
 
+# Update ticket title, description, and optional category after role and status checks.
 def put_update_ticket(db: Session, ticket_id: int, payload: TicketPutUpdate, user: User) -> Ticket:
     """
     PUT /api/v1/tickets/{id} - Full update of title/description/category.
@@ -231,6 +242,7 @@ def put_update_ticket(db: Session, ticket_id: int, payload: TicketPutUpdate, use
     return ticket
 
 
+# Validate role permissions and state-machine transitions, update status/timestamps, log audit, and notify requester.
 def update_ticket_status(db: Session, ticket_id: int, payload: TicketStatusUpdate, user: User) -> Ticket:
     """
     PATCH /api/v1/tickets/{id}/status - Change ticket status according to state machine.
@@ -240,7 +252,6 @@ def update_ticket_status(db: Session, ticket_id: int, payload: TicketStatusUpdat
     """
     ticket = get_ticket_by_id(db, ticket_id, user)
 
-    # Permission check for status update
     if user.role == "employee" and (
         ticket.requester_id != user.id or payload.status != "closed"
     ):
@@ -249,7 +260,8 @@ def update_ticket_status(db: Session, ticket_id: int, payload: TicketStatusUpdat
     if user.role == "technician" and ticket.assigned_to != user.id:
         raise PermissionDeniedError("Technicians can only update tickets assigned to them.")
 
-    # State machine transition check
+    # After checking who can edit this ticket, core/ticket_state.py checks
+    # whether the actor role may make the transition from the stored status.
     validate_status_transition(ticket.status, payload.status, user.role)
 
     old_values = {"status": ticket.status, "resolution_notes": ticket.resolution_notes}
@@ -258,13 +270,13 @@ def update_ticket_status(db: Session, ticket_id: int, payload: TicketStatusUpdat
     if payload.resolution_notes is not None:
         ticket.resolution_notes = payload.resolution_notes
 
+    # Set resolved_at / closed_at timestamps, or clear them if reopening a ticket
     now = datetime.now(UTC)
     if payload.status in ("resolved", "closed") and not ticket.resolved_at:
         ticket.resolved_at = now
     if payload.status == "closed" and not ticket.closed_at:
         ticket.closed_at = now
     if payload.status in ("open", "in_progress", "assigned") and old_values["status"] in ("resolved", "closed"):
-        # Reopening
         ticket.resolved_at = None
         ticket.closed_at = None
 
@@ -274,7 +286,7 @@ def update_ticket_status(db: Session, ticket_id: int, payload: TicketStatusUpdat
     db.commit()
     db.refresh(ticket)
 
-    # In-app Notification dispatch for status updates (Module 5)
+    # Notify the ticket requester in-app via notification_service.py
     from app.services.notification_service import create_notification
     create_notification(
         db,
@@ -287,6 +299,7 @@ def update_ticket_status(db: Session, ticket_id: int, payload: TicketStatusUpdat
     return ticket
 
 
+# Admin-only priority update with audit logging.
 def update_ticket_priority(db: Session, ticket_id: int, payload: TicketPriorityUpdate, user: User) -> Ticket:
     """
     PATCH /api/v1/tickets/{id}/priority - Admin-only priority modification.
@@ -305,6 +318,7 @@ def update_ticket_priority(db: Session, ticket_id: int, payload: TicketPriorityU
     return ticket
 
 
+# Admin-only technician assignment/unassignment with automatic open<->assigned sync and notifications.
 def assign_ticket(db: Session, ticket_id: int, payload: TicketAssignUpdate, user: User) -> Ticket:
     """
     PATCH /api/v1/tickets/{id}/assign - Admin-only technician assignment / reassignment.
@@ -314,7 +328,6 @@ def assign_ticket(db: Session, ticket_id: int, payload: TicketAssignUpdate, user
 
     ticket = get_ticket_by_id(db, ticket_id, user)
 
-    # Validate that assigned_to is actually a technician or admin
     if payload.assigned_to is not None:
         tech = db.get(User, payload.assigned_to)
         if not tech or tech.role not in ("technician", "admin") or not tech.is_active or tech.deleted_at is not None:
@@ -323,10 +336,9 @@ def assign_ticket(db: Session, ticket_id: int, payload: TicketAssignUpdate, user
     old_values = {"assigned_to": ticket.assigned_to, "status": ticket.status}
     ticket.assigned_to = payload.assigned_to
 
-    # Automatically move from 'open' to 'assigned' if being assigned
+    # Only open and assigned tickets change status automatically on reassignment.
     if payload.assigned_to is not None and ticket.status == "open":
         ticket.status = "assigned"
-    # Move back to open if unassigned while in 'assigned'
     elif payload.assigned_to is None and ticket.status == "assigned":
         ticket.status = "open"
 
@@ -336,7 +348,7 @@ def assign_ticket(db: Session, ticket_id: int, payload: TicketAssignUpdate, user
     db.commit()
     db.refresh(ticket)
 
-    # In-app Notification dispatch (Module 1 & 5)
+    # Notify both the assigned technician and the ticket requester in-app
     from app.services.notification_service import create_notification
     if payload.assigned_to is not None:
         create_notification(
@@ -347,7 +359,6 @@ def assign_ticket(db: Session, ticket_id: int, payload: TicketAssignUpdate, user
             message=f"You have been assigned to ticket {ticket.ticket_number}: {ticket.title}",
             notification_type="assignment",
         )
-    # Also notify requester
     create_notification(
         db,
         user_id=ticket.requester_id,
@@ -359,6 +370,7 @@ def assign_ticket(db: Session, ticket_id: int, payload: TicketAssignUpdate, user
     return ticket
 
 
+# Return chronological AuditLog entries for a ticket after verifying access.
 def get_ticket_history(db: Session, ticket_id: int, user: User) -> list[AuditLog]:
     """
     Retrieve audit history for a ticket.

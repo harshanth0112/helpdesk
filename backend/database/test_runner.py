@@ -1,3 +1,6 @@
+# Exercises the standalone database scripts and their sample data. This is separate from the isolated
+# HTTP and ORM tests under backend/tests/.
+
 import sqlite3
 
 def run_tests():

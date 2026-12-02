@@ -1,3 +1,6 @@
+-- Early standalone PostgreSQL schema for the SQL examples and database runner. The application
+-- migration chain lives in backend/alembic/versions/.
+
 -- ============================================================================
 -- SMART IT HELPDESK MANAGEMENT SYSTEM - DATABASE SCHEMA (PHASE 2)
 -- Database: PostgreSQL 12+

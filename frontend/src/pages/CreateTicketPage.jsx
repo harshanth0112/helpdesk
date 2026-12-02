@@ -1,3 +1,6 @@
+// Loads categories and colleagues, validates a new ticket form and uses routes/tickets.py to
+// create the ticket.
+
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../context/ToastContext';
@@ -6,6 +9,7 @@ import api from '../services/api';
 import { PageHeader } from '../components/UIComponents';
 import { ArrowRight, Upload, X, FileText, AlertCircle, Loader2, Search, Users, Check, ChevronDown } from 'lucide-react';
 
+// Ticket submission page with category selection, colleague tagging, and optional attachment upload.
 export const CreateTicketPage = () => {
   const [formData, setFormData] = useState({
     title: '',
@@ -29,7 +33,6 @@ export const CreateTicketPage = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  // Allowed MIME types and extensions: .png, .jpg, .jpeg, .pdf, .txt, .log
   const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB limit
   const ALLOWED_EXTS = ['.png', '.jpg', '.jpeg', '.pdf', '.txt', '.log'];
 
@@ -77,6 +80,7 @@ export const CreateTicketPage = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // Store selected IDs outside the filtered results so search does not clear tags.
   const toggleTaggedMember = (memberId) => {
     setTaggedUserIds((prev) =>
       prev.includes(memberId) ? prev.filter((id) => id !== memberId) : [...prev, memberId]
@@ -96,6 +100,7 @@ export const CreateTicketPage = () => {
   });
   const selectedMembers = availableMembers.filter((m) => taggedUserIds.includes(m.id));
 
+  // Update ticket form fields (coercing category_id to integer) and clear field errors.
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -107,6 +112,7 @@ export const CreateTicketPage = () => {
     }
   };
 
+  // Validate extension allowlist and 5MB size limit before storing the selected file.
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     setFileError('');
@@ -131,6 +137,7 @@ export const CreateTicketPage = () => {
     setSelectedFile(file);
   };
 
+  // Validate minimum subject and description lengths before submitting to POST /tickets.
   const validate = () => {
     const errs = {};
     if (!formData.title.trim()) {
@@ -149,13 +156,13 @@ export const CreateTicketPage = () => {
     return Object.keys(errs).length === 0;
   };
 
+  // routes/tickets.py returns the ticket ID needed for the separate attachment upload.
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
 
     setSubmitting(true);
     try {
-      // 1. Create ticket
       const res = await api.post('/tickets', {
         title: formData.title,
         description: formData.description,
@@ -167,7 +174,6 @@ export const CreateTicketPage = () => {
       const ticketId = res.data.id;
       const ticketNum = res.data.ticket_number;
 
-      // 2. Upload attachment if attached
       if (selectedFile) {
         const uploadData = new FormData();
         uploadData.append('file', selectedFile);
@@ -176,7 +182,7 @@ export const CreateTicketPage = () => {
             headers: { 'Content-Type': 'multipart/form-data' },
           });
         } catch {
-          // Log but proceed
+          // The ticket already exists if the optional attachment upload fails.
         }
       }
 
@@ -194,13 +200,12 @@ export const CreateTicketPage = () => {
       <PageHeader
         category="Service Request"
         title="Submit Helpdesk Ticket"
-        description="Provide comprehensive details and diagnostic attachments to allow IT Engineers to triage and resolve your incident swiftly."
+        description="Describe the issue and add any screenshots or files that can help IT troubleshoot."
         backLink="/employee/tickets"
         backLabel="Return to Ticket Directory"
       />
 
-      <form onSubmit={handleSubmit} className="border border-neutral-200 p-8 bg-white space-y-6" noValidate>
-        {/* Subject */}
+      <form onSubmit={handleSubmit} className="workspace-panel p-4 sm:p-8 space-y-6" noValidate>
         <div>
           <label htmlFor="ticket-title" className="block text-xs font-mono uppercase tracking-wider text-neutral-700 mb-2">
             Subject Summary <span className="text-red-600">*</span>
@@ -226,7 +231,6 @@ export const CreateTicketPage = () => {
           )}
         </div>
 
-        {/* Category & Urgency */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label htmlFor="ticket-category" className="block text-xs font-mono uppercase tracking-wider text-neutral-700 mb-2">
@@ -266,7 +270,6 @@ export const CreateTicketPage = () => {
           </div>
         </div>
 
-        {/* Detailed Description */}
         <div>
           <label htmlFor="ticket-desc" className="block text-xs font-mono uppercase tracking-wider text-neutral-700 mb-2">
             Detailed Description <span className="text-red-600">*</span>
@@ -399,7 +402,6 @@ export const CreateTicketPage = () => {
           </p>
         </div>
 
-        {/* Diagnostic Attachment Guidance */}
         <div>
           <label className="block text-xs font-mono uppercase tracking-wider text-neutral-700 mb-2">
             Diagnostic Attachment (Optional)
@@ -447,7 +449,6 @@ export const CreateTicketPage = () => {
           </div>
         </div>
 
-        {/* Form Actions */}
         <div className="pt-4 border-t border-neutral-200 flex items-center justify-between">
           <button
             type="button"

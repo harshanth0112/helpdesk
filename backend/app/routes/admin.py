@@ -1,3 +1,6 @@
+# Admin endpoints for user approvals, roles, audit logs, workload, categories and recycle-bin
+# operations. Route-level authorization gates the HTTP entry points before database work.
+
 """
 app/routes/admin.py - Admin-only endpoints for user management, audit logs, and analytics.
 """
@@ -47,6 +50,7 @@ from app.services.soft_delete_service import (
 router = APIRouter(prefix="/api/v1/admin", tags=["Administration"])
 
 
+# Revoke all active refresh tokens for a user when their account is rejected or suspended.
 def _revoke_user_refresh_tokens(db: Session, user_id: int) -> None:
     """Revoke all active refresh tokens for a user upon suspension or rejection."""
     db.query(RefreshToken).filter(
@@ -58,7 +62,9 @@ def _revoke_user_refresh_tokens(db: Session, user_id: int) -> None:
     )
 
 
+# Count active, approved, non-deleted admin accounts to prevent locking out the last admin.
 def _count_active_admins(db: Session) -> int:
+    # Used as a safeguard before demoting or suspending an admin so the system always keeps >= 1 admin
     return (
         db.query(User)
         .filter(
@@ -71,6 +77,7 @@ def _count_active_admins(db: Session) -> int:
     )
 
 
+# List non-deleted users awaiting administrator approval, oldest first.
 @router.get("/users/pending", response_model=list[UserMeResponse], dependencies=[Depends(require_role("admin"))])
 def list_pending_users(db: Session = Depends(get_db)):
     """Admin-only: list all users awaiting approval."""
@@ -82,6 +89,7 @@ def list_pending_users(db: Session = Depends(get_db)):
     )
 
 
+# List all non-deleted users with optional approval_status filtering.
 @router.get("/users", response_model=list[UserMeResponse], dependencies=[Depends(require_role("admin"))])
 def list_users(
     approval_status: str | None = Query(None, description="Optional filter by approval_status"),
@@ -94,6 +102,7 @@ def list_users(
     return query.order_by(User.id.asc()).all()
 
 
+# Approve a user account, assign their initial role, log audit event, and email the user.
 @router.patch("/users/{user_id}/approve", response_model=UserMeResponse)
 def approve_user(
     user_id: int,
@@ -146,7 +155,7 @@ def approve_user(
         user_agent=request.headers.get("user-agent"),
     )
 
-    # Email: notify user their account has been approved (fire-and-forget)
+    # Queue email_service.dispatch_email so the request can finish independently.
     background_tasks.add_task(
         dispatch_email,
         user.email,
@@ -157,6 +166,7 @@ def approve_user(
     return user
 
 
+# Reject a user registration, revoke any refresh tokens, log audit event, and email the user.
 @router.patch("/users/{user_id}/reject", response_model=UserMeResponse)
 def reject_user(
     user_id: int,
@@ -207,7 +217,7 @@ def reject_user(
         user_agent=request.headers.get("user-agent"),
     )
 
-    # Email: notify user their registration was not approved (fire-and-forget)
+    # Queue email_service.dispatch_email so the request can finish independently.
     background_tasks.add_task(
         dispatch_email,
         user.email,
@@ -218,6 +228,7 @@ def reject_user(
     return user
 
 
+# Change a user's RBAC role while protecting against demoting the last active admin.
 @router.patch("/users/{user_id}/role", response_model=UserMeResponse)
 def update_user_role(
     user_id: int,
@@ -231,6 +242,7 @@ def update_user_role(
     if not user or user.deleted_at is not None:
         raise ResourceNotFoundError("User not found.")
 
+    # Prevent demoting the last remaining active administrator
     if user.role == "admin" and payload.role != "admin":
         if _count_active_admins(db) <= 1:
             raise HTTPException(
@@ -258,6 +270,7 @@ def update_user_role(
     return user
 
 
+# Suspend or reactivate a user account and record the state change in audit logs.
 @router.patch("/users/{user_id}/status", response_model=UserMeResponse)
 def update_user_status(
     user_id: int,
@@ -277,6 +290,7 @@ def update_user_status(
     }
 
     if payload.action == "suspend":
+        # Prevent suspending the last active admin and revoke all refresh tokens so sessions end
         if user.role == "admin" and _count_active_admins(db) <= 1:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -313,6 +327,7 @@ def update_user_status(
     return user
 
 
+# Return paginated, filtered audit logs via audit_service.get_audit_logs_paginated.
 @router.get("/audit-logs", dependencies=[Depends(require_role("admin"))])
 def get_audit_logs(
     page: int = Query(1, ge=1, description="Page number"),
@@ -360,6 +375,7 @@ def get_audit_logs(
     }
 
 
+# Compute active and resolved ticket counts per technician/admin for workload balancing.
 @router.get("/technicians/workload", dependencies=[Depends(require_role("admin"))])
 def get_technicians_workload(db: Session = Depends(get_db)):
     """Module 1: Display technician workload and active ticket queues."""
@@ -387,6 +403,7 @@ def get_technicians_workload(db: Session = Depends(get_db)):
     return workload
 
 
+# Return system-wide ticket KPIs and resolution times via analytics_service.get_system_analytics.
 @router.get("/analytics", dependencies=[Depends(require_role("admin"))])
 def get_analytics(
     start_date: datetime | None = Query(None, description="Start date filter"),
@@ -406,16 +423,16 @@ def get_analytics(
     )
 
 
-# ---------------------------------------------------------------------------
 # Category Management Endpoints (Admin-only)
-# ---------------------------------------------------------------------------
 
+# List all non-deleted support categories for CategoryManagementPage.
 @router.get("/categories", response_model=list[CategoryResponse], dependencies=[Depends(require_role("admin"))])
 def list_categories(db: Session = Depends(get_db)):
     """Admin-only: list all support categories."""
     return db.query(Category).filter(Category.deleted_at.is_(None)).order_by(Category.id.asc()).all()
 
 
+# Create a new support category after checking for case-insensitive name conflicts.
 @router.post("/categories", response_model=CategoryResponse, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_role("admin"))])
 def create_category(payload: CategoryCreate, db: Session = Depends(get_db)):
     """Admin-only: create a new support category."""
@@ -436,6 +453,7 @@ def create_category(payload: CategoryCreate, db: Session = Depends(get_db)):
     return category
 
 
+# Update a category's name, description, or active flag while preventing duplicate names.
 @router.patch("/categories/{category_id}", response_model=CategoryResponse, dependencies=[Depends(require_role("admin"))])
 def update_category(category_id: int, payload: CategoryUpdate, db: Session = Depends(get_db)):
     """Admin-only: update or activate/deactivate a category."""
@@ -460,10 +478,9 @@ def update_category(category_id: int, payload: CategoryUpdate, db: Session = Dep
     return category
 
 
-# ---------------------------------------------------------------------------
 # Soft Delete & Recycle Bin Endpoints (Admin-only)
-# ---------------------------------------------------------------------------
 
+# Soft delete a user account via soft_delete_service.soft_delete_user.
 @router.delete("/users/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_user(
     user_id: int,
@@ -486,6 +503,7 @@ def delete_user(
     )
 
 
+# Soft delete a category via soft_delete_service.soft_delete_category if no active tickets use it.
 @router.delete("/categories/{category_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_category(
     category_id: int,
@@ -508,6 +526,7 @@ def delete_category(
     )
 
 
+# Return paginated soft-deleted items for a given entity tab via soft_delete_service.list_recycle_bin.
 @router.get("/recycle-bin/{entity}", response_model=PaginatedRecycleBinResponse, dependencies=[Depends(require_role("admin"))])
 def get_recycle_bin(
     entity: str,
@@ -520,6 +539,7 @@ def get_recycle_bin(
     db: Session = Depends(get_db),
 ):
     """Admin-only: list soft-deleted records for a given entity."""
+    # soft_delete_service.py supplies the filtered list and page totals for the admin UI.
     return list_recycle_bin(
         db=db,
         entity=entity,
@@ -532,6 +552,7 @@ def get_recycle_bin(
     )
 
 
+# Restore a soft-deleted record by entity and ID via soft_delete_service.restore_entity.
 @router.post("/recycle-bin/{entity}/{record_id}/restore", response_model=RestoreResponse)
 def restore_deleted_record(
     entity: str,
@@ -543,6 +564,7 @@ def restore_deleted_record(
     """Admin-only: restore a soft-deleted record without altering activation/approval status."""
     ip_addr = request.client.host if request and request.client else None
     user_agent = request.headers.get("user-agent") if request else None
+    # Pass the authenticated admin to soft_delete_service.py for the restore audit.
     return restore_entity(
         db=db,
         entity=entity,

@@ -1,3 +1,6 @@
+# Connects fake Gemini SDK clients to the real embedding and generation adapters to verify request
+# formatting and shared failover.
+
 from types import SimpleNamespace
 
 import pytest

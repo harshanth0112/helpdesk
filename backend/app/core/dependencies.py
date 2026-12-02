@@ -1,3 +1,6 @@
+# FastAPI injects the authenticated User and database session into protected endpoints. The bearer
+# token is verified and the current account is checked on each request.
+
 """
 app/core/dependencies.py — FastAPI dependency injectors for auth.
 
@@ -30,6 +33,7 @@ from app.models.user import User
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)
 
 
+# FastAPI dependency that decodes the Bearer JWT and returns the active, approved User.
 def get_current_user(
     token: str | None = Depends(oauth2_scheme),
     db: Session = Depends(get_db),
@@ -54,6 +58,7 @@ def get_current_user(
         raise credentials_exception
 
     try:
+        # core/security.py verifies the token before its subject can identify a user.
         payload = decode_jwt_token(token)
         user_id_str: str | None = payload.get("sub")
         if user_id_str is None:
@@ -62,9 +67,12 @@ def get_current_user(
     except (InvalidTokenError, ValueError):
         raise credentials_exception
 
+    # Reload account state on every request so suspension, rejection, or soft-deletion
+    # takes effect immediately even if an older JWT has not expired yet.
     user: User | None = db.get(User, user_id)
     if user is None or user.deleted_at is not None:
         raise credentials_exception
+    # Enforce the admin approval workflow before allowing access to protected routes.
     if user.approval_status == "pending":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -83,6 +91,7 @@ def get_current_user(
     return user
 
 
+# Dependency factory that restricts a route to users holding one of the allowed roles.
 def require_role(*roles: str) -> Callable:
     """
     Dependency factory — returns a checker that raises HTTP 403 if the
@@ -95,6 +104,7 @@ def require_role(*roles: str) -> Callable:
             ...
     """
 
+    # Inner dependency injected by FastAPI to verify current_user.role against allowed roles.
     def checker(current_user: User = Depends(get_current_user)) -> User:
         if current_user.role not in roles:
             raise HTTPException(

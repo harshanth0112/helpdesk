@@ -1,3 +1,6 @@
+# Alembic loads application model metadata and selects SQL generation or a live migration connection.
+# Database settings come from app/config.py.
+
 from logging.config import fileConfig
 import os
 import sys
@@ -36,6 +39,7 @@ target_metadata = Base.metadata
 # ... etc.
 
 
+# Emit migration SQL from the configured URL and model metadata without opening a database connection.
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode.
 
@@ -61,6 +65,7 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
+# Connect through SQLAlchemy and run migrations in the context of the target database.
 def run_migrations_online() -> None:
     """Run migrations in 'online' mode.
 

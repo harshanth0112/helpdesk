@@ -1,3 +1,6 @@
+# Maps owned chat conversations and their messages. conversation_service.py manages expiry and
+# persistence, and the chatbot routes serialize the resulting rows.
+
 from datetime import datetime
 
 from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, Text
@@ -6,7 +9,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base, TimestampMixin
 
 
+# ORM model for 'chat_conversations' tracking user-owned chatbot sessions and 7-day expiry.
 class ChatConversation(Base, TimestampMixin):
+    # Stores one user's chat session with a 7-day inactivity expiry
     __tablename__ = "chat_conversations"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
@@ -43,6 +48,7 @@ class ChatConversation(Base, TimestampMixin):
     )
 
 
+# ORM model for 'chat_messages' storing individual user/assistant turns and serialized tool calls.
 class ChatMessage(Base, TimestampMixin):
     __tablename__ = "chat_messages"
 

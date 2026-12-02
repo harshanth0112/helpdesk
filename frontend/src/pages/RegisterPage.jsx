@@ -1,9 +1,12 @@
+// Public registration form validates input and submits account data to routes/auth.py.
+
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useToast } from '../context/ToastContext';
 import api from '../services/api';
 import { ArrowRight, Eye, EyeOff, Check, AlertCircle } from 'lucide-react';
 
+// Public employee registration page submitting pending-approval accounts to POST /auth/register.
 export const RegisterPage = () => {
   const [formData, setFormData] = useState({
     first_name: '',
@@ -29,6 +32,7 @@ export const RegisterPage = () => {
   };
   const passwordStrengthScore = Object.values(passwordCriteria).filter(Boolean).length;
 
+  // Update controlled registration fields and clear any prior validation error for that field.
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -37,6 +41,7 @@ export const RegisterPage = () => {
     }
   };
 
+  // Run client-side field and password-policy checks before calling /auth/register.
   const validate = () => {
     const errs = {};
     if (!formData.first_name.trim()) errs.first_name = 'First name is required.';
@@ -53,6 +58,7 @@ export const RegisterPage = () => {
     return Object.keys(errs).length === 0;
   };
 
+  // Validate and submit registration payload to POST /auth/register, then show pending screen.
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
@@ -81,8 +87,8 @@ export const RegisterPage = () => {
   // Dedicated Pending Approval Screen
   if (registeredMessage) {
     return (
-      <div className="min-h-screen bg-neutral-50 text-black flex items-center justify-center p-6 antialiased">
-        <div className="max-w-xl w-full border border-neutral-300 bg-white p-8 md:p-12 shadow-sm space-y-6">
+      <main className="auth-stage">
+        <div className="auth-panel auth-panel-wide space-y-6">
           <div className="flex items-center gap-2 mb-2">
             <div className="w-3 h-3 bg-amber-600" />
             <span className="text-xs font-mono uppercase tracking-widest text-amber-800 font-bold">
@@ -90,7 +96,7 @@ export const RegisterPage = () => {
             </span>
           </div>
 
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight uppercase text-black">
+          <h1 className="auth-title">
             Registration Submitted
           </h1>
 
@@ -129,13 +135,13 @@ export const RegisterPage = () => {
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen bg-neutral-50 text-black flex items-center justify-center p-6 antialiased">
-      <div className="max-w-xl w-full border border-neutral-300 bg-white p-8 md:p-12 shadow-sm">
+    <main className="auth-stage">
+      <div className="auth-panel auth-panel-wide">
         <div className="mb-8">
           <div className="flex items-center gap-2 mb-2">
             <div className="w-2.5 h-2.5 bg-black" />
@@ -143,7 +149,7 @@ export const RegisterPage = () => {
               Employee Onboarding
             </span>
           </div>
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight uppercase mt-1">Register Account</h1>
+          <h1 className="auth-title">Register Account</h1>
           <p className="text-xs text-neutral-600 mt-1.5 leading-relaxed">
             Standard employee registration only. Technician and Administrator accounts are assigned by IT Management upon approval.
           </p>
@@ -157,6 +163,8 @@ export const RegisterPage = () => {
               </label>
               <input
                 id="first_name"
+                name="first_name"
+                autoComplete="given-name"
                 type="text"
                 required
                 name="first_name"
@@ -180,6 +188,8 @@ export const RegisterPage = () => {
               </label>
               <input
                 id="last_name"
+                name="last_name"
+                autoComplete="family-name"
                 type="text"
                 required
                 name="last_name"
@@ -205,6 +215,9 @@ export const RegisterPage = () => {
             </label>
             <input
               id="email"
+              name="email"
+              autoComplete="email"
+              spellCheck={false}
               type="email"
               required
               name="email"
@@ -234,6 +247,8 @@ export const RegisterPage = () => {
             <div className="relative">
               <input
                 id="password"
+                name="password"
+                autoComplete="new-password"
                 type={showPassword ? 'text' : 'password'}
                 required
                 name="password"
@@ -303,6 +318,7 @@ export const RegisterPage = () => {
               </label>
               <input
                 id="department"
+                name="department"
                 type="text"
                 name="department"
                 value={formData.department}
@@ -317,6 +333,8 @@ export const RegisterPage = () => {
               </label>
               <input
                 id="phone"
+                name="phone"
+                autoComplete="tel"
                 type="text"
                 name="phone"
                 value={formData.phone}
@@ -346,6 +364,6 @@ export const RegisterPage = () => {
           </p>
         </div>
       </div>
-    </div>
+    </main>
   );
 };

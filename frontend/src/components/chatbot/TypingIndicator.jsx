@@ -1,6 +1,7 @@
 import React from 'react';
 import { ChatbotIcon } from './ChatbotIcon';
 
+// Animated three-dot indicator shown while waiting for the assistant's API response.
 export const TypingIndicator = () => {
   return (
     <div className="flex items-start gap-2 sm:gap-2.5 my-2">

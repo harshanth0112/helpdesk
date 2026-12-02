@@ -1,3 +1,6 @@
+# Covers protected accounts, archived ticket data and restore rules through service and HTTP paths
+# using test fixtures.
+
 """
 backend/tests/test_phase15_soft_delete.py - Comprehensive Verification for Phase 15:
 Complete Soft Delete & Admin Recovery System.

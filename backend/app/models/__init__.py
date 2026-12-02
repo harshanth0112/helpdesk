@@ -1,3 +1,6 @@
+# Imports the ORM models so relationships can resolve and SQLAlchemy metadata includes their tables
+# when Alembic or tests build a schema.
+
 from app.models.attachment import Attachment
 from app.models.audit_log import AuditLog
 from app.models.category import Category

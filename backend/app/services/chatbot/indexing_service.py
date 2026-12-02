@@ -1,3 +1,6 @@
+# Synchronizes the bundled PDF into PostgreSQL and returns canonical passage metadata for
+# KnowledgeService to index in memory. The document fingerprint includes the embedding configuration.
+
 """
 indexing_service.py — Builds and maintains the persistent pgvector knowledge index.
 
@@ -43,12 +46,15 @@ KNOWLEDGE_BASE_PATH = str(
 DOCUMENT_NAME = "Smart_IT_Helpdesk_Knowledge_Base.pdf"
 
 
+# Hash (pdf_hash, model, dimensions) to detect when the PDF or embedding config changed.
 def _index_fingerprint(source_hash: str, embedding_model: str, dimensions: int) -> str:
     """Identify one source document indexed with one model and vector size."""
+    # Mixing PDF hash with model name and vector dimensions forces re-indexing if config.py changes.
     identity = f"{source_hash}\0{embedding_model.strip()}\0{int(dimensions)}"
     return hashlib.sha256(identity.encode("utf-8")).hexdigest()
 
 
+# Compute the SHA-256 checksum of the Knowledge Base PDF in 64KB streaming chunks.
 def _hash_file(path: str) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -57,6 +63,7 @@ def _hash_file(path: str) -> str:
     return h.hexdigest()
 
 
+# Fetch the stored document_hash from PostgreSQL to check if the index is already current.
 def _existing_hash(db: Session) -> str | None:
     """Return the document_hash of the first chunk of this document, if any."""
     row = db.execute(
@@ -67,6 +74,7 @@ def _existing_hash(db: Session) -> str | None:
     return row
 
 
+# Load ordered KnowledgeChunk rows from PostgreSQL for in-memory BM25 indexing.
 def _load_chunks_from_db(db: Session) -> list[dict[str, Any]]:
     """Load all chunks for the current document from PostgreSQL."""
     rows = db.execute(
@@ -88,6 +96,7 @@ def _load_chunks_from_db(db: Session) -> list[dict[str, Any]]:
     ]
 
 
+# Sync the PDF into PostgreSQL (extract -> chunk -> embed -> replace rows) when changed or forced.
 def index_knowledge_base(force: bool = False) -> dict[str, Any]:
     """
     Main indexing entrypoint.
@@ -101,7 +110,7 @@ def index_knowledge_base(force: bool = False) -> dict[str, Any]:
 
         t0 = time.monotonic()
         source_hash = _hash_file(pdf_path)
-        # Force a full replace when the embedding model or vector size changes.
+        # Rebuild when the PDF, embedding model, or vector size changes.
         current_hash = _index_fingerprint(
             source_hash,
             settings.GEMINI_EMBEDDING_MODEL,
@@ -122,29 +131,30 @@ def index_knowledge_base(force: bool = False) -> dict[str, Any]:
 
         logger.info(f"PDF hash changed or force=True. Re-indexing '{DOCUMENT_NAME}' …")
 
-        # 1. Extract & chunk the PDF
+        # DocumentLoader returns page text. TextChunker groups it by article heading.
         pages  = DocumentLoader(pdf_path).load_pdf()
         raw_chunks = TextChunker().chunk_pages(pages)
         logger.info(f"Extracted {len(raw_chunks)} chunks from PDF.")
 
-        # 2. Build embedding batch (one API call with all chunk texts for efficiency)
+        # Send text to vector_service.embed_texts and keep titles and pages for citations.
         texts  = [c["content"] for c in raw_chunks]
         embeddings = vector_service.embed_texts(texts, task_type="RETRIEVAL_DOCUMENT")
 
+        # Keep the passages available for BM25 if Gemini cannot embed them.
         if embeddings is None:
             logger.warning("Embedding generation failed — storing chunks without embeddings (BM25-only mode).")
             embeddings = [None] * len(raw_chunks)
         elif len(embeddings) != len(raw_chunks):
             logger.error(f"Embedding count mismatch: {len(embeddings)} vs {len(raw_chunks)}. Padding with None.")
-            # Pad to match
             embeddings += [None] * (len(raw_chunks) - len(embeddings))
 
-        # 3. Atomic replace: delete old, insert new
+        # Stage replacement rows in the same transaction as the delete.
         db.execute(
             delete(KnowledgeChunk).where(KnowledgeChunk.document_name == DOCUMENT_NAME)
         )
 
         inserted_chunks = []
+        # Use PDF position as the shared key for vectors, stored passages and BM25 hits.
         for idx, chunk in enumerate(raw_chunks):
             emb = embeddings[idx]
             row = KnowledgeChunk(
@@ -168,7 +178,7 @@ def index_knowledge_base(force: bool = False) -> dict[str, Any]:
             })
 
         db.commit()
-        # Refresh to get auto-assigned ids
+        # Return committed rows with their database IDs for KnowledgeService to index.
         refreshed = _load_chunks_from_db(db)
 
         elapsed = round((time.monotonic() - t0) * 1000, 1)
