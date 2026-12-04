@@ -5,13 +5,15 @@ import pytest
 from app.config import DEV_DB_PASSWORD, DEV_JWT_SECRET_KEY, Settings
 
 
-def test_production_settings_reject_default_jwt_secret():
+@pytest.mark.parametrize("environment", ["development", "staging", "production"])
+@pytest.mark.parametrize("key", [DEV_JWT_SECRET_KEY, "CHANGE_ME_min_32_chars_random_secret", "short"])
+def test_settings_reject_unsafe_jwt_secret(environment, key):
     with pytest.raises(ValueError, match="JWT_SECRET_KEY"):
         Settings(
             _env_file=None,
-            ENVIRONMENT="production",
+            ENVIRONMENT=environment,
             DATABASE_URL="postgresql://example.invalid/database",
-            JWT_SECRET_KEY=DEV_JWT_SECRET_KEY,
+            JWT_SECRET_KEY=key,
         )
 
 

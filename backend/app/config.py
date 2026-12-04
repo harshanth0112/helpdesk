@@ -1,7 +1,7 @@
 # Shared settings for FastAPI, SQLAlchemy, mail and the AI adapters. Pydantic reads runtime
 # configuration and validates production secrets before consumers initialize.
 
-from pydantic import field_validator, model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEV_DB_PASSWORD = "helpdesk_secure_pass_phase2"
@@ -27,7 +27,8 @@ class Settings(BaseSettings):
     DATABASE_URL: str | None = None
 
     # JWT Authentication
-    JWT_SECRET_KEY: str = DEV_JWT_SECRET_KEY
+    JWT_SECRET_KEY: str
+    ATTACHMENT_USER_QUOTA_BYTES: int = Field(default=100 * 1024 * 1024, gt=0)
     JWT_ALGORITHM: str = "HS256"
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
     JWT_REFRESH_TOKEN_EXPIRE_DAYS: int = 7
@@ -108,13 +109,11 @@ class Settings(BaseSettings):
     # Block startup in production if default dev secrets or missing DB credentials are used.
     @model_validator(mode="after")
     def validate_production_secrets(self):
-        # Skip strict secret checks during local development
+        if (self.JWT_SECRET_KEY == DEV_JWT_SECRET_KEY or self.JWT_SECRET_KEY.upper().startswith("CHANGE_ME")
+                or len(self.JWT_SECRET_KEY.strip()) < 32):
+            raise ValueError("Configure a non-default JWT_SECRET_KEY of at least 32 characters.")
         if not self.is_production:
             return self
-
-        # In production, refuse to boot with the default dev JWT key or a short key
-        if self.JWT_SECRET_KEY == DEV_JWT_SECRET_KEY or len(self.JWT_SECRET_KEY) < 32:
-            raise ValueError("Production requires a non-default JWT_SECRET_KEY of at least 32 characters.")
 
         # In production, require either DATABASE_URL or a non-default DB password
         if not self.DATABASE_URL and (

@@ -22,7 +22,7 @@ from app.core.dependencies import require_role
 from app.core.exceptions import ResourceNotFoundError
 from app.db.session import get_db
 from app.models.category import Category
-from app.models.refresh_token import RefreshToken
+from app.services.auth_service import invalidate_credentials
 from app.models.ticket import Ticket
 from app.models.user import User
 from app.schemas.auth import UserMeResponse
@@ -49,18 +49,6 @@ from app.services.soft_delete_service import (
 )
 
 router = APIRouter(prefix="/api/v1/admin", tags=["Administration"])
-
-
-# Revoke all active refresh tokens for a user when their account is rejected or suspended.
-def _revoke_user_refresh_tokens(db: Session, user_id: int) -> None:
-    """Revoke all active refresh tokens for a user upon suspension or rejection."""
-    db.query(RefreshToken).filter(
-        RefreshToken.user_id == user_id,
-        RefreshToken.is_revoked.is_(False),
-    ).update(
-        {"is_revoked": True, "revoked_at": datetime.now(UTC)},
-        synchronize_session=False,
-    )
 
 
 # Count active, approved, non-deleted admin accounts to prevent locking out the last admin.
@@ -130,6 +118,8 @@ def approve_user(
         "is_active": user.is_active,
     }
 
+    if user.approval_status in {"suspended", "rejected"} or not user.is_active:
+        invalidate_credentials(db, user.id)
     user.role = payload.role
     user.approval_status = "approved"
     user.is_active = True
@@ -198,7 +188,7 @@ def reject_user(
     user.approved_by = current_admin.id
     user.approved_at = datetime.now(UTC)
     user.rejection_reason = payload.rejection_reason.strip() if payload.rejection_reason else None
-    _revoke_user_refresh_tokens(db, user.id)
+    invalidate_credentials(db, user.id)
     db.commit()
     db.refresh(user)
 
@@ -311,9 +301,11 @@ def update_user_status(
             )
         user.approval_status = "suspended"
         user.is_active = False
-        _revoke_user_refresh_tokens(db, user.id)
+        invalidate_credentials(db, user.id)
         audit_action = "user_suspended"
     else:
+        if not user.is_active or user.approval_status in {"suspended", "rejected"}:
+            invalidate_credentials(db, user.id)
         user.approval_status = "approved"
         user.is_active = True
         user.rejection_reason = None
@@ -586,5 +578,3 @@ def restore_deleted_record(
         ip_address=ip_addr,
         user_agent=user_agent,
     )
-
-

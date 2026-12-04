@@ -21,9 +21,11 @@ import zipfile
 from pathlib import Path
 
 from fastapi import HTTPException, UploadFile, status
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import ResourceNotFoundError
+from app.config import settings
+from app.core.exceptions import PermissionDeniedError, ResourceNotFoundError
 from app.core.permissions import check_ticket_access
 from app.models.attachment import Attachment
 from app.models.ticket import Ticket
@@ -120,11 +122,16 @@ async def save_attachment(
     file: UploadFile,
     user: User,
 ) -> Attachment:
-    ticket = db.get(Ticket, ticket_id)
-    if not ticket:
+    # Serialize the permission decision with reassignment and soft deletion.
+    ticket = db.get(Ticket, ticket_id, with_for_update=True, populate_existing=True)
+    if not ticket or ticket.deleted_at is not None:
         raise ResourceNotFoundError("Ticket not found.")
 
     check_ticket_access(user, ticket)
+
+    assigned_technician = user.role == "technician" and ticket.assigned_to == user.id
+    if ticket.requester_id != user.id and user.role != "admin" and not assigned_technician:
+        raise PermissionDeniedError("Only the requester, assigned technician, or admin can upload attachments.")
 
     original_name = sanitize_filename(file.filename or "file")
     ext = Path(original_name).suffix.lower()
@@ -158,6 +165,12 @@ async def save_attachment(
 
     # Do not trust the MIME type supplied by the multipart client.
     mime_type = _validate_file_content(ext, content)
+
+    # Serialize uploads across this account's tickets. Soft-deleted files still occupy disk.
+    db.get(User, user.id, with_for_update=True)
+    stored = db.query(func.sum(Attachment.file_size_bytes)).filter_by(uploaded_by=user.id).scalar() or 0
+    if stored + file_size > settings.ATTACHMENT_USER_QUOTA_BYTES:
+        raise HTTPException(status_code=413, detail="Attachment storage quota exceeded.")
 
     # 4. Generate random server-side filename to prevent file execution or overwrite
     random_filename = f"{uuid.uuid4().hex}{ext}"

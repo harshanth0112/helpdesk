@@ -22,7 +22,7 @@ import {
   Trash2,
 } from 'lucide-react';
 
-const isProtectedAdmin = (user) => user?.email?.trim().toLowerCase() === 'h641191@gmail.com';
+const isProtectedAdmin = (user) => user?.is_protected_admin === true;
 
 // Admin directory page for reviewing pending registrations, editing roles, suspending, and soft-deleting users.
 export const UserManagementPage = () => {

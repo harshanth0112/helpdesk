@@ -273,6 +273,11 @@ export const TicketDetailsPage = () => {
     );
   }
 
+  const canUpload = user && !ticket.deleted_at && (
+    user.id === ticket.requester_id || user.role === 'admin' ||
+    (user.role === 'technician' && user.id === ticket.assigned_to)
+  );
+
   return (
     <div className="space-y-6 animate-fade-in font-sans">
       {/* Page Header */}
@@ -324,7 +329,7 @@ export const TicketDetailsPage = () => {
                 <Paperclip className="w-4 h-4" />
                 <span>Diagnostic Attachments ({attachments.length})</span>
               </span>
-              <label className="cursor-pointer inline-flex min-h-11 items-center gap-1.5 px-3 py-1 text-xs font-mono uppercase border border-neutral-300 hover:bg-neutral-100 transition-colors sm:min-h-0">
+              {canUpload && <label className="cursor-pointer inline-flex min-h-11 items-center gap-1.5 px-3 py-1 text-xs font-mono uppercase border border-neutral-300 hover:bg-neutral-100 transition-colors sm:min-h-0">
                 <Upload className="w-3.5 h-3.5" />
                 <span>{uploading ? 'Uploading...' : 'Add Attachment'}</span>
                 <input
@@ -334,7 +339,7 @@ export const TicketDetailsPage = () => {
                   accept=".png,.jpg,.jpeg,.pdf,.txt,.log"
                   className="sr-only"
                 />
-              </label>
+              </label>}
             </div>
 
             {attachments.length === 0 ? (

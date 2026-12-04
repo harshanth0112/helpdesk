@@ -4,7 +4,7 @@
 app/services/soft_delete_service.py — Centralized Soft Delete & Admin Recycle Bin Service.
 
 Enforces:
-- Permanent protection for h641191@gmail.com (normalized trim + lowercase comparison).
+- Record-based protection for provisioned administrators.
 - Admin-only authorization for all deletion and restoration operations.
 - Self-deletion prevention and last-active-admin protection.
 - Refresh token revocation on user soft deletion.
@@ -25,13 +25,11 @@ from app.core.exceptions import PermissionDeniedError, ResourceNotFoundError
 from app.models.attachment import Attachment
 from app.models.category import Category
 from app.models.comment import Comment
-from app.models.refresh_token import RefreshToken
+from app.services.auth_service import invalidate_credentials
 from app.models.ticket import Ticket
 from app.models.user import User
 from app.services import audit_service
 
-# Super-admin email that can never be deleted or suspended
-PROTECTED_ADMIN_EMAIL = "h641191@gmail.com"
 
 # Map Recycle Bin tab names to their SQLAlchemy model classes
 ENTITY_MODEL_MAP = {
@@ -59,18 +57,8 @@ ENTITY_SINGULAR = {
 }
 
 
-# Lowercase and trim email strings for safe protected-account comparison.
-def normalize_email(email: str | None) -> str:
-    """Normalize an email address for case-insensitive, whitespace-trimmed comparison."""
-    return (email or "").strip().lower()
-
-
-# Return True if the User or email matches the permanently protected super-admin account.
-def is_protected_account(user_or_email: User | str) -> bool:
-    """Return True if the user or email is the permanently protected administrator account."""
-    if isinstance(user_or_email, str):
-        return normalize_email(user_or_email) == PROTECTED_ADMIN_EMAIL
-    return normalize_email(getattr(user_or_email, "email", None)) == PROTECTED_ADMIN_EMAIL
+def is_protected_account(user: User) -> bool:
+    return user.role == "admin" and user.is_protected_admin
 
 
 # Count active, approved, non-deleted admin accounts before allowing admin deletion.
@@ -99,17 +87,6 @@ def _clean_reason(reason: str | None) -> str | None:
 def _require_admin(actor: User) -> None:
     if not actor or actor.role != "admin":
         raise PermissionDeniedError("Only administrators can perform this action.")
-
-
-# Revoke all active refresh tokens when a user is soft-deleted so existing sessions end.
-def _revoke_user_refresh_tokens(db: Session, user_id: int) -> None:
-    db.query(RefreshToken).filter(
-        RefreshToken.user_id == user_id,
-        RefreshToken.is_revoked.is_(False),
-    ).update(
-        {"is_revoked": True, "revoked_at": datetime.now(UTC)},
-        synchronize_session=False,
-    )
 
 
 # Soft-delete a user account with protected-admin, self-delete, and last-admin checks.
@@ -162,7 +139,7 @@ def soft_delete_user(
         user.deleted_at = now
         user.deleted_by = effective_admin.id
         user.deletion_reason = cleaned_reason
-        _revoke_user_refresh_tokens(db, user.id)
+        invalidate_credentials(db, user.id)
         db.commit()
         db.refresh(user)
 
@@ -640,6 +617,8 @@ def restore_entity(
         record.deleted_at = None
         record.deleted_by = None
         record.deletion_reason = None
+        if entity_key == "users":
+            invalidate_credentials(db, record.id)
         db.commit()
         db.refresh(record)
 

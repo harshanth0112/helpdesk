@@ -108,6 +108,7 @@ def create_ticket(db: Session, payload: TicketCreate, user: User) -> Ticket:
                     title=f"Tagged in Ticket #{ticket.ticket_number}",
                     message=f"{user.first_name} {user.last_name} tagged you in ticket '{ticket.title}'.",
                     notification_type="mention",
+                    commit=False,
                 )
                 tagged_names.append(f"@{tu.first_name} {tu.last_name}")
 
@@ -121,8 +122,7 @@ def create_ticket(db: Session, payload: TicketCreate, user: User) -> Ticket:
             )
             db.add(tag_comment)
 
-    # Commit the audit row and any pending writes. Mention notifications commit
-    # through notification_service.py as they are created.
+    # Commit the ticket, mention notifications, comment and audit entry together.
     log_audit(
         db,
         ticket_id=ticket.id,

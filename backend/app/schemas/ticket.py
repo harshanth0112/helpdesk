@@ -43,7 +43,7 @@ class TicketCreate(BaseModel):
     description: str = Field(..., min_length=5)
     category_id: int
     priority: str = Field(default="medium")
-    tagged_user_ids: list[int] | None = Field(default=None)
+    tagged_user_ids: set[int] | None = Field(default=None, max_length=10)
 
     # Normalize priority to lowercase and validate against allowed levels.
     @field_validator("priority")
@@ -124,6 +124,7 @@ class TicketResponse(BaseModel):
 
 # Output contract serializing an AuditLog entry for GET /api/v1/tickets/{id}/history.
 class TicketHistoryResponse(BaseModel):
+    changed_fields: list[str] = Field(default_factory=list)
     id: int
     ticket_id: int
     actor_id: int | None

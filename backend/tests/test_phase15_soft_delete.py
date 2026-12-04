@@ -7,9 +7,8 @@ Complete Soft Delete & Admin Recovery System.
 
 Direct, reliable service & route-level tests verifying all mandatory safeguards:
 1. Protected account safeguards:
-   - 'h641191@gmail.com' exact match rejected.
-   - Case-insensitivity: 'H641191@GMAIL.COM' rejected.
-   - Surrounding whitespace: '  h641191@gmail.com  ' rejected.
+   - Explicitly protected administrators cannot be deleted.
+   - A legacy email address alone does not protect a user.
    - Centralized enforcement rejects with PermissionDeniedError.
 2. Administrator safeguards:
    - Self-deletion is blocked.
@@ -128,31 +127,20 @@ def make_ticket(db: Session, requester_id: int, status: str = "open", category_i
 def test_protected_account_exact_match(db):
     admin = make_user(db, "admin1@example.com", "admin")
     make_user(db, "admin2@example.com", "admin")
-    protected = make_user(db, "h641191@gmail.com", "admin")
+    protected = make_user(db, "provisioned@example.com", "admin")
+    protected.is_protected_admin = True
+    db.commit()
 
     with pytest.raises(PermissionDeniedError) as exc_info:
         soft_delete_user(db, protected.id, admin, "Attempt delete")
     assert "permanently protected" in str(exc_info.value).lower()
 
 
-def test_protected_account_case_insensitive(db):
-    admin = make_user(db, "admin1@example.com", "admin")
-    make_user(db, "admin2@example.com", "admin")
-    protected = make_user(db, "H641191@GMAIL.COM", "employee")
-
-    with pytest.raises(PermissionDeniedError) as exc_info:
-        soft_delete_user(db, protected.id, admin)
-    assert "permanently protected" in str(exc_info.value).lower()
-
-
-def test_protected_account_whitespace(db):
-    admin = make_user(db, "admin1@example.com", "admin")
-    make_user(db, "admin2@example.com", "admin")
-    protected = make_user(db, "  h641191@gmail.com  ", "employee")
-
-    with pytest.raises(PermissionDeniedError) as exc_info:
-        soft_delete_user(db, protected.id, admin)
-    assert "permanently protected" in str(exc_info.value).lower()
+def test_unprovisioned_legacy_address_can_be_deleted(db):
+    admin = make_user(db, "admin@example.com", "admin")
+    employee = make_user(db, "h641191@gmail.com", "employee")
+    soft_delete_user(db, employee.id, admin)
+    assert employee.deleted_at is not None
 
 
 # ===========================================================================
@@ -523,7 +511,9 @@ def test_api_admin_delete_protected_account_returns_403(client):
     db = client.db
     admin = make_user(db, "api_admin_caller@example.com", "admin")
     make_user(db, "api_admin_caller2@example.com", "admin")
-    protected = make_user(db, "h641191@gmail.com", "admin")
+    protected = make_user(db, "provisioned@example.com", "admin")
+    protected.is_protected_admin = True
+    db.commit()
 
     token = generate_jwt_access_token({"sub": str(admin.id), "role": admin.role})
     headers = {"Authorization": f"Bearer {token}"}
@@ -668,4 +658,3 @@ def test_api_admin_delete_ticket_comment_attachment_success(client, tmp_path):
     assert resp_tck.status_code == 204
     db.expire_all()
     assert db.get(Ticket, ticket.id).deleted_at is not None
-

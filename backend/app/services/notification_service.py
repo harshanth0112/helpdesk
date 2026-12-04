@@ -17,6 +17,8 @@ def create_notification(
     title: str,
     message: str,
     notification_type: str,
+    *,
+    commit: bool = True,
 ) -> Notification:
     notif = Notification(
         user_id=user_id,
@@ -28,8 +30,9 @@ def create_notification(
     )
     # Commit on the caller session, including any pending ticket writes.
     db.add(notif)
-    db.commit()
-    db.refresh(notif)
+    if commit:
+        db.commit()
+        db.refresh(notif)
     return notif
 
 

@@ -19,7 +19,8 @@ from fastapi.testclient import TestClient
 def _make_user(user_id: int = 1, role: str = "employee") -> User:
     return User(
         id=user_id,
-        full_name=f"User {user_id}",
+        first_name="User",
+        last_name=str(user_id),
         email=f"user{user_id}@example.com",
         password_hash="hashed",
         role=role,
@@ -150,7 +151,7 @@ def test_stream_route_enforces_ownership_isolation(monkeypatch):
     user = _make_user(7)
     mock_db = MagicMock()
     # get_conversation returns None (owned by another user or expired)
-    mock_db.execute.return_value.scalars.first.return_value = None
+    mock_db.execute.return_value.scalars.return_value.first.return_value = None
 
     monkeypatch.setattr(
         "app.services.chatbot.chatbot_service.KnowledgeService.get_instance",

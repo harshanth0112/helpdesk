@@ -128,8 +128,9 @@ def test_1_2_3_new_registration_pending_cannot_login_or_access_protected_apis(cl
     )
     assert r_reg.status_code == 201
     body = r_reg.json()
-    assert body["approval_status"] == "pending"
-    assert body["role"] == "employee"
+    account = db_session.query(User).filter_by(email="pending_user@test.com").one()
+    assert account.approval_status == "pending"
+    assert account.role == "employee"
     assert "access_token" not in body
     assert "refresh_token" not in body
     assert (
@@ -179,7 +180,8 @@ def test_4_non_admin_cannot_approve_users(client, db_session):
             "last_name": "Pending",
         },
     )
-    target_id = r_reg.json()["id"]
+    assert r_reg.status_code == 201
+    target_id = db_session.query(User).filter_by(email="target_pending@test.com").one().id
 
     for token in (emp_token, tech_token):
         r_app = client.patch(
@@ -204,8 +206,9 @@ def test_5_6_7_admin_approve_employee_and_technician_then_login(client, db_sessi
         "/api/v1/auth/register",
         json={"email": "new_tech@test.com", "password": "Password123", "first_name": "New", "last_name": "Tech"},
     )
-    emp_id = r1.json()["id"]
-    tech_id = r2.json()["id"]
+    assert r1.status_code == r2.status_code == 201
+    emp_id = db_session.query(User).filter_by(email="new_emp@test.com").one().id
+    tech_id = db_session.query(User).filter_by(email="new_tech@test.com").one().id
 
     # Pending list contains both
     r_pending = client.get("/api/v1/admin/users/pending", headers=admin_headers)
@@ -260,7 +263,8 @@ def test_8_rejected_user_cannot_login(client, db_session):
         "/api/v1/auth/register",
         json={"email": "rejected_user@test.com", "password": "Password123", "first_name": "Rej", "last_name": "User"},
     )
-    uid = r_reg.json()["id"]
+    assert r_reg.status_code == 201
+    uid = db_session.query(User).filter_by(email="rejected_user@test.com").one().id
 
     r_rej = client.patch(
         f"/api/v1/admin/users/{uid}/reject",
@@ -306,11 +310,52 @@ def test_9_10_suspended_user_cannot_login_or_use_existing_session(client, db_ses
 
     # Test 10: Existing JWT and refresh token cannot bypass suspension
     r_me_after = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {access_token}"})
-    assert r_me_after.status_code == 403
+    assert r_me_after.status_code == 401
     r_tickets_after = client.get("/api/v1/tickets", headers={"Authorization": f"Bearer {access_token}"})
-    assert r_tickets_after.status_code == 403
+    assert r_tickets_after.status_code == 401
     r_refresh_after = client.post("/api/v1/auth/refresh", json={"refresh_token": refresh_token})
     assert r_refresh_after.status_code == 401
+
+
+@pytest.mark.parametrize("action", ["suspend", "reject", "delete"])
+@pytest.mark.parametrize("legacy", [False, True])
+def test_restoration_requires_fresh_credentials(client, db_session, action, legacy):
+    from datetime import UTC, datetime
+    from app.services import auth_service
+
+    _, admin_token = create_approved_user(db_session, "admin_restore@test.com", "admin")
+    headers = {"Authorization": f"Bearer {admin_token}"}
+    user, _ = create_approved_user(db_session, "restore@test.com", "employee")
+    credentials = {"email": user.email, "password": "Password123"}
+    tokens = client.post("/api/v1/auth/login", json=credentials).json()
+    link = auth_service.initiate_password_reset(db_session, user.email)
+    url = f"/api/v1/admin/users/{user.id}"
+    if action == "delete":
+        if legacy:
+            user.deleted_at = datetime.now(UTC)
+            db_session.commit()
+        else:
+            assert client.delete(url, headers=headers).is_success
+        restored = client.post(f"/api/v1/admin/recycle-bin/users/{user.id}/restore", headers=headers)
+    elif action == "reject":
+        if legacy:
+            user.approval_status, user.is_active = "rejected", False
+            db_session.commit()
+        else:
+            assert client.patch(url + "/reject", json={"rejection_reason": "Test"}, headers=headers).is_success
+        restored = client.patch(url + "/approve", json={"role": "employee"}, headers=headers)
+    else:
+        if legacy:
+            user.approval_status, user.is_active = "suspended", False
+            db_session.commit()
+        else:
+            assert client.patch(url + "/status", json={"action": "suspend"}, headers=headers).is_success
+        restored = client.patch(url + "/status", json={"action": "reactivate"}, headers=headers)
+    assert restored.is_success
+    assert client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {tokens['access_token']}"}).status_code == 401
+    assert client.post("/api/v1/auth/refresh", json={"refresh_token": tokens["refresh_token"]}).status_code == 401
+    assert client.post("/api/v1/auth/reset-password", json={"token": link, "new_password": "StalePass123"}).status_code == 400
+    assert client.post("/api/v1/auth/login", json=credentials).status_code == 200
 
 
 def test_11_12_13_privilege_escalation_blocked(client, db_session):
@@ -346,7 +391,7 @@ def test_11_12_13_privilege_escalation_blocked(client, db_session):
         },
     )
     if r_pub.status_code == 201:
-        assert r_pub.json()["role"] == "employee"
+        assert db_session.query(User).filter_by(email="sneaky_admin@test.com").one().role == "employee"
     else:
         assert r_pub.status_code == 422
 
@@ -376,7 +421,9 @@ def test_14_cannot_remove_or_suspend_last_active_admin(client, db_session):
 
 
 def test_protected_super_admin_cannot_be_suspended_with_other_admins_present(client, db_session):
-    protected, _ = create_approved_user(db_session, "  H641191@GMAIL.COM  ", "admin")
+    protected, _ = create_approved_user(db_session, "protected@test.com", "admin")
+    protected.is_protected_admin = True
+    db_session.commit()
     _, admin_token = create_approved_user(db_session, "other_admin@test.com", "admin")
     headers = {"Authorization": f"Bearer {admin_token}"}
 
@@ -394,7 +441,9 @@ def test_protected_super_admin_cannot_be_suspended_with_other_admins_present(cli
 
 
 def test_protected_super_admin_role_cannot_be_changed_with_other_admins_present(client, db_session):
-    protected, _ = create_approved_user(db_session, "  H641191@GMAIL.COM  ", "admin")
+    protected, _ = create_approved_user(db_session, "protected@test.com", "admin")
+    protected.is_protected_admin = True
+    db_session.commit()
     _, admin_token = create_approved_user(db_session, "other_admin_role@test.com", "admin")
     headers = {"Authorization": f"Bearer {admin_token}"}
 
@@ -419,7 +468,8 @@ def test_15_approval_and_role_changes_create_audit_records(client, db_session):
         "/api/v1/auth/register",
         json={"email": "audit_target@test.com", "password": "Password123", "first_name": "Audit", "last_name": "Target"},
     )
-    uid = r_reg.json()["id"]
+    assert r_reg.status_code == 201
+    uid = db_session.query(User).filter_by(email="audit_target@test.com").one().id
 
     client.patch(f"/api/v1/admin/users/{uid}/approve", json={"role": "employee"}, headers=admin_headers)
     client.patch(f"/api/v1/admin/users/{uid}/role", json={"role": "technician"}, headers=admin_headers)

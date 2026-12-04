@@ -72,6 +72,9 @@ def get_current_user(
     user: User | None = db.get(User, user_id)
     if user is None or user.deleted_at is not None:
         raise credentials_exception
+    # Tokens issued before the session-version migration belong to generation zero.
+    if payload.get("session_version", 0) != user.session_version:
+        raise credentials_exception
     # Enforce the admin approval workflow before allowing access to protected routes.
     if user.approval_status == "pending":
         raise HTTPException(

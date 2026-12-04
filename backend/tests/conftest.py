@@ -3,6 +3,11 @@
 
 """Shared pytest isolation for module-level auth rate-limit state."""
 
+import os
+import secrets
+
+os.environ.setdefault("JWT_SECRET_KEY", secrets.token_urlsafe(48))
+
 import pytest
 from app.routes.auth import limiter as auth_limiter
 from limits.storage import MemoryStorage

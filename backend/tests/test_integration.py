@@ -124,11 +124,10 @@ def test_full_auth_registration_login_me_lifecycle(client, db_session):
         "department": "IT Support",
     })
     assert reg_res.status_code == 201
-    assert reg_res.json()["role"] == "employee"
-    assert reg_res.json()["approval_status"] == "pending"
 
     # Approve user in DB
     user = db_session.query(User).filter(User.email == "integration_emp@example.com").first()
+    assert user.role == "employee" and user.approval_status == "pending"
     user.approval_status = "approved"
     db_session.commit()
 

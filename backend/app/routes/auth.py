@@ -32,7 +32,6 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.core.dependencies import get_current_user
-from app.core.security import get_password_hash
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.auth import (
@@ -75,16 +74,11 @@ def register(
 
     - Role is **always** set to ``employee`` regardless of any input.
     - Account approval_status is set to ``pending``.
-    - Returns the created user profile with instructions (no tokens issued).
+    - Returns the same acknowledgment for new and existing accounts.
     """
-    try:
-        # auth_service.py hashes the password and stores the pending account.
-        user = auth_service.register_user(db, payload)
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=str(exc),
-        )
+    user = auth_service.register_user(db, payload)
+    if user is None:
+        return RegisterResponse()
 
     audit_service.record_audit_event(
         db=db,
@@ -109,7 +103,7 @@ def register(
         "account_registration",
         recipient_name=(f"{user.first_name} {user.last_name}".strip() or user.email.split("@")[0]),
     )
-    return user
+    return RegisterResponse()
 
 
 
@@ -176,7 +170,7 @@ def login(
         user_agent=user_agent,
     )
 
-    return auth_service.create_token_pair(db, user, ip_address=ip, user_agent=user_agent)
+    return auth_service.create_token_pair(db, user, user.session_version, ip_address=ip, user_agent=user_agent)
 
 
 # POST /api/v1/auth/refresh
@@ -242,8 +236,7 @@ def forgot_password(
     **Always** returns the same success response Ã¢â‚¬â€ the email address is never
     confirmed or denied (prevents user enumeration).
 
-    In development (DEBUG=True) the raw reset token is returned in `reset_token`
-    for testing convenience.  In production the token is dispatched via email only.
+    Reset links are dispatched by email in every environment.
     """
     raw_token = auth_service.initiate_password_reset(db, payload.email)
 
@@ -258,14 +251,9 @@ def forgot_password(
         )
 
     # Anti-enumeration: same body shape regardless of whether email exists
-    response: dict = {
+    return {
         "message": "If that email address is registered, a reset link has been sent."
     }
-    _is_non_prod = settings.DEBUG and not settings.is_production
-    if raw_token and _is_non_prod:
-        # Debug-only convenience; production never returns reset tokens.
-        response["reset_token"] = raw_token
-    return response
 
 
 # POST /api/v1/auth/reset-password
@@ -313,7 +301,6 @@ def change_password(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Current password is incorrect.",
         )
-    current_user.password_hash = get_password_hash(payload.new_password)
-    db.commit()
+    auth_service.update_password(db, current_user, payload.new_password)
     return {"message": "Password changed successfully."}
 

@@ -9,7 +9,7 @@ import { User, Lock } from 'lucide-react';
 
 // Authenticated user profile and password-change page backed by AuthContext and /auth/change-password.
 export const ProfilePage = () => {
-  const { user } = useAuth();
+  const { user, clearSession } = useAuth();
   const { success, error } = useToast();
 
   const [currentPassword, setCurrentPassword] = useState('');
@@ -30,10 +30,8 @@ export const ProfilePage = () => {
         current_password: currentPassword,
         new_password: newPassword,
       });
-      success('Password changed successfully.');
-      setCurrentPassword('');
-      setNewPassword('');
-      setConfirmPassword('');
+      success('Password changed. Sign in again with your new password.');
+      clearSession();
     } catch (err) {
       error(err.response?.data?.detail || 'Failed to change password.');
     } finally {

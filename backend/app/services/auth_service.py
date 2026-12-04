@@ -20,17 +20,17 @@ Design decisions:
   - Reuse detection: if a *revoked* refresh token is presented, all tokens
     for that user are revoked immediately (token theft assumed).
   - Password reset tokens are single-use and expire in 30 minutes.
-  - For this phase, the "forgot password" endpoint returns the raw reset
-    token in the API response (to allow testing without an email server).
-    In production, replace with an email dispatch.
+  - Password-reset tokens are delivered by email.
   - Generic error messages are used throughout to prevent user enumeration.
 """
 
 from datetime import UTC, datetime, timedelta
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.core.exceptions import ConflictError
 from app.core.security import (
     generate_jwt_access_token,
     generate_secure_token,
@@ -67,17 +67,13 @@ class AccountStatusError(Exception):
 # ---------------------------------------------------------------------------
 
 # Create a new employee User row in pending approval state with an Argon2 password hash.
-def register_user(db: Session, data: RegisterRequest) -> User:
+def register_user(db: Session, data: RegisterRequest) -> User | None:
     """
     Create a new *employee* account with approval_status='pending'.
 
-    Raises ``ValueError`` if the email address is already registered.
+    Return None for a duplicate registration.
     Role is always set to 'employee' regardless of any client input.
     """
-    existing = db.query(User).filter(User.email == data.email.lower()).first()
-    if existing:
-        raise ValueError("An account with that email address already exists.")
-
     user = User(
         email=data.email.lower(),
         password_hash=get_password_hash(data.password),
@@ -91,8 +87,16 @@ def register_user(db: Session, data: RegisterRequest) -> User:
         failed_login_attempts=0,
         locked_until=None,
     )
+    if db.query(User.id).filter_by(email=user.email).first():
+        return None
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        if db.query(User.id).filter_by(email=data.email.lower()).first():
+            return None
+        raise
     db.refresh(user)
     return user
 
@@ -179,6 +183,7 @@ def authenticate_user(db: Session, email: str, password: str) -> User:
 def create_token_pair(
     db: Session,
     user: User,
+    session_version: int,
     ip_address: str | None = None,
     user_agent: str | None = None,
 ) -> dict:
@@ -190,7 +195,7 @@ def create_token_pair(
     """
     access_token_expires = timedelta(minutes=settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = generate_jwt_access_token(
-        data={"sub": str(user.id), "role": user.role},
+        data={"sub": str(user.id), "role": user.role, "session_version": session_version},
         expires_delta=access_token_expires,
     )
 
@@ -202,6 +207,7 @@ def create_token_pair(
 
     db_refresh = RefreshToken(
         user_id=user.id,
+        session_version=session_version,
         token_hash=hashed_refresh,
         expires_at=refresh_expires_at,
         is_revoked=False,
@@ -248,11 +254,19 @@ def rotate_refresh_token(
     if db_token is None:
         raise ValueError(_GENERIC_MSG)
 
-    # Reuse detection — already revoked token presented
-    if db_token.is_revoked:
+    user = db.get(User, db_token.user_id, with_for_update=True, populate_existing=True)
+    if user is None or db_token.session_version != user.session_version:
+        raise ValueError(_GENERIC_MSG)
+
+    now = datetime.now(UTC)
+    consumed = db.query(RefreshToken).filter_by(id=db_token.id, is_revoked=False).update(
+        {"is_revoked": True, "revoked_at": now}, synchronize_session=False
+    )
+    if not consumed:
         # Revoke ALL tokens for this user (token theft response)
         db.query(RefreshToken).filter(
             RefreshToken.user_id == db_token.user_id,
+            RefreshToken.session_version == db_token.session_version,
             RefreshToken.is_revoked.is_(False),
         ).update(
             {"is_revoked": True, "revoked_at": datetime.now(UTC)},
@@ -261,27 +275,20 @@ def rotate_refresh_token(
         db.commit()
         raise ValueError(_GENERIC_MSG)
 
-    now = datetime.now(UTC)
     expires_at_aware = db_token.expires_at
     if expires_at_aware.tzinfo is None:
         expires_at_aware = expires_at_aware.replace(tzinfo=UTC)
     if expires_at_aware < now:
         raise ValueError(_GENERIC_MSG)
 
-    db_token.is_revoked = True
-    db_token.revoked_at = now
-    db.commit()
-
-    user: User | None = db.get(User, db_token.user_id)
     if (
-        user is None
-        or user.deleted_at is not None
+        user.deleted_at is not None
         or not user.is_active
         or user.approval_status != "approved"
     ):
         raise ValueError(_GENERIC_MSG)
 
-    return create_token_pair(db, user, ip_address=ip_address, user_agent=user_agent)
+    return create_token_pair(db, user, db_token.session_version, ip_address=ip_address, user_agent=user_agent)
 
 
 # ---------------------------------------------------------------------------
@@ -319,10 +326,8 @@ def initiate_password_reset(db: Session, email: str) -> str | None:
     Returns ``None`` if the email is not registered (caller must NOT reveal
     this difference to the client — always return a generic success message).
 
-    For Phase 4 testing the raw token is also included in the API response.
-    Replace with email dispatch in production.
     """
-    user: User | None = db.query(User).filter(User.email == email.lower()).first()
+    user: User | None = db.query(User).filter(User.email == email.lower()).with_for_update().first()
     if user is None or user.deleted_at is not None or not user.is_active:
         return None
 
@@ -372,11 +377,35 @@ def complete_password_reset(db: Session, raw_token: str, new_password: str) -> N
     if expires_at_aware < now:
         raise ValueError(_GENERIC_MSG)
 
-    user: User | None = db.get(User, db_token.user_id)
+    user: User | None = db.get(User, db_token.user_id, with_for_update=True)
     if user is None or user.deleted_at is not None or not user.is_active:
         raise ValueError(_GENERIC_MSG)
 
-    user.password_hash = get_password_hash(new_password)
-    db_token.is_used = True
-    db_token.used_at = now
+    consumed = db.query(PasswordResetToken).filter_by(id=db_token.id, is_used=False).update(
+        {"is_used": True, "used_at": now}
+    )
+    if not consumed:
+        raise ValueError(_GENERIC_MSG)
+    update_password(db, user, new_password)
+
+
+def update_password(db: Session, user: User, new_password: str) -> None:
+    """Commit the credential change and invalidate every existing session together."""
+    changed = db.query(User).filter_by(id=user.id, session_version=user.session_version).update(
+        {User.password_hash: get_password_hash(new_password)}
+    )
+    if not changed:
+        raise ConflictError("Credentials changed during this request. Please sign in again.")
+    invalidate_credentials(db, user.id)
     db.commit()
+
+
+def invalidate_credentials(db: Session, user_id: int) -> None:
+    """Invalidate access, refresh and recovery credentials in the caller's transaction."""
+    db.query(User).filter_by(id=user_id).update({User.session_version: User.session_version + 1})
+    db.query(RefreshToken).filter_by(user_id=user_id, is_revoked=False).update(
+        {"is_revoked": True, "revoked_at": datetime.now(UTC)}
+    )
+    db.query(PasswordResetToken).filter_by(user_id=user_id, is_used=False).update(
+        {"is_used": True, "used_at": datetime.now(UTC)}
+    )

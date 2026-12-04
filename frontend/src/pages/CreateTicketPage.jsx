@@ -369,6 +369,8 @@ export const CreateTicketPage = () => {
                       key={m.id}
                       type="button"
                       onClick={() => toggleTaggedMember(m.id)}
+                      disabled={!isSelected && taggedUserIds.length >= 10}
+                      title={!isSelected && taggedUserIds.length >= 10 ? 'You can tag up to 10 people.' : undefined}
                       className={`w-full px-4 py-2.5 text-left flex items-center justify-between text-xs font-mono border-b border-neutral-100 last:border-b-0 hover:bg-neutral-50 transition-colors ${
                         isSelected ? 'bg-neutral-100' : ''
                       }`}

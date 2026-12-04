@@ -147,6 +147,7 @@ class ChangePasswordRequest(BaseModel):
 class UserMeResponse(BaseModel):
     """Public user profile — deliberately omits all security-sensitive columns."""
 
+    is_protected_admin: bool = False
     id: int
     email: str
     first_name: str
@@ -165,7 +166,7 @@ class UserMeResponse(BaseModel):
 
 
 # Output contract for POST /api/v1/auth/register extending UserMeResponse with an approval notice.
-class RegisterResponse(UserMeResponse):
+class RegisterResponse(BaseModel):
     """Returned on public registration — no tokens issued."""
 
     message: str = (

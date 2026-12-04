@@ -57,6 +57,13 @@ export const AuthProvider = ({ children }) => {
     return meRes.data;
   };
 
+  const clearSession = () => {
+    sessionStorage.removeItem('access_token');
+    sessionStorage.removeItem('refresh_token');
+    chatbotService.clearCache();
+    setUser(null);
+  };
+
   // Clear local sign-in state even if server revocation fails.
   const logout = async () => {
     const refreshToken = sessionStorage.getItem('refresh_token');
@@ -67,15 +74,12 @@ export const AuthProvider = ({ children }) => {
     } catch {
       // Ignore network errors on logout
     } finally {
-      sessionStorage.removeItem('access_token');
-      sessionStorage.removeItem('refresh_token');
-      chatbotService.clearCache();
-      setUser(null);
+      clearSession();
     }
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, refreshUser: fetchCurrentUser }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, clearSession, refreshUser: fetchCurrentUser }}>
       {children}
     </AuthContext.Provider>
   );

@@ -14,7 +14,7 @@ Tests cover:
 """
 
 import io
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from app.core.security import generate_jwt_access_token, get_password_hash
@@ -22,6 +22,7 @@ from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
 from app.models.category import Category
+from app.models.ticket import Ticket
 from app.models.user import User
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event
@@ -250,3 +251,54 @@ def test_attachment_secure_download_and_idor_prevention(client, db_session):
     # Unauthenticated / invalid token cannot download (401)
     r_unauth = client.get(f"/api/v1/tickets/attachments/{att_id}/download")
     assert r_unauth.status_code == 401
+
+
+def test_ticket_attachment_upload_permissions(client, db_session, tmp_path, monkeypatch):
+    monkeypatch.setattr("app.services.attachment_service.UPLOAD_DIR", tmp_path)
+    requester, owner_token = create_user_helper(db_session, "owner@test.com", "technician")
+    assigned, assigned_token = create_user_helper(db_session, "assigned@test.com", "technician")
+    _, admin_token = create_user_helper(db_session, "admin@test.com", "admin")
+    _, other_tech = create_user_helper(db_session, "other-tech@test.com", "technician")
+    _, other_employee = create_user_helper(db_session, "other-employee@test.com", "employee")
+    ticket = Ticket(ticket_number="ATT-001", title="Printer offline", description="Check printer", requester_id=requester.id,
+                    assigned_to=assigned.id, category_id=create_category_helper(db_session).id)
+    db_session.add(ticket)
+    db_session.commit()
+    url = f"/api/v1/tickets/{ticket.id}/attachments"
+
+    def upload(token):
+        return client.post(url, headers={"Authorization": f"Bearer {token}"},
+                           files={"file": ("printer.txt", b"Printer diagnostics", "text/plain")})
+
+    for token in (owner_token, assigned_token, admin_token):
+        assert upload(token).status_code == 201
+    for token in (other_employee, other_tech):
+        assert upload(token).status_code == 403
+        response = client.get(url, headers={"Authorization": f"Bearer {token}"})
+        assert response.status_code == 200
+        assert len(response.json()) == 3
+
+    ticket.deleted_at = datetime.now(UTC)
+    db_session.commit()
+    for token in (owner_token, assigned_token, admin_token):
+        assert upload(token).status_code == 404
+    assert len(list(tmp_path.iterdir())) == 3
+
+
+def test_upload_quota_across_tickets(client, db_session, tmp_path, monkeypatch):
+    monkeypatch.setattr("app.services.attachment_service.UPLOAD_DIR", tmp_path)
+    monkeypatch.setattr("app.services.attachment_service.settings.ATTACHMENT_USER_QUOTA_BYTES", 6)
+    _, token = create_user_helper(db_session, "quota@test.com", "employee")
+    headers = {"Authorization": f"Bearer {token}"}
+    category = create_category_helper(db_session)
+    urls = []
+    for title in ("First quota ticket", "Second quota ticket"):
+        ticket = client.post("/api/v1/tickets", headers=headers, json={
+            "category_id": category.id, "title": title, "description": "Upload quota test",
+        })
+        assert ticket.status_code == 201
+        urls.append(f"/api/v1/tickets/{ticket.json()['id']}/attachments")
+    for url in urls:
+        assert client.post(url, headers=headers, files={"file": ("log.txt", b"abc")}).status_code == 201
+    assert client.post(urls[0], headers=headers, files={"file": ("log.txt", b"x")}).status_code == 413
+    assert len(list(tmp_path.iterdir())) == 2

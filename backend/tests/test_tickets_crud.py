@@ -63,7 +63,8 @@ def db_session():
     yield session
 
     session.close()
-    transaction.rollback()
+    if transaction.is_active:
+        transaction.rollback()
     connection.close()
 
 
@@ -333,6 +334,11 @@ def test_status_transitions_and_history(client, db_session):
     r_hist = client.get(f"/api/v1/tickets/{ticket_id}/history", headers=tech_headers)
     assert r_hist.status_code == 200
     history = r_hist.json()
+    assert "Added S3 read IAM policy attachment." not in r_hist.text
+    assert any("resolution_notes" in item["changed_fields"] for item in history)
+    assert all(item["old_values"] is None and item["new_values"] is None for item in history)
+    audit = client.get(f"/api/v1/tickets/{ticket_id}/history", headers=admin_headers)
+    assert "Added S3 read IAM policy attachment." in audit.text
     actions = [h["action"] for h in history]
     assert "ticket_created" in actions
     assert "assignment_changed" in actions
@@ -403,7 +409,7 @@ def test_create_ticket_with_tagged_team_members(client, db_session):
             "description": "Please approve additional display for development team workstation.",
             "category_id": cat.id,
             "priority": "low",
-            "tagged_user_ids": [colleague1.id, colleague2.id],
+            "tagged_user_ids": [colleague1.id, colleague2.id, colleague1.id],
         },
         headers=headers,
     )
@@ -415,4 +421,35 @@ def test_create_ticket_with_tagged_team_members(client, db_session):
     assert r_comments.status_code == 200
     comments = r_comments.json()
     assert any("Tagged team members" in c["comment_text"] for c in comments)
+    from app.models.notification import Notification
+    assert db_session.query(Notification).filter_by(ticket_id=ticket_id, notification_type="mention").count() == 2
+    over_limit = client.post("/api/v1/tickets", headers=headers, json={
+        "title": "Too many mentions", "description": "Test recipient limit", "category_id": cat.id,
+        "tagged_user_ids": list(range(1, 12)),
+    })
+    assert over_limit.status_code == 422
+
+
+def test_ticket_and_mentions_roll_back_together(db_session, monkeypatch):
+    from app.models.notification import Notification
+    from app.models.ticket import Ticket
+    from app.schemas.ticket import TicketCreate
+    from app.services import ticket_service
+
+    category = create_category(db_session, "Rollback")
+    requester, _ = create_user(db_session, "requester@test.com", "employee")
+    recipient, _ = create_user(db_session, "recipient@test.com", "employee")
+    payload = TicketCreate(title="Atomic ticket", description="Atomic mention test", category_id=category.id,
+                           tagged_user_ids=[recipient.id])
+    def fail_audit(*args, **kwargs):
+        raise RuntimeError("audit failed")
+
+    monkeypatch.setattr(ticket_service, "log_audit", fail_audit)
+    commits = []
+    event.listen(db_session, "after_commit", lambda session: commits.append(True))
+    with pytest.raises(RuntimeError, match="audit failed"):
+        ticket_service.create_ticket(db_session, payload, requester)
+    db_session.rollback()
+    assert not commits
+    assert db_session.query(Ticket).count() == db_session.query(Notification).count() == 0
 

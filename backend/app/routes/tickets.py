@@ -376,7 +376,17 @@ def get_ticket_history(
     db: Session = Depends(get_db),
 ):
     """Retrieve ticket audit trail / history."""
-    return ticket_service.get_ticket_history(db, ticket_id, current_user)
+    entries = ticket_service.get_ticket_history(db, ticket_id, current_user)
+    history = []
+    for entry in entries:
+        item = TicketHistoryResponse.model_validate(entry)
+        before = item.old_values if isinstance(item.old_values, dict) else {}
+        after = item.new_values if isinstance(item.new_values, dict) else {}
+        item.changed_fields = sorted(key for key in before.keys() | after.keys() if before.get(key) != after.get(key))
+        if current_user.role != "admin":
+            item.old_values = item.new_values = None
+        history.append(item)
+    return history
 
 
 # ---------------------------------------------------------------------------
