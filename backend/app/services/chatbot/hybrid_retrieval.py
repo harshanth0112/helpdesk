@@ -22,6 +22,7 @@ Security:
 """
 import logging
 import time
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from app.config import settings
@@ -70,34 +71,46 @@ def hybrid_retrieve(
 
     t_start = time.monotonic()
 
-    # BM25Index ranks passages that share query terms.
+    # Run CPU/in-memory BM25 search and external Gemini embed_query HTTP call concurrently
+    # (neither touches the SQLAlchemy Session).
     bm25_ok = False
     bm25_results: list[dict[str, Any]] = []
-    try:
-        bm25_results = bm25_index.search(query, top_k=_bm25_k)
-        bm25_ok = True
-        logger.debug(f"BM25 returned {len(bm25_results)} candidates.")
-    except Exception as e:
-        logger.error(f"BM25 retrieval failed: {e}", exc_info=True)
+    q_emb: list[float] | None = None
 
-    # vector_service.py embeds the query and searches pgvector by cosine similarity.
-    vector_ok = False
-    vector_results: list[dict[str, Any]] = []
-    try:
-        q_emb = embed_query(query)
-        if q_emb:
-            vector_results = vector_search(
-                db=db,
-                query_embedding=q_emb,
-                top_k=_vec_k,
-                similarity_threshold=_thresh,
-            )
-            vector_ok = True
-            logger.debug(f"Vector search returned {len(vector_results)} candidates.")
-        else:
-            logger.warning("Query embedding generation failed — vector search skipped.")
-    except Exception as e:
-        logger.error(f"Vector retrieval failed: {e}", exc_info=True)
+    def _run_bm25():
+        return bm25_index.search(query, top_k=_bm25_k)
+
+    def _run_embed():
+        return embed_query(query)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        bm25_future = pool.submit(_run_bm25)
+        embed_future = pool.submit(_run_embed)
+
+        try:
+            bm25_results = bm25_future.result()
+            bm25_ok = True
+            logger.debug(f"BM25 returned {len(bm25_results)} candidates.")
+        except Exception as e:
+            logger.error(f"BM25 retrieval failed: {e}", exc_info=True)
+
+        vector_ok = False
+        vector_results: list[dict[str, Any]] = []
+        try:
+            q_emb = embed_future.result()
+            if q_emb:
+                vector_results = vector_search(
+                    db=db,
+                    query_embedding=q_emb,
+                    top_k=_vec_k,
+                    similarity_threshold=_thresh,
+                )
+                vector_ok = True
+                logger.debug(f"Vector search returned {len(vector_results)} candidates.")
+            else:
+                logger.warning("Query embedding generation failed — vector search skipped.")
+        except Exception as e:
+            logger.error(f"Vector retrieval failed: {e}", exc_info=True)
 
     # Use results from either search when its peer fails.
     if bm25_ok and vector_ok:

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import logging
 import time
-from typing import Any
+from typing import Any, Iterator
 
 from app.config import settings
 from app.services.chatbot.gemini_key_manager import (
@@ -100,6 +100,139 @@ class ProviderManager:
             prefer_active=True,
         )
         return result if isinstance(result, str) else TEMPORARY_UNAVAILABLE_MESSAGE
+
+    # Stream an initial reply/tool request with automatic failover if no tokens were emitted yet.
+    def stream_chat_response(
+        self,
+        system_instruction: str,
+        messages: list[dict[str, str]],
+        tools_declaration: list[dict[str, Any]] | None = None,
+    ) -> Iterator[dict[str, Any]]:
+        arguments = {
+            "system_instruction": system_instruction,
+            "messages": messages,
+            "tools_declaration": tools_declaration,
+        }
+        yield from self._run_stream(
+            "stream_chat_response",
+            "generate_chat_response",
+            arguments,
+            expected="mapping",
+            tools_declaration=tools_declaration or [],
+        )
+
+    # Stream tool follow-up reply, prioritizing the provider that emitted the tool call.
+    def stream_with_tool_result(
+        self,
+        system_instruction: str,
+        messages: list[dict[str, str]],
+        tool_name: str,
+        tool_result: dict[str, Any],
+        tool_args: dict[str, Any] | None = None,
+        model_content: Any | None = None,
+    ) -> Iterator[dict[str, Any]]:
+        arguments = {
+            "system_instruction": system_instruction,
+            "messages": messages,
+            "tool_name": tool_name,
+            "tool_result": tool_result,
+            "tool_args": tool_args or {},
+        }
+        if model_content is not None:
+            arguments["model_content"] = model_content
+        yield from self._run_stream(
+            "stream_with_tool_result",
+            "generate_with_tool_result",
+            arguments,
+            expected="text",
+            prefer_active=True,
+        )
+
+    def _run_stream(
+        self,
+        stream_method_name: str,
+        fallback_method_name: str,
+        arguments: dict[str, Any],
+        *,
+        expected: str,
+        prefer_active: bool = False,
+        tools_declaration: list[dict[str, Any]] | None = None,
+    ) -> Iterator[dict[str, Any]]:
+        providers = self._provider_order(prefer_active=prefer_active)
+        if not providers:
+            fallback_val = self._fallback(expected)
+            if expected == "mapping":
+                yield {"type": "done", **fallback_val}
+            else:
+                yield {"type": "done", "text": fallback_val}
+            return
+
+        failover_enabled = bool(getattr(self._settings, "AI_FAILOVER_ENABLED", True))
+        started = time.monotonic()
+
+        for index, (name, provider) in enumerate(providers):
+            if index > 0 and not failover_enabled:
+                break
+            emitted_any = False
+            try:
+                stream_fn = getattr(provider, stream_method_name, None)
+                if callable(stream_fn):
+                    for ev in stream_fn(**arguments, raise_on_failure=True):
+                        if ev.get("type") == "token":
+                            emitted_any = True
+                            yield ev
+                        elif ev.get("type") == "done":
+                            self._active_provider = name
+                            logger.info(
+                                "[AI] Provider stream successful provider=%s latency_ms=%.1f",
+                                name,
+                                (time.monotonic() - started) * 1000,
+                            )
+                            if expected == "mapping":
+                                validated = self._validate_generation_response(
+                                    {"text": ev.get("text", ""), "tool_calls": ev.get("tool_calls", []), **({ "_model_content": ev["_model_content"] } if "_model_content" in ev else {})},
+                                    tools_declaration or [],
+                                )
+                                yield {"type": "done", **validated}
+                            else:
+                                yield {"type": "done", "text": ev.get("text", "")}
+                            return
+                else:
+                    # Provider (e.g. test double) only implements non-streaming method.
+                    sync_fn = getattr(provider, fallback_method_name)
+                    result = sync_fn(**arguments, raise_on_failure=True)
+                    self._active_provider = name
+                    if expected == "mapping":
+                        validated = self._validate_generation_response(result, tools_declaration or [])
+                        if validated["text"]:
+                            yield {"type": "token", "text": validated["text"]}
+                        yield {"type": "done", **validated}
+                    else:
+                        text = result if isinstance(result, str) else ""
+                        if text:
+                            yield {"type": "token", "text": text}
+                        yield {"type": "done", "text": text}
+                    return
+            except GeminiRateLimitError:
+                raise
+            except GeminiRequestError:
+                fallback_val = self._fallback(expected, rejected=True)
+                if expected == "mapping":
+                    yield {"type": "done", **fallback_val}
+                else:
+                    yield {"type": "done", "text": fallback_val}
+                return
+            except Exception:
+                if emitted_any:
+                    logger.warning("[AI] Provider stream interrupted mid-flight provider=%s", name)
+                    return
+                logger.warning("[AI] Provider stream failed before first token provider=%s", name)
+
+        fallback_val = self._fallback(expected)
+        if expected == "mapping":
+            yield {"type": "done", **fallback_val}
+        else:
+            yield {"type": "done", "text": fallback_val}
 
     # Build an ordered list of configured adapters. A follow-up can prioritize the provider that
     # handled initial generation.

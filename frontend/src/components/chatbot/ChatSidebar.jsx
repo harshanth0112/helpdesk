@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Plus, Trash2, MessageSquare, Clock } from 'lucide-react';
 
 // Collapsible conversation history drawer listing active chats with 7-day expiry notice.
-export const ChatSidebar = ({
+export const ChatSidebar = memo(({
   conversations,
   activeId,
   onSelectConversation,
@@ -36,26 +36,26 @@ export const ChatSidebar = ({
             return (
               <div
                 key={c.id}
-                onClick={() => onSelectConversation(c.id)}
-                className={`group flex items-center justify-between p-2 rounded text-xs cursor-pointer transition-colors ${
+                className={`group flex items-center justify-between rounded p-0 text-xs transition-colors md:p-2 ${
                   isActive
                     ? 'bg-neutral-800 text-white font-medium'
                     : 'text-neutral-400 hover:bg-neutral-900 hover:text-neutral-200'
                 }`}
               >
-                <div className="flex items-center gap-2 truncate min-w-0 pr-1">
-                  <MessageSquare className="w-3.5 h-3.5 shrink-0 opacity-70" />
+                <button type="button" onClick={() => onSelectConversation(c.id)} aria-current={isActive ? 'true' : undefined} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 p-2 text-left md:min-h-0 md:p-0">
+                  <MessageSquare className="w-3.5 h-3.5 shrink-0 opacity-70" aria-hidden="true" />
                   <span className="truncate">{c.title || 'Conversation'}</span>
-                </div>
+                </button>
 
                 <button
-                  onClick={(e) => {
-                    e.stopPropagation();
+                  type="button"
+                  onClick={() => {
                     if (window.confirm('Delete this conversation?')) {
                       onDeleteConversation(c.id);
                     }
                   }}
-                  className="opacity-0 group-hover:opacity-100 p-1 text-neutral-500 hover:text-red-400 transition-opacity"
+                  aria-label={`Delete ${c.title || 'conversation'}`}
+                  className="grid size-11 shrink-0 place-items-center text-neutral-400 hover:text-red-400 md:size-auto md:p-1 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100 transition-opacity"
                   title="Delete chat"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -72,4 +72,4 @@ export const ChatSidebar = ({
       </div>
     </div>
   );
-};
+});

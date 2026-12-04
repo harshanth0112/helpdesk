@@ -1,6 +1,6 @@
 // Admin route consumes paginated audit logs from routes/admin.py.
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import api from '../services/api';
 import { useToast } from '../context/ToastContext';
 import { LoadingState } from '../components/TableControls';
@@ -18,23 +18,26 @@ export const AuditLogsPage = () => {
   const [entityFilter, setEntityFilter] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+  const [appliedFilters, setAppliedFilters] = useState({});
 
   const { error } = useToast();
+  const errorRef = useRef(error);
+  useEffect(() => { errorRef.current = error; }, [error]);
 
-  // Translate date, action and page state into query parameters.
-  const fetchAuditLogs = async () => {
+  // Only applied filters trigger a request; cancel obsolete pages and filter results.
+  useEffect(() => {
+    const controller = new AbortController();
+    const fetchAuditLogs = async () => {
     try {
       setLoading(true);
       const params = {
         page,
         page_size: pageSize,
+        ...appliedFilters,
       };
-      if (actionFilter) params.action = actionFilter;
-      if (entityFilter) params.entity_type = entityFilter;
-      if (startDate) params.start_date = new Date(startDate).toISOString();
-      if (endDate) params.end_date = new Date(endDate).toISOString();
 
-      const res = await api.get('/admin/audit-logs', { params });
+      const res = await api.get('/admin/audit-logs', { params, signal: controller.signal });
+      if (controller.signal.aborted) return;
       if (res.data && res.data.items) {
         setLogs(res.data.items);
         setTotal(res.data.total);
@@ -43,21 +46,25 @@ export const AuditLogsPage = () => {
         setLogs(Array.isArray(res.data) ? res.data : []);
       }
     } catch {
-      error('Failed to load system audit logs.');
+      if (!controller.signal.aborted) errorRef.current('Failed to load system audit logs.');
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
-  };
-
-  useEffect(() => {
+    };
     fetchAuditLogs();
-  }, [page, actionFilter, entityFilter]);
+    return () => controller.abort();
+  }, [page, pageSize, appliedFilters]);
 
   // Apply current filter inputs from page 1 and reload audit logs.
   const handleApplyFilters = (e) => {
     e.preventDefault();
     setPage(1);
-    fetchAuditLogs();
+    setAppliedFilters({
+      ...(actionFilter && { action: actionFilter }),
+      ...(entityFilter && { entity_type: entityFilter }),
+      ...(startDate && { start_date: new Date(startDate).toISOString() }),
+      ...(endDate && { end_date: new Date(endDate).toISOString() }),
+    });
   };
 
   // Clear all action, entity, and date filters and reset pagination to page 1.
@@ -67,6 +74,7 @@ export const AuditLogsPage = () => {
     setStartDate('');
     setEndDate('');
     setPage(1);
+    setAppliedFilters({});
   };
 
   return (
@@ -153,7 +161,7 @@ export const AuditLogsPage = () => {
         <LoadingState message="Retrieving immutable audit records..." />
       ) : (
         <div className="space-y-4">
-          <div className="workspace-panel overflow-x-auto">
+          <div className="workspace-panel overflow-x-auto" role="region" aria-label="Audit logs table, scroll horizontally for more columns" tabIndex={0}>
             <table className="workspace-table w-full text-left text-xs border-collapse font-mono">
               <thead>
                 <tr className="bg-neutral-50 border-b border-neutral-200 uppercase tracking-wider text-neutral-600">
@@ -215,6 +223,8 @@ export const AuditLogsPage = () => {
             </span>
             <div className="flex items-center gap-2">
               <button
+                type="button"
+                aria-label="Previous audit log page"
                 disabled={page <= 1}
                 onClick={() => setPage(page - 1)}
                 className="p-1.5 border border-neutral-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-100"
@@ -222,6 +232,8 @@ export const AuditLogsPage = () => {
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
+                type="button"
+                aria-label="Next audit log page"
                 disabled={page >= totalPages}
                 onClick={() => setPage(page + 1)}
                 className="p-1.5 border border-neutral-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-100"

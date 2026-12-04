@@ -23,10 +23,10 @@ def configure_database_logging() -> None:
 
 configure_database_logging()
 
-# Production (free-tier) uses a smaller pool to stay within Railway connection limits.
-# Development keeps the larger pool for concurrent test runners.
-_pool_size = 2 if settings.is_production else 10
-_max_overflow = 3 if settings.is_production else 20
+# Production uses a bounded pool tuned for concurrent SSE/API requests without exhausting DB limits.
+# Development keeps a larger pool for concurrent test runners.
+_pool_size = 5 if settings.is_production else 10
+_max_overflow = 5 if settings.is_production else 20
 
 engine = create_engine(
     settings.sync_database_url,

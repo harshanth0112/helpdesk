@@ -197,7 +197,7 @@ export const RecycleBinPage = () => {
           message="No soft-deleted records found matching your current criteria."
         />
       ) : (
-        <div className="workspace-panel overflow-x-auto">
+        <div className="workspace-panel overflow-x-auto" role="region" aria-label="Recycle bin table, scroll horizontally for more columns" tabIndex={0}>
           <table className="workspace-table w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-neutral-200 bg-neutral-50 font-mono text-neutral-600 uppercase tracking-wider text-[11px]">

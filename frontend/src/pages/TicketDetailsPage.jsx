@@ -303,7 +303,7 @@ export const TicketDetailsPage = () => {
             <span className="text-[11px] font-mono uppercase tracking-widest text-neutral-500 font-bold block">
               Problem Description
             </span>
-            <p className="text-sm text-neutral-800 whitespace-pre-wrap leading-relaxed font-sans">
+            <p className="max-md:break-words text-sm text-neutral-800 whitespace-pre-wrap leading-relaxed font-sans">
               {ticket.description}
             </p>
 
@@ -319,12 +319,12 @@ export const TicketDetailsPage = () => {
 
           {/* Attachments Section */}
           <div className="workspace-panel p-4 sm:p-6 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-neutral-200">
+            <div className="flex flex-col items-start gap-3 border-b border-neutral-200 pb-3 sm:flex-row sm:items-center sm:justify-between">
               <span className="text-xs font-mono uppercase tracking-widest text-neutral-700 font-bold flex items-center gap-2">
                 <Paperclip className="w-4 h-4" />
                 <span>Diagnostic Attachments ({attachments.length})</span>
               </span>
-              <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono uppercase border border-neutral-300 hover:bg-neutral-100 transition-colors">
+              <label className="cursor-pointer inline-flex min-h-11 items-center gap-1.5 px-3 py-1 text-xs font-mono uppercase border border-neutral-300 hover:bg-neutral-100 transition-colors sm:min-h-0">
                 <Upload className="w-3.5 h-3.5" />
                 <span>{uploading ? 'Uploading...' : 'Add Attachment'}</span>
                 <input
@@ -407,8 +407,8 @@ export const TicketDetailsPage = () => {
                       c.is_internal ? 'bg-amber-50/60 border-amber-300' : 'bg-neutral-50 border-neutral-200'
                     }`}
                   >
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-2">
+                    <div className="mb-2 flex flex-wrap items-start justify-between gap-2 sm:flex-nowrap sm:items-center sm:gap-0">
+                      <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
                         <span className="font-mono font-bold text-neutral-900">User #{c.user_id}</span>
                         {c.is_internal && (
                           <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase bg-amber-200 text-amber-950 px-1.5 py-0.5 font-bold">
@@ -435,7 +435,7 @@ export const TicketDetailsPage = () => {
                         )}
                       </div>
                     </div>
-                    <p className="text-neutral-800 leading-relaxed whitespace-pre-wrap">{c.comment_text}</p>
+                    <p className="max-md:break-words text-neutral-800 leading-relaxed whitespace-pre-wrap">{c.comment_text}</p>
                   </div>
                 ))
               )}
@@ -453,7 +453,7 @@ export const TicketDetailsPage = () => {
                 className="w-full p-3 border border-neutral-300 focus:border-black focus:outline-none text-xs rounded-none"
               />
 
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3 sm:flex-nowrap sm:gap-0">
                 {user?.role !== 'employee' ? (
                   <label className="flex items-center gap-2 text-xs font-mono text-neutral-700 cursor-pointer">
                     <input
@@ -486,7 +486,7 @@ export const TicketDetailsPage = () => {
             </span>
             <div className="divide-y divide-neutral-100 text-xs font-mono">
               {history.map((h) => (
-                <div key={h.id} className="py-2.5 flex items-start justify-between">
+                <div key={h.id} className="py-2.5 flex flex-wrap items-start justify-between gap-2 sm:flex-nowrap sm:gap-0">
                   <div>
                     <span className="font-semibold text-black uppercase">{h.action}</span>
                     <span className="text-neutral-500 ml-2">by Actor #{h.actor_id || 'System'}</span>
@@ -545,10 +545,11 @@ export const TicketDetailsPage = () => {
 
               {/* Status Update Form */}
               <div className="space-y-3">
-                <label className="block text-xs font-mono uppercase text-neutral-600">
+                <label htmlFor="ticket-lifecycle-status" className="block text-xs font-mono uppercase text-neutral-600">
                   Update Lifecycle Status
                 </label>
                 <select
+                  id="ticket-lifecycle-status"
                   value={newStatus}
                   onChange={(e) => setNewStatus(e.target.value)}
                   className="w-full p-2.5 border border-neutral-300 text-xs font-mono rounded-none uppercase focus:outline-none focus:border-black"

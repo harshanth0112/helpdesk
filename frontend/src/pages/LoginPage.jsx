@@ -93,7 +93,7 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-dvh flex flex-col lg:flex-row bg-white text-black antialiased">
+    <div className="auth-layout min-h-dvh flex flex-col lg:flex-row bg-white text-black antialiased">
       {/* Left Column: Bold Editorial Branding */}
       <div className="editorial-grid w-full lg:w-1/2 bg-[#0A0A0A] text-white p-5 sm:p-8 lg:p-16 flex flex-col justify-between border-b md:border-b-0 md:border-r border-neutral-900">
         <div>
@@ -174,12 +174,12 @@ export const LoginPage = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full px-4 py-3 border border-neutral-300 focus:border-black focus:outline-none text-sm rounded-none transition-colors pr-10"
+                className="w-full px-4 py-3 border border-neutral-300 focus:border-black focus:outline-none text-sm rounded-none transition-colors pr-10 max-md:pr-12"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-3.5 text-neutral-500 hover:text-black focus:outline-none"
+                className="absolute right-3 top-3.5 text-neutral-500 hover:text-black focus:outline-none max-md:right-0 max-md:top-0 max-md:grid max-md:w-11 max-md:place-items-center"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}

@@ -138,7 +138,7 @@ export const CategoryManagementPage = () => {
       </div>
 
       {/* Categories Table */}
-      <div className="workspace-panel overflow-x-auto">
+      <div className="workspace-panel overflow-x-auto" role="region" aria-label="Categories table, scroll horizontally for more columns" tabIndex={0}>
         <table className="workspace-table w-full text-left text-xs border-collapse">
           <thead>
             <tr className="bg-neutral-50 border-b border-neutral-200 font-mono uppercase tracking-wider text-neutral-600">

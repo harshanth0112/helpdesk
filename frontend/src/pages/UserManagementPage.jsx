@@ -22,6 +22,8 @@ import {
   Trash2,
 } from 'lucide-react';
 
+const isProtectedAdmin = (user) => user?.email?.trim().toLowerCase() === 'h641191@gmail.com';
+
 // Admin directory page for reviewing pending registrations, editing roles, suspending, and soft-deleting users.
 export const UserManagementPage = () => {
   const { user: currentAdmin } = useAuth();
@@ -409,7 +411,7 @@ export const UserManagementPage = () => {
         />
       ) : activeTab === 'pending' ? (
         /* Pending Registrations Table */
-        <div className="workspace-panel overflow-x-auto">
+        <div className="workspace-panel overflow-x-auto" role="region" aria-label="Pending registration table, scroll horizontally for more columns" tabIndex={0}>
           <table className="workspace-table w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-neutral-50 border-b border-neutral-200 font-mono uppercase tracking-wider text-neutral-600">
@@ -484,7 +486,7 @@ export const UserManagementPage = () => {
         </div>
       ) : (
         /* All Users / Active / Suspended Table */
-        <div className="workspace-panel overflow-x-auto">
+        <div className="workspace-panel overflow-x-auto" role="region" aria-label="User accounts table, scroll horizontally for more columns" tabIndex={0}>
           <table className="workspace-table w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-neutral-50 border-b border-neutral-200 font-mono uppercase tracking-wider text-neutral-600">
@@ -516,13 +518,15 @@ export const UserManagementPage = () => {
                     {new Date(u.created_at).toLocaleDateString()}
                   </td>
                   <td className="p-3.5 text-right space-x-2 whitespace-nowrap">
-                    <button
-                      type="button"
-                      onClick={() => handleOpenRoleModal(u)}
-                      className="px-2.5 py-1 text-xs font-mono uppercase tracking-wider border border-neutral-300 text-neutral-800 hover:bg-black hover:text-white transition-colors"
-                    >
-                      Edit Role
-                    </button>
+                    {!isProtectedAdmin(u) && (
+                      <button
+                        type="button"
+                        onClick={() => handleOpenRoleModal(u)}
+                        className="px-2.5 py-1 text-xs font-mono uppercase tracking-wider border border-neutral-300 text-neutral-800 hover:bg-black hover:text-white transition-colors"
+                      >
+                        Edit Role
+                      </button>
+                    )}
                     {u.approval_status === 'suspended' || !u.is_active ? (
                       <button
                         type="button"
@@ -531,6 +535,10 @@ export const UserManagementPage = () => {
                       >
                         Reactivate
                       </button>
+                    ) : isProtectedAdmin(u) ? (
+                      <span className="inline-flex px-2.5 py-1 text-xs font-mono uppercase tracking-wider text-neutral-500" title="The super-admin account role and status cannot be modified">
+                        Protected
+                      </span>
                     ) : (
                       <button
                         type="button"
@@ -540,7 +548,7 @@ export const UserManagementPage = () => {
                         Suspend
                       </button>
                     )}
-                    {u.email?.trim().toLowerCase() !== 'h641191@gmail.com' && currentAdmin?.id !== u.id && (
+                    {!isProtectedAdmin(u) && currentAdmin?.id !== u.id && (
                       <button
                         type="button"
                         onClick={() => handleOpenDeleteModal(u)}

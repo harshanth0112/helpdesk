@@ -7,8 +7,8 @@ import { Link } from 'react-router-dom';
  */
 export const PageHeader = ({ category, title, description, actions, backLink, backLabel }) => {
   return (
-    <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-7 border-b border-black/15">
-      <div className="max-w-3xl">
+    <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-7 border-b border-black/15">
+      <div className="min-w-0 max-w-3xl">
         {backLink && (
           <div className="mb-2">
             <Link
@@ -34,7 +34,7 @@ export const PageHeader = ({ category, title, description, actions, backLink, ba
           </p>
         )}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>}
+      {actions && <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto lg:shrink-0">{actions}</div>}
     </header>
   );
 };
@@ -44,14 +44,14 @@ export const PageHeader = ({ category, title, description, actions, backLink, ba
  */
 export const StatCard = ({ label, value, subtext, icon: Icon }) => {
   return (
-    <div className="workspace-panel min-h-36 p-5 md:p-6">
-      <div className="flex items-start justify-between mb-5">
+    <div className="workspace-panel min-h-28 p-4 sm:min-h-36 sm:p-5 md:p-6">
+      <div className="flex items-start justify-between mb-3 sm:mb-5">
         <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-500">
           {label}
         </span>
         {Icon && <span className="grid h-8 w-8 place-items-center border border-black/10 bg-neutral-50"><Icon className="w-4 h-4 text-neutral-500" /></span>}
       </div>
-      <div className="text-4xl md:text-5xl font-black tabular-nums tracking-[-0.06em] text-black">
+      <div className="text-3xl sm:text-4xl md:text-5xl font-black tabular-nums tracking-[-0.06em] text-black">
         {value}
       </div>
       {subtext && (

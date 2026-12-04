@@ -114,7 +114,7 @@ export const MyTicketsPage = () => {
       {/* Filter and Search Bar */}
       <div className="workspace-panel p-4 flex flex-col gap-4 xl:flex-row xl:items-center">
         <form onSubmit={handleSearchSubmit} className="flex min-w-0 flex-1 gap-2">
-          <div className="relative flex-1">
+          <div className="relative flex-1 max-sm:min-w-0">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
             <input
               type="search"
@@ -134,7 +134,7 @@ export const MyTicketsPage = () => {
           </button>
         </form>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 [&>select]:w-full sm:[&>select]:w-auto">
           <select
             aria-label="Ticket scope"
             value={scopeFilter}

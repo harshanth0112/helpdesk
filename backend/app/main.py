@@ -15,6 +15,8 @@ Registered routers:
   - admin_router   → /api/v1/admin/*
 """
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
@@ -29,6 +31,20 @@ from app.routes.auth import router as auth_router
 from app.routes.chatbot import router as chatbot_router
 from app.routes.tickets import router as tickets_router
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # Warm KnowledgeService (BM25 + PDF chunk metadata) at startup so the first
+    # chatbot message does not pay cold-start indexing latency.
+    if settings.CHATBOT_ENABLED and settings.CHATBOT_KNOWLEDGE_BASE_ENABLED:
+        try:
+            from app.services.chatbot.knowledge_service import KnowledgeService
+            KnowledgeService.get_instance()
+        except Exception:
+            pass
+    yield
+
+
 # Hide interactive API documentation in production.
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -39,6 +55,7 @@ app = FastAPI(
     version="12.0.0",
     docs_url=None if settings.is_production else "/docs",
     redoc_url=None if settings.is_production else "/redoc",
+    lifespan=lifespan,
 )
 
 # Attach limiter to app state so SlowAPI can find it
@@ -78,6 +95,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    max_age=3600,
 )
 
 # Mount each router at the prefix declared in its route module:

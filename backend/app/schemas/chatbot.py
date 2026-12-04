@@ -32,6 +32,7 @@ class ChatConversationResponse(BaseModel):
 # Extends ChatConversationResponse with ordered ChatMessage history for GET /conversations/{id}.
 class ChatConversationDetailResponse(ChatConversationResponse):
     messages: list[ChatMessageResponse] = Field(default_factory=list)
+    has_more: bool = False
 
 
 # Input contract for POST /api/v1/chatbot/conversations/{id}/messages.

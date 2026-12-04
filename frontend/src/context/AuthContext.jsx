@@ -1,9 +1,12 @@
 // Provides current user and session actions to pages and route guards.
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import api from '../services/api';
+import { chatbotService } from '../services/chatbotService';
 
 const AuthContext = createContext(null);
+
+let inFlightMeRequest = null;
 
 // Context provider managing authenticated user state, token storage, login, and logout.
 export const AuthProvider = ({ children }) => {
@@ -11,7 +14,7 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   // Restore the profile through routes/auth.py before the route guard decides where to navigate.
-  const fetchCurrentUser = async () => {
+  const fetchCurrentUser = useCallback(async () => {
     const token = sessionStorage.getItem('access_token');
     if (!token) {
       setUser(null);
@@ -19,24 +22,31 @@ export const AuthProvider = ({ children }) => {
       return;
     }
     try {
-      const res = await api.get('/auth/me');
+      if (!inFlightMeRequest) {
+        inFlightMeRequest = api.get('/auth/me').finally(() => {
+          inFlightMeRequest = null;
+        });
+      }
+      const res = await inFlightMeRequest;
       setUser(res.data);
     } catch {
       // The token is no longer usable; clear both tokens to avoid stale sessions.
       sessionStorage.removeItem('access_token');
       sessionStorage.removeItem('refresh_token');
+      chatbotService.clearCache();
       setUser(null);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchCurrentUser();
-  }, []);
+  }, [fetchCurrentUser]);
 
   // Exchange credentials at /auth/login, store tokens in sessionStorage, and load /auth/me.
   const login = async (email, password) => {
+    chatbotService.clearCache();
     const res = await api.post('/auth/login', { email, password });
     const { access_token, refresh_token } = res.data;
     sessionStorage.setItem('access_token', access_token);
@@ -55,9 +65,11 @@ export const AuthProvider = ({ children }) => {
         await api.post('/auth/logout', { refresh_token: refreshToken });
       }
     } catch {
+      // Ignore network errors on logout
     } finally {
       sessionStorage.removeItem('access_token');
       sessionStorage.removeItem('refresh_token');
+      chatbotService.clearCache();
       setUser(null);
     }
   };

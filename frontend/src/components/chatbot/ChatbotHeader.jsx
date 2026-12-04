@@ -13,8 +13,9 @@ export const ChatbotHeader = ({
     <div className="flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 bg-neutral-900 text-white border-b border-neutral-800">
       <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
         <button
+          type="button"
           onClick={toggleSidebar}
-          className="p-1 sm:p-1.5 text-neutral-400 hover:text-white hover:bg-neutral-800 rounded transition-colors shrink-0"
+          className="grid size-11 place-items-center sm:size-auto sm:p-1.5 text-neutral-400 hover:text-white hover:bg-neutral-800 rounded transition-colors shrink-0"
           title={sidebarOpen ? "Hide chat history" : "Show chat history"}
           aria-label="Toggle chat history"
         >
@@ -39,17 +40,20 @@ export const ChatbotHeader = ({
 
       <div className="flex items-center gap-1">
         <button
+          type="button"
           onClick={onNewChat}
-          className="inline-flex items-center gap-1 px-2 py-1 text-xs font-mono text-neutral-300 hover:text-white hover:bg-neutral-800 rounded transition-colors"
+          className="inline-flex size-11 items-center justify-center gap-1 text-xs font-mono text-neutral-300 hover:text-white hover:bg-neutral-800 rounded transition-colors sm:size-auto sm:px-2 sm:py-1"
           title="Start new conversation"
+          aria-label="Start new conversation"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">New</span>
         </button>
 
         <button
+          type="button"
           onClick={onClose}
-          className="p-1.5 text-neutral-400 hover:text-white hover:bg-neutral-800 rounded transition-colors"
+          className="grid size-11 place-items-center text-neutral-400 hover:text-white hover:bg-neutral-800 rounded transition-colors sm:size-auto sm:p-1.5"
           title="Close chatbot"
           aria-label="Close chatbot window"
         >

@@ -1,10 +1,12 @@
 // Controlled composer used by ChatbotWindow.
+// Owns draft text locally so typing does not re-render the entire message list.
 
-import React, { useRef, useEffect } from 'react';
+import React, { memo, useRef, useEffect, useState } from 'react';
 import { Send } from 'lucide-react';
 
 // Auto-resizing message composer handling Enter-to-send and 2000-char limit.
-export const ChatInput = ({ input, setInput, onSend, disabled }) => {
+export const ChatInput = memo(({ onSend, disabled }) => {
+  const [input, setInput] = useState('');
   const textareaRef = useRef(null);
 
   // Auto-resize textarea vertically
@@ -15,13 +17,19 @@ export const ChatInput = ({ input, setInput, onSend, disabled }) => {
     }
   }, [input]);
 
+  const submitDraft = () => {
+    const trimmed = input.trim();
+    if (!disabled && trimmed) {
+      setInput('');
+      onSend(trimmed);
+    }
+  };
+
   // Submit on Enter (without Shift) so users can still insert newlines with Shift+Enter.
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      if (!disabled && input.trim()) {
-        onSend();
-      }
+      submitDraft();
     }
   };
 
@@ -30,9 +38,7 @@ export const ChatInput = ({ input, setInput, onSend, disabled }) => {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (!disabled && input.trim()) {
-            onSend();
-          }
+          submitDraft();
         }}
         className="relative flex items-end gap-2 bg-neutral-50 border border-neutral-300 rounded-lg p-1.5 focus-within:border-black focus-within:ring-1 focus-within:ring-black transition-all"
       >
@@ -45,13 +51,14 @@ export const ChatInput = ({ input, setInput, onSend, disabled }) => {
           rows={1}
           maxLength={2000}
           disabled={disabled}
-          className="w-full bg-transparent resize-none border-0 p-1 text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-0 leading-relaxed max-h-28"
+          className="w-full min-w-0 bg-transparent resize-none border-0 p-1 text-base sm:text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-0 leading-relaxed max-h-28"
         />
 
         <button
           type="submit"
           disabled={disabled || !input.trim()}
-          className="p-1.5 bg-black hover:bg-neutral-800 text-white rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed shrink-0"
+          aria-label="Send message"
+          className="grid size-11 place-items-center bg-black hover:bg-neutral-800 text-white rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed shrink-0 sm:size-auto sm:p-1.5"
           title="Send message (Enter)"
         >
           <Send className="w-3.5 h-3.5" />
@@ -64,4 +71,4 @@ export const ChatInput = ({ input, setInput, onSend, disabled }) => {
       </div>
     </div>
   );
-};
+});

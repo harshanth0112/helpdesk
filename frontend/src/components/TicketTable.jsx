@@ -37,7 +37,51 @@ export const TicketTable = ({ tickets, onSort, sortBy = 'created_at', sortOrder 
   );
 
   return (
-    <div className="workspace-panel overflow-x-auto" role="region" aria-label="Ticket list" tabIndex={0}>
+    <>
+    <div className="space-y-3 md:hidden">
+      {onSort && (
+        <div className="flex items-center justify-between gap-3 text-xs font-mono uppercase text-neutral-600">
+          <label htmlFor="mobile-ticket-sort">Sort tickets</label>
+          <div className="flex items-center gap-2">
+            <select id="mobile-ticket-sort" value={sortBy} onChange={(event) => onSort(event.target.value)} className="min-h-11 max-w-40 border border-neutral-300 bg-white px-2 text-xs">
+              <option value="created_at">Created</option>
+              <option value="updated_at">Updated</option>
+              <option value="ticket_number">Ticket ID</option>
+              <option value="title">Subject</option>
+              <option value="status">Status</option>
+              <option value="priority">Priority</option>
+            </select>
+            <button type="button" onClick={() => onSort(sortBy)} aria-label={sortOrder === 'asc' ? 'Sort descending' : 'Sort ascending'} className="grid size-11 place-items-center border border-neutral-300 bg-white">
+              {sortOrder === 'asc' ? <ArrowUp className="size-4" /> : <ArrowDown className="size-4" />}
+            </button>
+          </div>
+        </div>
+      )}
+      {tickets.map((t) => (
+        <article key={t.id} className="workspace-panel min-w-0 p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="font-mono text-[11px] font-semibold text-neutral-500">{t.ticket_number}</p>
+              <h3 className="mt-1 break-words text-base font-bold leading-snug">
+                <Link to={`/tickets/${t.id}`} className="hover:underline">{t.title}</Link>
+              </h3>
+              <p className="mt-1 text-xs text-neutral-600">{t.category?.name || 'General Service'}</p>
+            </div>
+            <Link to={`/tickets/${t.id}`} aria-label={`View ticket ${t.ticket_number}`} className="grid size-11 shrink-0 place-items-center border border-neutral-300" >
+              <Eye className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2"><StatusBadge status={t.status} /><PriorityBadge priority={t.priority} /></div>
+          <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-neutral-200 pt-3 text-[11px]">
+            <div><dt className="font-mono uppercase text-neutral-500">Requester</dt><dd className="mt-0.5 text-neutral-800">User #{t.requester_id}</dd></div>
+            <div><dt className="font-mono uppercase text-neutral-500">Technician</dt><dd className="mt-0.5 text-neutral-800">{t.assigned_to ? (t.assigned_to === currentUserId ? 'You' : `Tech #${t.assigned_to}`) : 'Unassigned'}</dd></div>
+            <div><dt className="font-mono uppercase text-neutral-500">Created</dt><dd className="mt-0.5 text-neutral-800">{new Date(t.created_at).toLocaleDateString()}</dd></div>
+            <div><dt className="font-mono uppercase text-neutral-500">Updated</dt><dd className="mt-0.5 text-neutral-800">{new Date(t.updated_at).toLocaleDateString()}</dd></div>
+          </dl>
+        </article>
+      ))}
+    </div>
+    <div className="workspace-panel hidden overflow-x-auto md:block" role="region" aria-label="Ticket list" tabIndex={0}>
       <table className="workspace-table w-full text-left border-collapse">
         <thead>
           <tr className="bg-neutral-50 border-b border-neutral-200 font-mono uppercase tracking-wider text-neutral-600">
@@ -119,5 +163,6 @@ export const TicketTable = ({ tickets, onSort, sortBy = 'created_at', sortOrder 
         </tbody>
       </table>
     </div>
+    </>
   );
 };

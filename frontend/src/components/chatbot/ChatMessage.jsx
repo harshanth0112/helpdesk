@@ -1,23 +1,23 @@
 // Renders user and assistant turns as text.
 
-import React from 'react';
+import React, { memo } from 'react';
 import { User, BookOpen } from 'lucide-react';
 import { TicketDraftCard } from './TicketDraftCard';
 import { ChatbotIcon } from './ChatbotIcon';
 
-// Render provider output as text. Source badges use the page numbers from the API.
-export const ChatMessage = ({ message, onConfirmTicket }) => {
-  const isUser = message.role === 'user';
+const formatTime = (ts) => {
+  if (!ts) return '';
+  try {
+    const date = new Date(ts);
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  } catch {
+    return '';
+  }
+};
 
-  const formatTime = (ts) => {
-    if (!ts) return '';
-    try {
-      const date = new Date(ts);
-      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    } catch {
-      return '';
-    }
-  };
+// Render provider output as text. Source badges use the page numbers from the API.
+export const ChatMessage = memo(({ message, onConfirmTicket }) => {
+  const isUser = message.role === 'user';
 
   return (
     <div className={`flex gap-2 sm:gap-2.5 my-3 ${isUser ? 'justify-end' : 'justify-start'}`}>
@@ -70,4 +70,4 @@ export const ChatMessage = ({ message, onConfirmTicket }) => {
       )}
     </div>
   );
-};
+});

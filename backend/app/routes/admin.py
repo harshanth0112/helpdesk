@@ -41,6 +41,7 @@ from app.schemas.ticket import (
 from app.services import analytics_service, audit_service
 from app.services.email_service import dispatch_email
 from app.services.soft_delete_service import (
+    is_protected_account,
     list_recycle_bin,
     restore_entity,
     soft_delete_category,
@@ -242,6 +243,13 @@ def update_user_role(
     if not user or user.deleted_at is not None:
         raise ResourceNotFoundError("User not found.")
 
+    # Prevent changing the protected super-admin account's role
+    if is_protected_account(user):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot change the role of the protected super-admin account.",
+        )
+
     # Prevent demoting the last remaining active administrator
     if user.role == "admin" and payload.role != "admin":
         if _count_active_admins(db) <= 1:
@@ -290,6 +298,11 @@ def update_user_status(
     }
 
     if payload.action == "suspend":
+        if is_protected_account(user):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Cannot suspend the protected super-admin account.",
+            )
         # Prevent suspending the last active admin and revoke all refresh tokens so sessions end
         if user.role == "admin" and _count_active_admins(db) <= 1:
             raise HTTPException(

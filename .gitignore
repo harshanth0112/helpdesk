@@ -50,6 +50,11 @@ uploads/
 
 # ----- Playwright / MCP Artifacts ------------------------------
 .playwright-mcp/
+frontend/test-results/
+frontend/playwright-report/
+.npm-qa-cache/
+.browser-qa-profile/
+.edge-qa-profile/
 
 
 # Local Python environment backups

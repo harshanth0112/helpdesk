@@ -101,7 +101,7 @@ export const DashboardPage = () => {
     return (
       <div className="space-y-8 animate-fade-in">
         <div className="h-14 bg-neutral-100 animate-pulse" />
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(180px,1fr))] sm:gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="h-28 bg-neutral-100 border border-neutral-200 animate-pulse" />
           ))}
@@ -188,7 +188,7 @@ export const DashboardPage = () => {
           <span className="text-xs font-mono uppercase tracking-widest text-neutral-500 block">
             System Operations & Tickets
           </span>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(190px,1fr))] sm:gap-4">
             <StatCard label="Total Tickets" value={stats.total} icon={Ticket} subtext="Global ticket ledger" />
             <StatCard label="Open Queues" value={stats.open} icon={HelpCircle} subtext="Unresolved / queued" />
             <StatCard label="In Progress" value={stats.inProgress} icon={Clock} subtext="Under active technician review" />
@@ -198,7 +198,7 @@ export const DashboardPage = () => {
           <span className="text-xs font-mono uppercase tracking-widest text-neutral-500 block pt-2">
             User Lifecycle & Directory
           </span>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(190px,1fr))] sm:gap-4">
             <StatCard label="Total Users" value={stats.totalUsers || stats.approvedUsers + stats.pendingUsers} icon={Users} subtext="Registered accounts" />
             <StatCard label="Pending Approval" value={stats.pendingUsers} icon={Clock} subtext="Awaiting verification" />
             <StatCard label="Approved Users" value={stats.approvedUsers || stats.totalUsers - stats.pendingUsers} icon={CheckCircle2} subtext="Active access" />
@@ -206,7 +206,7 @@ export const DashboardPage = () => {
           </div>
         </div>
       ) : role === 'technician' ? (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(180px,1fr))] sm:gap-4">
           <StatCard label="Total Tickets" value={stats.total} icon={Ticket} subtext="Global directory" />
           <StatCard label="Assigned to Me" value={stats.assignedToMe} icon={Wrench} subtext="Your direct workload" />
           <StatCard label="In Progress" value={stats.inProgress} icon={Clock} subtext="Active diagnostics" />
@@ -215,7 +215,7 @@ export const DashboardPage = () => {
         </div>
       ) : (
         /* Employee Dashboard Stats */
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(180px,1fr))] sm:gap-4">
           <StatCard label="Total Tickets" value={stats.total} icon={Ticket} subtext="Global visibility" />
           <StatCard label="Open Tickets" value={stats.open} icon={HelpCircle} subtext="Awaiting assignment" />
           <StatCard label="In Progress" value={stats.inProgress} icon={Clock} subtext="Being worked on" />

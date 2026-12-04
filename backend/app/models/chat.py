@@ -44,6 +44,7 @@ class ChatConversation(Base, TimestampMixin):
 
     __table_args__ = (
         Index("idx_chat_conv_user_activity", "user_id", "last_activity_at"),
+        Index("idx_chat_conv_user_expires_activity", "user_id", "expires_at", "last_activity_at"),
         Index("idx_chat_conv_expires", "expires_at"),
     )
 

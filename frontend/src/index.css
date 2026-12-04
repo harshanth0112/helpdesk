@@ -41,6 +41,7 @@
 
   .workspace-panel.overflow-x-auto { overscroll-behavior-inline: contain; }
 
+
   .workspace-table {
     font-size: .8125rem;
     font-variant-numeric: tabular-nums;
@@ -185,4 +186,55 @@ a {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+@media (max-width: 767px) {
+  .home-page .text-neutral-500 {
+    color: #525252;
+  }
+
+  input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  #workspace-content button,
+  .auth-stage button,
+  .auth-layout button,
+  dialog button {
+    min-height: 44px;
+  }
+
+  #workspace-content header a {
+    min-height: 44px;
+  }
+
+  #workspace-content header > div:last-child > a {
+    width: 100%;
+    justify-content: center;
+  }
+
+  #workspace-content .workspace-panel {
+    overflow-wrap: anywhere;
+  }
+
+  #workspace-content .workspace-panel.overflow-x-auto {
+    max-width: 100%;
+    scrollbar-width: thin;
+  }
+
+  #workspace-content .workspace-panel.overflow-x-auto > table {
+    min-width: 48rem;
+  }
+
+  dialog {
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 1rem);
+  }
+}
+
+/* Unlayered so this contrast correction takes precedence over Tailwind utilities. */
+.workspace-shell .text-neutral-400,
+.workspace-shell .text-neutral-500 {
+  color: #525252;
 }

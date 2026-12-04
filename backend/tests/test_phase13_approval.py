@@ -375,6 +375,41 @@ def test_14_cannot_remove_or_suspend_last_active_admin(client, db_session):
     assert "last active administrator" in r_suspend.json()["detail"].lower()
 
 
+def test_protected_super_admin_cannot_be_suspended_with_other_admins_present(client, db_session):
+    protected, _ = create_approved_user(db_session, "  H641191@GMAIL.COM  ", "admin")
+    _, admin_token = create_approved_user(db_session, "other_admin@test.com", "admin")
+    headers = {"Authorization": f"Bearer {admin_token}"}
+
+    response = client.patch(
+        f"/api/v1/admin/users/{protected.id}/status",
+        json={"action": "suspend"},
+        headers=headers,
+    )
+
+    assert response.status_code == 400
+    assert "protected super-admin" in response.json()["detail"].lower()
+    db_session.refresh(protected)
+    assert protected.approval_status == "approved"
+    assert protected.is_active is True
+
+
+def test_protected_super_admin_role_cannot_be_changed_with_other_admins_present(client, db_session):
+    protected, _ = create_approved_user(db_session, "  H641191@GMAIL.COM  ", "admin")
+    _, admin_token = create_approved_user(db_session, "other_admin_role@test.com", "admin")
+    headers = {"Authorization": f"Bearer {admin_token}"}
+
+    response = client.patch(
+        f"/api/v1/admin/users/{protected.id}/role",
+        json={"role": "employee"},
+        headers=headers,
+    )
+
+    assert response.status_code == 400
+    assert "protected super-admin" in response.json()["detail"].lower()
+    db_session.refresh(protected)
+    assert protected.role == "admin"
+
+
 def test_15_approval_and_role_changes_create_audit_records(client, db_session):
     """Test 15: Registration, approval, role change, suspension, and reactivation create audit logs."""
     admin, admin_token = create_approved_user(db_session, "audit_admin@test.com", "admin")

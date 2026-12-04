@@ -2,9 +2,11 @@
 # delegate to ConversationService, message generation to ChatbotService, and ticket confirmation to the
 # shared ticket service.
 
+import json
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_current_user
@@ -34,15 +36,17 @@ router = APIRouter(prefix="/api/v1/chatbot", tags=["Chatbot"])
 # Return active, unexpired conversations owned by the authenticated user via ConversationService.
 @router.get("/conversations", response_model=list[ChatConversationResponse])
 def list_conversations(
+    limit: int = Query(50, ge=1, le=100),
+    offset: int = Query(0, ge=0),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     """
-    List all active (unexpired) conversations for the authenticated user.
-    Enforces cross-user isolation and filters out expired items.
+    List active (unexpired) conversations for the authenticated user.
+    Enforces cross-user isolation, pagination, and filters out expired items.
     """
     service = ConversationService(db, current_user)
-    return service.list_conversations()
+    return service.list_conversations(limit=limit, offset=offset)
 
 
 # Create a new chat conversation with a 7-day retention window via ConversationService.
@@ -58,25 +62,36 @@ def create_conversation(
     return service.create_conversation()
 
 
-# Fetch conversation details and message history after verifying ownership and expiry.
+# Fetch conversation details and paginated message history after verifying ownership and expiry.
 @router.get("/conversations/{conversation_id}", response_model=ChatConversationDetailResponse)
 def get_conversation_details(
     conversation_id: int,
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     """
-    Retrieve message history for a conversation owned by the authenticated user.
+    Retrieve paginated message history for a conversation owned by the authenticated user.
     Rejects expired or unauthorized conversations.
     """
     service = ConversationService(db, current_user)
-    conv = service.get_conversation(conversation_id)
-    if not conv:
+    result = service.get_conversation_with_messages(conversation_id, limit=limit, offset=offset)
+    if not result:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Conversation not found or has expired."
         )
-    return conv
+    conv, page_messages, has_more = result
+    return ChatConversationDetailResponse(
+        id=conv.id,
+        title=conv.title,
+        last_activity_at=conv.last_activity_at,
+        expires_at=conv.expires_at,
+        created_at=conv.created_at,
+        messages=page_messages,
+        has_more=has_more,
+    )
 
 
 # Delete an owned conversation and its messages; returns 404 if missing or unauthorized.
@@ -136,6 +151,48 @@ def send_message(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="An unexpected error occurred while processing your message."
         ) from None
+
+
+# Stream a user chat turn as Server-Sent Events (SSE) for low Time-To-First-Token.
+@router.post("/conversations/{conversation_id}/messages/stream")
+def stream_message(
+    conversation_id: int,
+    payload: SendMessageRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Stream an IT Helpdesk Assistant reply over SSE while preserving ownership checks,
+    Hybrid RAG grounding, tool validation, and output sanitization.
+    """
+    if not payload.content.strip():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Message content cannot be empty."
+        )
+
+    service = ChatbotService(db, current_user)
+
+    def _event_stream():
+        try:
+            for event_name, data in service.stream_user_message(conversation_id, payload.content):
+                yield f"event: {event_name}\ndata: {json.dumps(data)}\n\n"
+        except GeminiRateLimitError as exc:
+            yield f"event: error\ndata: {json.dumps({'detail': str(exc), 'status': 429})}\n\n"
+        except ResourceNotFoundError as exc:
+            yield f"event: error\ndata: {json.dumps({'detail': str(exc), 'status': 404})}\n\n"
+        except Exception as error:
+            logger.error("Error streaming chatbot message (%s)", type(error).__name__)
+            yield f"event: error\ndata: {json.dumps({'detail': 'An unexpected error occurred while processing your message.', 'status': 500})}\n\n"
+
+    return StreamingResponse(
+        _event_stream(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 # Persist an AI-prepared ticket draft into a real Ticket after explicit user confirmation.

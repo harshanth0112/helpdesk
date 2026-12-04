@@ -1,6 +1,6 @@
 // Wraps authenticated screens with navigation and account controls.
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -28,11 +28,57 @@ export const DashboardLayout = ({ children }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuButtonRef = useRef(null);
+  const drawerRef = useRef(null);
+
+  useEffect(() => {
+    if (!mobileOpen || !window.matchMedia('(max-width: 767px)').matches) return;
+
+    const previousOverflow = document.body.style.overflow;
+    const menuButton = menuButtonRef.current;
+    document.body.style.overflow = 'hidden';
+    drawerRef.current?.querySelector('button[aria-label="Close navigation"]')?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setMobileOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = [...drawerRef.current.querySelectorAll('a[href], button:not([disabled])')];
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    const handleResize = () => {
+      if (window.innerWidth >= 768) setMobileOpen(false);
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', handleResize);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', handleResize);
+      menuButton?.focus();
+    };
+  }, [mobileOpen]);
 
   // Revoke session via AuthContext.logout and redirect to /login.
   const handleLogout = async () => {
     await logout();
     navigate('/login');
+  };
+
+  const handleNavSelect = () => {
+    setMobileOpen(false);
+    requestAnimationFrame(() => document.getElementById('workspace-content')?.focus());
   };
 
   // Derive navigation from the current account role.
@@ -74,7 +120,7 @@ export const DashboardLayout = ({ children }) => {
   const navLinks = getNavLinks();
 
   return (
-    <div className="min-h-screen bg-[#f7f7f5] text-black flex flex-col md:flex-row antialiased selection:bg-black selection:text-white">
+    <div className="workspace-shell min-h-screen bg-[#f7f7f5] text-black flex flex-col md:flex-row antialiased selection:bg-black selection:text-white">
       <a
         href="#workspace-content"
         className="sr-only focus:not-sr-only fixed left-4 top-4 z-[70] bg-black px-4 py-3 text-xs font-mono uppercase tracking-widest text-white"
@@ -88,6 +134,8 @@ export const DashboardLayout = ({ children }) => {
           <span className="font-mono text-xs uppercase tracking-widest font-bold">SMART HELPDESK</span>
         </div>
         <button
+          ref={menuButtonRef}
+          type="button"
           onClick={() => setMobileOpen(!mobileOpen)}
           className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 border border-neutral-300 text-neutral-800 hover:text-black focus:outline-none focus:ring-2 focus:ring-black"
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -109,9 +157,12 @@ export const DashboardLayout = ({ children }) => {
 
       {/* Sidebar Navigation: pinned to viewport height with internal scroll so the User Profile & Logout always stay visible in screen */}
       <aside
+        ref={drawerRef}
         id="workspace-navigation"
         aria-label="Main Navigation"
-        className={`fixed inset-y-0 left-0 z-50 w-[17rem] bg-white border-r border-black/10 flex flex-col justify-between h-screen md:sticky md:top-0 transform transition-transform duration-300 ease-in-out md:translate-x-0 ${
+        role={mobileOpen ? 'dialog' : undefined}
+        aria-modal={mobileOpen ? 'true' : undefined}
+        className={`fixed inset-y-0 left-0 z-50 w-[min(17rem,calc(100vw_-_3rem))] bg-white border-r border-black/10 flex flex-col justify-between h-dvh md:h-screen md:w-[17rem] md:sticky md:top-0 transform transition-transform duration-300 ease-in-out md:translate-x-0 ${
           mobileOpen ? 'visible translate-x-0 shadow-2xl' : 'invisible -translate-x-full md:visible'
         }`}
       >
@@ -151,7 +202,7 @@ export const DashboardLayout = ({ children }) => {
               <NavLink
                 key={item.path}
                 to={item.path}
-                onClick={() => setMobileOpen(false)}
+                onClick={handleNavSelect}
                 className={`group flex min-h-11 items-center gap-3 px-3 py-2 text-[11px] font-mono uppercase tracking-[0.12em] transition-all duration-200 border ${
                   isActive
                     ? 'bg-black text-white border-black font-semibold shadow-xs'
@@ -203,7 +254,7 @@ export const DashboardLayout = ({ children }) => {
       </main>
 
       {/* Floating IT Helpdesk Chatbot Widget */}
-      <ChatbotWidget />
+      <ChatbotWidget navigationOpen={mobileOpen} />
     </div>
   );
 };

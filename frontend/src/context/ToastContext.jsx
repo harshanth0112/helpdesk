@@ -36,10 +36,11 @@ export const ToastProvider = ({ children }) => {
     <ToastContext.Provider value={{ addToast, success, error, warning, info }}>
       {children}
       {/* Toast container */}
-      <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none">
+      <div className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+.75rem)] z-[60] flex flex-col gap-2 pointer-events-none sm:inset-x-auto sm:top-auto sm:bottom-5 sm:right-5 sm:max-w-sm sm:w-full">
         {toasts.map((toast) => (
           <div
             key={toast.id}
+            role={toast.type === 'error' ? 'alert' : 'status'}
             className={`pointer-events-auto flex items-start gap-3 p-4 rounded-none border shadow-md bg-white text-black transition-all duration-300 animate-slide-up ${
               toast.type === 'error'
                 ? 'border-red-600'
@@ -54,8 +55,10 @@ export const ToastProvider = ({ children }) => {
             {toast.type === 'info' && <Info className="w-5 h-5 text-neutral-600 shrink-0 mt-0.5" />}
             <div className="flex-1 text-sm font-medium tracking-tight leading-snug">{toast.message}</div>
             <button
+              type="button"
               onClick={() => removeToast(toast.id)}
-              className="text-neutral-400 hover:text-black transition-colors"
+              aria-label="Dismiss notification"
+              className="grid size-11 shrink-0 place-items-center text-neutral-500 hover:text-black transition-colors sm:size-auto"
             >
               <X className="w-4 h-4" />
             </button>

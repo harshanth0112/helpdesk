@@ -133,10 +133,21 @@ class ToolRegistry:
     ]
 
     # Store DB session, authenticated user, and KnowledgeService singleton for tool handlers.
-    def __init__(self, db: Session, current_user: User):
+    def __init__(
+        self,
+        db: Session,
+        current_user: User,
+        prefetched_retrieval: tuple[str, dict[str, Any]] | None = None,
+    ):
         self.db = db
         self.current_user = current_user
         self.knowledge_service = KnowledgeService.get_instance()
+        self._prefetched_query: str | None = (
+            prefetched_retrieval[0].strip().lower() if prefetched_retrieval else None
+        )
+        self._prefetched_result: dict[str, Any] | None = (
+            prefetched_retrieval[1] if prefetched_retrieval else None
+        )
 
     # Validate model-proposed names and arguments on the server before running an allowlisted handler
     # in the current user context. Return structured results the provider can rephrase.
@@ -170,10 +181,19 @@ class ToolRegistry:
     def _search_knowledge_base(self, query: str) -> dict[str, Any]:
         """
         Run hybrid BM25 + pgvector retrieval with RRF fusion.
+        Reuses the current turn's pre-fetched Hybrid RAG result when the query matches.
         Falls back to BM25-only if vector search is unavailable.
         retrieval_mode is always explicitly reported.
         """
-        retrieval = self.knowledge_service.search(query=query, db=self.db)
+        normalized = query.strip().lower()
+        if (
+            self._prefetched_result is not None
+            and self._prefetched_query is not None
+            and normalized == self._prefetched_query
+        ):
+            retrieval = self._prefetched_result
+        else:
+            retrieval = self.knowledge_service.search(query=query, db=self.db)
         chunks = retrieval.get("chunks", [])
         mode   = retrieval.get("retrieval_mode", "unknown")
 

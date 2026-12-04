@@ -6,8 +6,9 @@ from __future__ import annotations
 import json
 import logging
 import random
+import threading
 import time
-from typing import Any, Callable
+from typing import Any, Callable, Iterator
 
 from app.config import settings
 from app.services.chatbot.providers.base_provider import (
@@ -31,6 +32,10 @@ class GroqUnavailableError(RuntimeError):
 # Raised when Groq rejects the payload as malformed (400/422).
 class GroqRequestError(RuntimeError):
     """Groq rejected the request due to malformed payload or client error."""
+
+
+_GROQ_CLIENT_LOCK = threading.Lock()
+_GROQ_SHARED_CLIENTS: dict[tuple[str, float], Any] = {}
 
 
 # Groq SDK fallback adapter implementing TextGenerationProvider.
@@ -93,7 +98,7 @@ class GroqTextProvider(TextGenerationProvider):
     def is_configured(self) -> bool:
         return bool(self.api_key and self.model)
 
-    # Return injected test client or construct a Groq SDK client with retries disabled (handled locally).
+    # Return injected test client or reuse a cached Groq SDK client to preserve HTTP keep-alive connections.
     def _get_client(self) -> Any:
         if self._client is not None:
             return self._client
@@ -103,13 +108,20 @@ class GroqTextProvider(TextGenerationProvider):
                 timeout=self.timeout_seconds,
                 max_retries=0,
             )
-        from groq import Groq
+        cache_key = (self.api_key, self.timeout_seconds)
+        with _GROQ_CLIENT_LOCK:
+            cached = _GROQ_SHARED_CLIENTS.get(cache_key)
+            if cached is not None:
+                return cached
+            from groq import Groq
 
-        return Groq(
-            api_key=self.api_key,
-            timeout=self.timeout_seconds,
-            max_retries=0,
-        )
+            client = Groq(
+                api_key=self.api_key,
+                timeout=self.timeout_seconds,
+                max_retries=0,
+            )
+            _GROQ_SHARED_CLIENTS[cache_key] = client
+            return client
 
     # Map application history and tool definitions to Groq chat-completion messages. Return normalized
     # text and parsed calls.
@@ -241,6 +253,174 @@ class GroqTextProvider(TextGenerationProvider):
                 raise
             logger.warning("[AI] Groq tool follow-up returned a sanitized failure.")
             return TEMPORARY_UNAVAILABLE_MESSAGE
+
+    # Stream chat completion tokens, or yield a final tool_calls dict if the model requests tools.
+    def stream_chat_response(
+        self,
+        system_instruction: str,
+        messages: list[dict[str, str]],
+        tools_declaration: list[dict[str, Any]] | None = None,
+        *,
+        raise_on_failure: bool = True,
+    ) -> Iterator[dict[str, Any]]:
+        if not self.is_configured():
+            if raise_on_failure:
+                raise GroqConfigurationError("Groq provider is not configured with API key and model.")
+            yield {"type": "done", "text": TEMPORARY_UNAVAILABLE_MESSAGE, "tool_calls": []}
+            return
+
+        groq_messages: list[dict[str, Any]] = []
+        if system_instruction:
+            groq_messages.append({"role": "system", "content": system_instruction})
+        for msg in messages:
+            role = "user" if msg.get("role") == "user" else "assistant"
+            groq_messages.append({"role": role, "content": msg.get("content", "")})
+
+        tools = None
+        if tools_declaration:
+            tools = [
+                {
+                    "type": "function",
+                    "function": {
+                        "name": tool["name"],
+                        "description": tool.get("description", ""),
+                        "parameters": tool.get("parameters", {}),
+                    },
+                }
+                for tool in tools_declaration
+            ]
+
+        kwargs: dict[str, Any] = {
+            "model": self.model,
+            "messages": groq_messages,
+            "max_tokens": self.max_tokens,
+            "temperature": 0.2,
+            "stream": True,
+        }
+        if tools:
+            kwargs["tools"] = tools
+            kwargs["tool_choice"] = "auto"
+
+        stream = self._execute_with_retry(lambda client: client.chat.completions.create(**kwargs))
+        full_text = ""
+        tool_call_buf: dict[int, dict[str, str]] = {}
+
+        for chunk in stream:
+            choices = getattr(chunk, "choices", [])
+            if not choices:
+                continue
+            delta = getattr(choices[0], "delta", None)
+            if not delta:
+                continue
+            text_delta = getattr(delta, "content", None)
+            if text_delta:
+                full_text += text_delta
+                yield {"type": "token", "text": text_delta}
+
+            tc_deltas = getattr(delta, "tool_calls", None) or []
+            for tc in tc_deltas:
+                idx = getattr(tc, "index", 0) or 0
+                entry = tool_call_buf.setdefault(idx, {"name": "", "arguments": ""})
+                func = getattr(tc, "function", None)
+                if func:
+                    if getattr(func, "name", None):
+                        entry["name"] += func.name
+                    if getattr(func, "arguments", None):
+                        entry["arguments"] += func.arguments
+
+        normalized_calls: list[dict[str, Any]] = []
+        for idx in sorted(tool_call_buf.keys()):
+            entry = tool_call_buf[idx]
+            args = {}
+            if entry["arguments"].strip():
+                try:
+                    parsed = json.loads(entry["arguments"])
+                    if isinstance(parsed, dict):
+                        args = parsed
+                except Exception:
+                    continue
+            if entry["name"]:
+                normalized_calls.append({"name": entry["name"], "args": args})
+
+        yield {
+            "type": "done",
+            "text": full_text.strip(),
+            "tool_calls": normalized_calls,
+        }
+
+    # Stream tool follow-up natural-language response from Groq.
+    def stream_with_tool_result(
+        self,
+        system_instruction: str,
+        messages: list[dict[str, str]],
+        tool_name: str,
+        tool_result: dict[str, Any],
+        tool_args: dict[str, Any] | None = None,
+        *,
+        model_content: Any | None = None,
+        raise_on_failure: bool = True,
+    ) -> Iterator[dict[str, Any]]:
+        if not self.is_configured():
+            if raise_on_failure:
+                raise GroqConfigurationError("Groq provider is not configured with API key and model.")
+            yield {"type": "done", "text": TEMPORARY_UNAVAILABLE_MESSAGE}
+            return
+
+        groq_messages: list[dict[str, Any]] = []
+        if system_instruction:
+            groq_messages.append({"role": "system", "content": system_instruction})
+        for msg in messages:
+            role = "user" if msg.get("role") == "user" else "assistant"
+            groq_messages.append({"role": role, "content": msg.get("content", "")})
+
+        call_id = f"call_{tool_name}"
+        groq_messages.append(
+            {
+                "role": "assistant",
+                "content": "",
+                "tool_calls": [
+                    {
+                        "id": call_id,
+                        "type": "function",
+                        "function": {
+                            "name": tool_name,
+                            "arguments": json.dumps(tool_args or {}),
+                        },
+                    }
+                ],
+            }
+        )
+        groq_messages.append(
+            {
+                "role": "tool",
+                "tool_call_id": call_id,
+                "name": tool_name,
+                "content": json.dumps(tool_result),
+            }
+        )
+
+        kwargs: dict[str, Any] = {
+            "model": self.model,
+            "messages": groq_messages,
+            "max_tokens": self.max_tokens,
+            "temperature": 0.2,
+            "stream": True,
+        }
+        stream = self._execute_with_retry(lambda client: client.chat.completions.create(**kwargs))
+        full_text = ""
+        for chunk in stream:
+            choices = getattr(chunk, "choices", [])
+            if not choices:
+                continue
+            delta = getattr(choices[0], "delta", None)
+            if not delta:
+                continue
+            text_delta = getattr(delta, "content", None)
+            if text_delta:
+                full_text += text_delta
+                yield {"type": "token", "text": text_delta}
+
+        yield {"type": "done", "text": full_text.strip()}
 
     # Run the SDK call with a bounded retry budget for recoverable failures and expose a normalized
     # provider error to ProviderManager.

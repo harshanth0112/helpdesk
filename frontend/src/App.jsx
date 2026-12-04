@@ -1,29 +1,28 @@
 // Assembles the router, auth and toast providers, global UI, and protected routes.
 
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { CustomCursor } from './components/CustomCursor';
-import { DashboardLayout } from './layouts/DashboardLayout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 
 // Pages
-import { HomePage } from './pages/HomePage';
-import { LoginPage } from './pages/LoginPage';
-import { RegisterPage } from './pages/RegisterPage';
-import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
-import { ResetPasswordPage } from './pages/ResetPasswordPage';
-
-import { DashboardPage } from './pages/DashboardPage';
-import { MyTicketsPage } from './pages/MyTicketsPage';
-import { CreateTicketPage } from './pages/CreateTicketPage';
-import { TicketDetailsPage } from './pages/TicketDetailsPage';
-import { UserManagementPage } from './pages/UserManagementPage';
-import { CategoryManagementPage } from './pages/CategoryManagementPage';
-import { AuditLogsPage } from './pages/AuditLogsPage';
-import { RecycleBinPage } from './pages/RecycleBinPage';
-import { ProfilePage } from './pages/ProfilePage';
+const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
+const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
+const RegisterPage = lazy(() => import('./pages/RegisterPage').then((m) => ({ default: m.RegisterPage })));
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })));
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })));
+const DashboardLayout = lazy(() => import('./layouts/DashboardLayout').then((m) => ({ default: m.DashboardLayout })));
+const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
+const MyTicketsPage = lazy(() => import('./pages/MyTicketsPage').then((m) => ({ default: m.MyTicketsPage })));
+const CreateTicketPage = lazy(() => import('./pages/CreateTicketPage').then((m) => ({ default: m.CreateTicketPage })));
+const TicketDetailsPage = lazy(() => import('./pages/TicketDetailsPage').then((m) => ({ default: m.TicketDetailsPage })));
+const UserManagementPage = lazy(() => import('./pages/UserManagementPage').then((m) => ({ default: m.UserManagementPage })));
+const CategoryManagementPage = lazy(() => import('./pages/CategoryManagementPage').then((m) => ({ default: m.CategoryManagementPage })));
+const AuditLogsPage = lazy(() => import('./pages/AuditLogsPage').then((m) => ({ default: m.AuditLogsPage })));
+const RecycleBinPage = lazy(() => import('./pages/RecycleBinPage').then((m) => ({ default: m.RecycleBinPage })));
+const ProfilePage = lazy(() => import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage })));
 
 // Root application component defining public routes and role-protected dashboard routes.
 export default function App() {
@@ -35,6 +34,7 @@ export default function App() {
         {/* ToastProvider lets any page show popup success/error alerts */}
         <ToastProvider>
           <CustomCursor />
+          <Suspense fallback={<div role="status" className="min-h-dvh flex items-center justify-center text-sm text-neutral-600">Loading page…</div>}>
           <Routes>
             {/* Public Pages */}
             <Route path="/" element={<HomePage />} />
@@ -226,6 +226,7 @@ export default function App() {
             {/* Catch-all redirect */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </Suspense>
         </ToastProvider>
       </AuthProvider>
     </BrowserRouter>

@@ -9,15 +9,17 @@ export const Pagination = ({ page, totalPages, total, pageSize, onPageChange }) 
   const end = Math.min(page * pageSize, total);
 
   return (
-    <div className="flex items-center justify-between py-4 border-t border-neutral-200 text-xs font-mono uppercase tracking-wider text-neutral-600">
+    <div className="flex flex-wrap items-center justify-between gap-3 py-4 border-t border-neutral-200 text-xs font-mono uppercase tracking-wider text-neutral-600 md:flex-nowrap md:gap-0">
       <div>
         Showing {start}-{end} of {total} records
       </div>
       <div className="flex items-center gap-2">
         <button
+          type="button"
+          aria-label="Previous page"
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
-          className="p-1.5 border border-neutral-300 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-neutral-100 transition-colors"
+          className="grid size-11 place-items-center border border-neutral-300 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-neutral-100 transition-colors md:size-auto md:p-1.5"
           title="Previous page"
         >
           <ChevronLeft className="w-4 h-4" />
@@ -26,9 +28,11 @@ export const Pagination = ({ page, totalPages, total, pageSize, onPageChange }) 
           Page {page} / {totalPages}
         </span>
         <button
+          type="button"
+          aria-label="Next page"
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages}
-          className="p-1.5 border border-neutral-300 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-neutral-100 transition-colors"
+          className="grid size-11 place-items-center border border-neutral-300 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-neutral-100 transition-colors md:size-auto md:p-1.5"
           title="Next page"
         >
           <ChevronRight className="w-4 h-4" />
